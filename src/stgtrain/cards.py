@@ -170,6 +170,19 @@ def allowed_ranks(card: Card, ranks: list[int]) -> list[int]:
     return [r for r in ranks if lo <= r <= hi]
 
 
+def all_card_specs(cards: dict[str, Card], ranks: list[int], episodes: int) -> list[EvalSpec]:
+    return [EvalSpec(card.id, tuple(eligible), episodes) for card in cards.values()
+            if (eligible := allowed_ranks(card, ranks))]
+
+
+def quick_eval_specs(specs: list[EvalSpec], card_ids: list[str]) -> list[EvalSpec]:
+    selected = set(card_ids)
+    missing = selected.difference(s.card for s in specs)
+    if missing:
+        raise ValueError(f"短评测卡不在评测清单中：{sorted(missing)}")
+    return [s for s in specs if s.card in selected]
+
+
 def training_ranks(card: Card, ranks: list[int]) -> list[int]:
     """训练起点用的档：**钳**到卡支持的区间，而不是过滤掉。
 
@@ -231,13 +244,15 @@ def _synthetic_held_out(card: Card, cards: dict[str, Card], eval_ids: set[str]) 
     )
 
 
-def train_starts(cards: dict[str, Card], eval_ids: set[str], ranks: list[int]) -> list[stg_rl.Start]:
+def train_starts(cards: dict[str, Card], eval_ids: set[str], ranks: list[int], *, strict_ranks: bool = False) -> list[stg_rl.Start]:
+    select_ranks = allowed_ranks if strict_ranks else training_ranks
+    ranks = sorted(set(ranks))
     starts = [
         stg_rl.Start(image=cid, mark=int(mark), rank=r, weight=1.0)
         for cid, card in cards.items()
         if cid not in eval_ids and card.meta.get("base_card") not in eval_ids and not _synthetic_held_out(card, cards, eval_ids)
         for mark in card.meta.get("marks", [0])
-        for r in training_ranks(card, ranks)
+        for r in select_ranks(card, ranks)
     ]
     if not starts:
         raise ValueError("没有可用的训练起点：卡池为空、全部划进了评测集，或 rank 全被 meta 过滤掉")

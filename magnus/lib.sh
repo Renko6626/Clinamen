@@ -14,15 +14,21 @@
 
 magnus_upload() {
     python - "$1" <<'PY'
+import contextlib
+import logging
 import os
 import sys
 from pathlib import Path
 
-import magnus
-
-secret = magnus.custody_file(sys.argv[1], expire_minutes=240)
-Path(os.environ["MAGNUS_RESULT"]).write_text(secret + "\n", encoding="utf-8")
-print(f"结果包已交给 Magnus File Custody（{Path(sys.argv[1]).name}）；secret 见 Job Result", flush=True)
+logging.disable(logging.CRITICAL)
+try:
+    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), contextlib.redirect_stderr(quiet):
+        import magnus
+        secret = magnus.custody_file(sys.argv[1], expire_minutes=240)
+    Path(os.environ["MAGNUS_RESULT"]).write_text(secret + "\n", encoding="utf-8")
+except Exception:
+    raise SystemExit("Result custody failed") from None
+print(f"[artifacts] Uploaded {Path(sys.argv[1]).name} to Magnus File Custody. See Job Result for the secret.", flush=True)
 PY
 }
 
@@ -55,7 +61,7 @@ magnus_launch_runs() {
     # (and then kill) the runs before it.
     for spec in "$@"; do
         IFS=: read -r cfg name seed <<<"$spec"
-        test -n "$cfg" && test -n "$name" || { echo "运行规格须为 配置:名字[:种子]，得 $spec" >&2; return 2; }
+        test -n "$cfg" && test -n "$name" || { echo "Expected CONFIG:NAME[:SEED], received $spec" >&2; return 2; }
         python - "$cfg" "$dir/$name.toml" "$threads" "${seed:-}" <<'PY'
 import sys
 
@@ -77,7 +83,7 @@ PY
         ) &
         MAGNUS_PIDS+=("$!")
         MAGNUS_LABELS+=("$name")
-        echo "启动 $name：$(sed -n 's/^seed = //p' "$dir/$name.toml" | head -1 | sed 's/^/seed=/')，threads=$threads，pid $!" >&2
+        echo "[train] Started $name | $(sed -n 's/^seed = //p' "$dir/$name.toml" | head -1 | sed 's/^/seed=/') | threads=$threads | pid=$!" >&2
     done
 }
 
@@ -87,7 +93,7 @@ magnus_wait_runs() {
         rc=0
         wait "${MAGNUS_PIDS[$i]}" || rc=$?
         if (( rc != 0 )); then
-            echo "${MAGNUS_LABELS[$i]} 以 $rc 退出" >&2
+            echo "[train] ${MAGNUS_LABELS[$i]} exited with status $rc" >&2
             failed=$(( failed + 1 ))
         fi
     done

@@ -21,9 +21,9 @@
 # SOFTWARE.
 """PPO —— 以 LeanRL leanrl/ppo_atari_envpool_torchcompile.py 为底本（MIT，许可见上）。
 
-与底本的差异只有：envpool → EnvWrapper + 特征化器 + RewardFn（本仓胶水）；CNN Agent → 模型注册表；
+envpool → EnvWrapper + 特征化器 + RewardFn（本仓胶水）；CNN Agent → 模型注册表；
 GAE 按 stg_rl 的 done 码处理（spec §5）；日志 / checkpoint 由 train.py 负责。
-rollout / loss / 更新 / compile + CudaGraphModule 的用法照抄底本。
+循环策略按环境分 minibatch，保留整个 rollout 的时序和局间重置。
 """
 from __future__ import annotations
 
@@ -42,6 +42,8 @@ from torch import Tensor  # noqa: E402
 from torch.distributions.categorical import Categorical, Distribution  # noqa: E402
 
 from .perf import maybe_phase  # noqa: E402
+from .actions import decision_frames
+from .decision import run_window  # noqa: E402
 from .rollout_graph import RolloutGraphs  # noqa: E402
 
 Distribution.set_default_validate_args(False)
@@ -99,10 +101,30 @@ class Agent(nn.Module):
             action = probs.sample()
         return action, probs.log_prob(action), probs.entropy(), value
 
+    def _forward_step(self, feats, state, episode_starts):
+        state = state.masked_fill(episode_starts[:, None], 0.0)
+        with torch.autocast(state.device.type, dtype=torch.bfloat16, enabled=self.amp_device is not None):
+            logits, value, next_state = self.model.forward_step(feats, state)
+        return logits.float(), value.float(), next_state
 
-def gae(rewards: Tensor, values: Tensor, dones: Tensor, next_value: Tensor, gamma: float, lam: float):
+    def get_action_and_value_step(self, feats, state, episode_starts):
+        logits, value, next_state = self._forward_step(feats, state, episode_starts)
+        probs = Categorical(logits=logits)
+        action = probs.sample()
+        return action, probs.log_prob(action), probs.entropy(), value, next_state
+
+    def evaluate_sequence(self, feats, actions, initial_state, episode_starts):
+        with torch.autocast(initial_state.device.type, dtype=torch.bfloat16, enabled=self.amp_device is not None):
+            logits, value, _ = self.model.forward_sequence(feats, initial_state, episode_starts)
+        probs = Categorical(logits=logits.float())
+        return probs.log_prob(actions), probs.entropy(), value.float()
+
+
+def gae(rewards: Tensor, values: Tensor, dones: Tensor, next_value: Tensor, gamma: float, lam: float,
+        bootstrap_discount: Tensor | None = None):
     """dones[t] 是第 t 步动作产生的 done 码；done ≠ 0 时 obs[t+1] 已是新局首帧，故任何 done 都切断优势回传。
-    done ∈ {1, 2}：终止，不自举。done == 3：超时截断，缺末帧观测，用 V(obs_t) 近似自举（spec §5）。"""
+    done ∈ {1, 2}：终止，不自举。done == 3：超时截断，缺末帧观测，用 V(obs_t) 近似自举（spec §5）。
+    四帧窗口在中途截断时，bootstrap_discount 按实际执行帧数折扣；优势递推仍按完整决策窗口。"""
     nonterminal = (dones == 0).to(rewards.dtype)
     truncated = (dones == 3).to(rewards.dtype)
     lastgaelam = torch.zeros_like(next_value)
@@ -110,7 +132,8 @@ def gae(rewards: Tensor, values: Tensor, dones: Tensor, next_value: Tensor, gamm
     advantages = []
     for t in range(rewards.shape[0] - 1, -1, -1):
         boot = nonterminal[t] * next_v + truncated[t] * values[t]
-        delta = rewards[t] + gamma * boot - values[t]
+        discount = gamma if bootstrap_discount is None else bootstrap_discount[t]
+        delta = rewards[t] + discount * boot - values[t]
         lastgaelam = delta + gamma * lam * nonterminal[t] * lastgaelam
         advantages.append(lastgaelam)
         next_v = values[t]
@@ -123,9 +146,13 @@ class PPO:
         self.p = cfg["ppo"]
         self.device = device
         self.num_steps = int(self.p["num_steps"])
+        self.control_mode = cfg.get("control", {}).get("mode", "frame")
+        self.decision_ticks = decision_frames(self.control_mode)
         amp_device = device.type if self.p["amp"] == "bf16" else None
         self.agent = Agent(model_factory(), amp_device).to(device)
         self.feature_keys = tuple(self.agent.model.requires())
+        self.recurrent = callable(getattr(self.agent.model, "forward_sequence", None))
+        self._rollout_context = None
         # 底本：推理用一份共享参数数据、但不带梯度的副本。tensordict 0.14 的 to_module 默认
         # preserve_module_state=True，会保留参数原有的 requires_grad=True，于是 rollout 的
         # vals/logprobs 会带上 rollout 图，第二次 minibatch backward 就报「图已释放」；显式关掉。
@@ -141,12 +168,17 @@ class PPO:
         self.optimizer = optim.Adam(
             self.agent.parameters(), lr=torch.tensor(float(self.p["learning_rate"]), device=device), eps=1e-5,
             capturable=self.cudagraphs and not self.compile,
+            fused=on_cuda,
         )
 
         policy = self.agent_inference.get_action_and_value
+        update_keys = ["feats", "actions", "logprobs", "advantages", "returns", "vals"]
+        if self.recurrent:
+            policy = self.agent_inference.get_action_and_value_step
+            update_keys += ["initial_state", "episode_starts"]
         update = TensorDictModule(
             self._update,
-            in_keys=["feats", "actions", "logprobs", "advantages", "returns", "vals"],
+            in_keys=update_keys,
             out_keys=["approx_kl", "v_loss", "pg_loss", "entropy_loss", "old_approx_kl", "clipfrac", "gn"],
         )
         if self.compile:
@@ -160,10 +192,13 @@ class PPO:
         # GAE 是 num_steps 步的 Python 循环（约 600 个小核）；录成一张图，与 eager 同一批核、结果相同
         self._gae = CudaGraphModule(gae, warmup=2) if self.cudagraphs else gae
 
-    def _update(self, feats, actions, logprobs, advantages, returns, vals):
+    def _update(self, feats, actions, logprobs, advantages, returns, vals, initial_state=None, episode_starts=None):
         p = self.p
         self.optimizer.zero_grad()
-        _, newlogprob, entropy, newvalue = self.agent.get_action_and_value(feats, actions)
+        if self.recurrent:
+            newlogprob, entropy, newvalue = self.agent.evaluate_sequence(feats, actions, initial_state, episode_starts)
+        else:
+            _, newlogprob, entropy, newvalue = self.agent.get_action_and_value(feats, actions)
         logratio = newlogprob - logprobs
         ratio = logratio.exp()
 
@@ -179,7 +214,7 @@ class PPO:
         pg_loss2 = -advantages * torch.clamp(ratio, 1 - p["clip_coef"], 1 + p["clip_coef"])
         pg_loss = torch.max(pg_loss1, pg_loss2).mean()
 
-        newvalue = newvalue.view(-1)
+        newvalue = newvalue.view_as(returns)
         if p["clip_vloss"]:
             v_loss_unclipped = (newvalue - returns) ** 2
             v_clipped = vals + torch.clamp(newvalue - vals, -p["clip_coef"], p["clip_coef"])
@@ -199,31 +234,85 @@ class PPO:
         # 图按这三个对象录：换了任何一个（如 gpucheck 另建 tracker）就重建，不复用旧图
         fns = self._rollout_fns
         if fns is None or not fns.matches(featurizer, reward_fn, tracker) or fns.graphs != self.rollout_graphs:
-            fns = self._rollout_fns = RolloutGraphs(featurizer, reward_fn, tracker, self.rollout_graphs)
+            fns = self._rollout_fns = RolloutGraphs(featurizer, reward_fn, tracker, self.rollout_graphs,
+                                                     compact_reward=self.control_mode != "frame")
         return fns
 
+    @torch.no_grad()
     def rollout(self, envw, featurizer, reward_fn, tracker, timer, obs):
         n = envw.n
         fns = self._rollout_graphs(featurizer, reward_fn, tracker)
+        if self.recurrent:
+            context = self._rollout_context
+            self._rollout_context = None
+            # EnvWrapper.reset() returns a new observation even for the same wrapper.
+            if context is not None and envw is context[0] and obs is context[1]:
+                _, _, state, episode_starts = context
+            else:
+                state = self.agent_inference.model.initial_state(n, self.device)
+                episode_starts = torch.ones(n, dtype=torch.bool, device=self.device)
+            del context
+            initial_state = state.masked_fill(episode_starts[:, None], 0.0)
         ts = []
         for _ in range(self.num_steps):
             with maybe_phase(timer, "featurize"):
                 feats = TensorDict(fns.featurize(obs, timer), batch_size=[n]).select(*self.feature_keys)
             with maybe_phase(timer, "policy"):
                 torch.compiler.cudagraph_mark_step_begin()
-                action, logprob, _, value = self.policy(feats)
-            next_obs, info = envw.step(action, timer)
-            with maybe_phase(timer, "reward"):
-                reward = fns.reward(obs, next_obs, info, timer)
-            ts.append(TensorDict._new_unsafe(
+                if self.recurrent:
+                    action, logprob, _, value, next_state = self.policy(feats, state, episode_starts)
+                    state.copy_(next_state)
+                    if self.compile and not self.cudagraphs:
+                        # Inductor's internal CUDA graph can reuse these outputs on the next step.
+                        action, logprob, value = action.clone(), logprob.clone(), value.clone()
+                else:
+                    action, logprob, _, value = self.policy(feats)
+            if self.control_mode == "frame":
+                next_obs, info = envw.step(action, timer)
+                with maybe_phase(timer, "reward"):
+                    reward = fns.reward(obs, next_obs, info, timer)
+                done = info.done
+            else:
+                # Substep reward graphs replay before the next policy decision.
+                # Keep rollout-owned copies of the sampled policy outputs.
+                action, logprob, value = action.clone(), logprob.clone(), value.clone()
+                world_steps = torch.zeros_like(action, dtype=torch.int64)
+
+                def on_step(prev, nxt, info, active):
+                    world_steps.add_(active)
+                    with maybe_phase(timer, "reward"):
+                        return fns.reward(prev, nxt, info, timer, active=active)
+
+                next_obs, done, reward = run_window(
+                    envw, obs, action, self.control_mode, gamma=float(self.p["gamma"]),
+                    timer=timer, on_step=on_step, compact=fns.compact_reward)
+            # This branch enters a bf16 Linear under AMP anyway. Compress only the
+            # stored rollout copy; selection, policy inputs and evaluation stay fp32.
+            if self.agent.amp_device is not None and "global_bullets" in feats:
+                feats["global_bullets"] = feats["global_bullets"].to(torch.bfloat16)
+            frame = TensorDict._new_unsafe(
                 feats=feats, vals=value.flatten(), actions=action, logprobs=logprob, rewards=reward,
-                dones=info.done, batch_size=(n,),
-            ))
+                dones=done, batch_size=(n,),
+            )
+            if self.control_mode != "frame":
+                frame["world_steps"] = world_steps
+            if self.recurrent:
+                frame["episode_starts"] = episode_starts
+                episode_starts = done != 0
+            ts.append(frame)
             obs = next_obs
         container = torch.stack(ts, 0)
+        # stack owns its storage; free frame copies before the bootstrap forward.
+        del ts, feats, frame
         with maybe_phase(timer, "featurize"):
             next_feats = TensorDict(fns.featurize(obs, timer), batch_size=[n]).select(*self.feature_keys)
-        with torch.no_grad():
+        if self.recurrent:
+            # Store one hidden vector per environment. Bootstrap masks a fresh state
+            # tensor and discards its output state, so the next rollout still consumes obs once.
+            container.set_non_tensor("initial_state", initial_state)
+            _, next_value, _ = self.agent_inference._forward_step(next_feats, state, episode_starts)
+            self._rollout_context = (envw, obs, state, episode_starts)
+        else:
             next_value = self.agent_inference.get_value(next_feats)
         return obs, container, next_value
 
@@ -233,23 +322,57 @@ class PPO:
             frac = 1.0 - (iteration - 1.0) / num_iterations
             self.optimizer.param_groups[0]["lr"].copy_(frac * float(p["learning_rate"]))
         with maybe_phase(timer, "update_gae"):
-            adv, ret = self._gae(container["rewards"], container["vals"], container["dones"], next_value,
-                                 float(p["gamma"]), float(p["gae_lambda"]))
+            gamma, lam = float(p["gamma"]), float(p["gae_lambda"])
+            args = (container["rewards"], container["vals"], container["dones"], next_value,
+                    gamma ** self.decision_ticks, lam ** self.decision_ticks)
+            if self.decision_ticks == 1:
+                adv, ret = self._gae(*args)
+            else:
+                # A timeout can occur in the middle of a decision; its existing
+                # V(obs_t) approximation uses the actual elapsed-frame discount.
+                adv, ret = self._gae(*args, gamma ** container["world_steps"])
             container["advantages"] = adv
             container["returns"] = ret
-        flat = container.view(-1)
-        n = flat.shape[0]
-        mb = n // int(p["num_minibatches"])
+        num_minibatches = int(p["num_minibatches"])
+        if self.recurrent:
+            n = container.shape[1]
+            if n % num_minibatches:
+                raise ValueError("循环 PPO 的环境数须能被 ppo.num_minibatches 整除")
+            # 按 env 优先 [N, T] 连续排布：每个 epoch 沿 dim=0 连续重排一次，minibatch 零拷贝切片再转回 [T, B]。
+            sequences_nt = container.select(
+                "feats", "actions", "logprobs", "advantages", "returns", "vals", "episode_starts"
+            ).transpose(0, 1).contiguous()
+            initial_states = container["initial_state"]
+        else:
+            flat = container.view(-1)
+            n = flat.shape[0]
+        mb = n // num_minibatches
         outs = []
         for _ in range(int(p["update_epochs"])):
-            # 每个 epoch 整表按随机排列 gather 一次，minibatch 取连续切片：与逐 minibatch 按
-            # perm[i*mb:(i+1)*mb] 各 gather 一次逐位相同，但每个键只 gather 一次而不是 num_minibatches 次
             with maybe_phase(timer, "update_shuffle"):
-                shuffled = flat[torch.randperm(n, device=self.device)]
+                perm = torch.randperm(n, device=self.device)
+                if self.recurrent:
+                    shuffled = sequences_nt[perm]
+                    shuffled_init = initial_states[perm]
+                else:
+                    shuffled = flat[perm]
             with maybe_phase(timer, "update_minibatches"):
                 for start in range(0, n, mb):
+                    if self.recurrent:
+                        batch = shuffled[start:start + mb].transpose(0, 1)
+                        batch.batch_size = ()
+                        batch["initial_state"] = shuffled_init[start:start + mb]
+                    else:
+                        batch = shuffled[start:start + mb]
                     torch.compiler.cudagraph_mark_step_begin()
-                    outs.append(self.update(shuffled[start:start + mb], tensordict_out=TensorDict()))
+                    out = self.update(batch, tensordict_out=TensorDict())
+                    if self.recurrent and self.compile and not self.cudagraphs:
+                        out = out.clone()
+                    outs.append(out)
+            # Do not keep the old epoch's full copy while gathering the next one.
+            del batch, shuffled
+            if self.recurrent:
+                del shuffled_init
         with maybe_phase(timer, "update_stats"):
             # 全部统计量先在设备上算好、拼成一个张量，只同步一次（原来是十来次 .item()）
             keys = list(outs[0].keys())
@@ -276,6 +399,7 @@ class PPO:
         self.agent.load_state_dict(sd, strict=True)
         from_module(self.agent).data.to_module(self.agent_inference)
         self.agent_inference.requires_grad_(False)
+        self._rollout_context = None
 
     def load_state_dict(self, sd: dict) -> None:
         self.load_agent_state_dict(sd["agent"])

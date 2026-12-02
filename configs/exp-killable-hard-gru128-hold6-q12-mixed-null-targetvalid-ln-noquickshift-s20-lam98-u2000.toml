@@ -1,0 +1,167 @@
+# 显式 target_valid + GRU LayerNorm，放大 rollout 窗口至 4096×20（120 世界帧 = 2.0s）并配对放宽 GAE 衰减（gae_lambda=0.98）。
+# 从零训练至 u2000（约 9.8 亿世界帧，同帧对标原 u4000）；lr_schedule_updates=3000 对齐约 14.7 亿世界帧（原 u6000）以保留续训空间。
+[run]
+seed = 1
+device = "cuda"
+total_updates = 2000
+lr_schedule_updates = 3000
+ckpt_every = 125
+eval_every = 250
+torch_threads = 2
+max_minutes = 0.0
+
+[env]
+cards_dir = "runs/killable-drafts/cards"
+shot_profile = "configs/shots/parallel.json"
+force_enemy_invulnerable = false
+eval_splits = "eval/splits-laser.toml"
+num_envs = 4096
+threads = 22
+frame_skip = 1
+max_frames = 8104
+warmup_max = 120
+bullets_cap = 1024
+ranks = [2]
+strict_ranks = true
+mirror = true
+hit_extra = [0.0, 2.0]
+
+[env.card_filter]
+sources = ["th06", "th14", "th15", "th16", "th18"]
+tags = []
+ids = []
+exclude_synthetic_kinds = []
+
+[intent]
+name = "mixed_v1"
+margin = 16.0
+interval = [360, 720]
+card_mix_enabled = false
+
+[intent.mix]
+follow = 0.25
+anchor = 0.15
+free = 0.60
+
+[curriculum]
+enabled = true
+interval = 10
+ema_decay = 0.98
+alpha = 1.0
+fail_floor = 0.05
+fail_ceil = 0.95
+w_lo = 0.25
+w_hi = 4.0
+min_episodes = 30
+laser_stratified = false
+
+[control]
+mode = "hold6"
+
+[motor]
+enabled = true
+hold = [2, 6]
+delay = [0, 2]
+slow = true
+
+[featurize]
+target_valid = true
+name = "danger_topk_v8"
+k_bullets = 56
+k_enemies = 24
+reserve_boss_slot = true
+horizon = 60
+d_max = 128.0
+frame = "static"
+dt = false
+k_lasers = 8
+
+[model]
+name = "set_attn_mq_gru"
+readout_null = true
+gru_layer_norm = true
+readout_queries = 4
+readout_sa_layers = 1
+d = 64
+heads = 4
+trunk = 256
+sa_layers = 0
+laser_sa_layers = 0
+joint_sa_layers = 1
+action_query = false
+density_fp32 = true
+density_enabled = true
+
+[reward]
+hold_radius = 24.0
+edge_margin = 16.0
+quick_frames = 12
+action_source = "request"
+mask_free_position_terms = true
+
+[reward.terms]
+death = 10.0
+follow_shaping = 1.0
+hold = 0.01
+segment_survived = 10.0
+key_press = -0.003
+quick_change = -0.01
+quick_shift = 0.0
+shift_toggle = -0.003
+edge_hug = -0.02
+
+[ppo]
+num_steps = 20  # 每环境每次更新最多覆盖 120 个世界帧（2.0s）
+gamma = 0.995
+gae_lambda = 0.98  # 10 Hz 每决策步 0.98^6 = 0.886，2.0s 末权重 4.9%
+num_minibatches = 16  # 保持每 minibatch 5,120 决策样本（256 env × 20 step）
+update_epochs = 3  # 每更新 48 次 Adam 步，压住长序列 stale hidden state / KL 漂移
+clip_coef = 0.2
+clip_vloss = true
+ent_coef = 0.01
+vf_coef = 0.5
+max_grad_norm = 0.5
+learning_rate = 0.0003
+anneal_lr = true
+norm_adv = true
+compile = true
+cudagraphs = true
+rollout_cudagraphs = true
+amp = "bf16"
+
+[eval]
+episodes = 8
+all_card_ranks = [2, 3, 4]
+device = "train"
+pool_size = 4096
+precision = "auto"                 # A100 全池评测用 BF16，本机 CPU 子集用 FP32
+quick_checkpoints = false
+focus_cards = ["th18_s1_w02", "th15_s4_w09", "th06_s7_b18"]
+native_groups = true
+compact_finished = true
+groups_per_batch = 32
+log_progress = true
+full_every = 1000
+quick_cards = [
+  "th06_s1_w01", "th06_s5_w04", "th06_s2_b4", "th06_s6_b6", "th06_s7_b6",
+  "th14_s1_w03", "th14_s4_w06", "th14_s2_b4", "th14_s6_b9", "th14_s7_w05",
+  "th15_s2_w08", "th15_s6_w01", "th15_s3_b2", "th15_s4_b6", "th15_s7_b6",
+  "th16_s1_w04", "th16_s5_w02", "th16_s3_b2", "th16_s6_b13", "th16_s7_w07",
+  "th18_s1_w02", "th18_s4_w05", "th18_s3_b2", "th18_s6_b6", "th18_s7_b16",
+]
+warmup_max = 0
+max_frames = 9604
+greedy = true
+seed = 12345
+intent = "follow_player_v1"
+motor = "train"
+batched = true
+
+[log]
+tensorboard = true
+perf_sync_every = 20
+sample_hz = 1.0
+
+[bench]
+seconds = 10.0
+num_envs = [512, 1024, 2048, 4096]

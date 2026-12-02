@@ -20,6 +20,7 @@ from tensordict import TensorDict
 
 from .config import deep_merge
 from .cards import configured_cards, start_intent_mixes
+from .decision import run_window
 from .envwrap import EnvWrapper, usable_cpus
 from .perf import machine_info
 from .ppo import PPO
@@ -32,11 +33,26 @@ MB_WARMUP, MB_MEASURE = 1, 3
 RECOMMEND_TOL = 0.95
 
 
-def _step(envw, featurizer, model, obs):
-    logits, _ = model(featurizer(obs))
+def _step(envw, featurizer, model, obs, state, mode):
+    feats = featurizer(obs)
+    if state is None:
+        logits, _ = model(feats)
+    else:
+        logits, _, state = model.forward_step(feats, state)
     action = torch.distributions.Categorical(logits=logits).sample()
-    nxt, _ = envw.step(action)
-    return nxt
+    if mode == "frame":
+        nxt, info = envw.step(action)
+        done, ticks = info.done, envw.n
+    else:
+        ticks = torch.zeros((), dtype=torch.int64, device=action.device)
+
+        def count_ticks(_obs, active):
+            ticks.add_(active.sum())
+
+        nxt, done, _ = run_window(envw, obs, action, mode, before_step=count_ticks, compact=True)
+    if state is not None:
+        state = state.masked_fill(done.ne(0)[:, None], 0.0)
+    return nxt, state, ticks
 
 
 def _sync(device: torch.device) -> None:
@@ -58,6 +74,14 @@ def minibatch_seconds(cfg: dict, device: torch.device, featurizer, factory, obs)
     feats = TensorDict({k: _tile(v, rows) for k, v in featurizer(obs).items()}, batch_size=[rows], device=device)
     zeros = torch.zeros(rows, device=device)
     args = (feats, torch.zeros(rows, dtype=torch.long, device=device), zeros, zeros, zeros, zeros)
+    if ppo.recurrent:
+        steps = int(p["num_steps"])
+        batch = cfg["env"]["num_envs"] // int(p["num_minibatches"])
+        # Each synthetic benchmark sequence has the same length as a training rollout.
+        args = tuple(x.reshape(steps, batch) for x in args) + (
+            ppo.agent.model.initial_state(batch, device),
+            torch.zeros(steps, batch, device=device, dtype=torch.bool),
+        )
     for _ in range(MB_WARMUP):
         ppo._update(*args)
     _sync(device)
@@ -84,12 +108,18 @@ def run_bench(cfg: dict, out_dir: Path) -> dict:
     grid = sorted({t for t in (8, 16, 32, cpu // 8, cpu // 4, cpu // 2, cpu) if t >= 1})
     seconds = float(cfg["bench"]["seconds"])
     num_steps = int(cfg["ppo"]["num_steps"])
+    mode = cfg.get("control", {}).get("mode", "frame")
     epochs_mb = int(cfg["ppo"]["update_epochs"]) * int(cfg["ppo"]["num_minibatches"])
     results: list[dict] = []
     skipped: list[dict] = []
-    print(f"{'num_envs':>8} {'threads':>7} {'rollout/s':>11} {'update_s':>9} {'端到端/s':>10}")
+    print(f"{'num_envs':>8} {'threads':>7} {'rollout/s':>11} {'update_s':>9} {'end-to-end/s':>12}")
     torch.set_num_threads(int(cfg["run"]["torch_threads"]))  # 与训练一致，否则 bench 的线程数结论不可迁移
     for n in cfg["bench"]["num_envs"]:
+        if hasattr(model, "initial_state") and int(n) % int(cfg["ppo"]["num_minibatches"]):
+            reason = "GRU requires whole environment sequences in each minibatch"
+            skipped.append({"num_envs": int(n), "reason": reason})
+            print(f"{n:>8}          Skipped: {reason}")
+            continue
         update_s = None
         for threads in sorted({min(t, int(n)) for t in grid}):
             c = deep_merge(cfg, {"env": {"num_envs": int(n), "threads": threads}})
@@ -98,13 +128,15 @@ def run_bench(cfg: dict, out_dir: Path) -> dict:
                                   start_intent_mixes=start_mixes)
                 with torch.no_grad():
                     obs = envw.reset()
+                    state = model.initial_state(envw.n, device) if hasattr(model, "initial_state") else None
                     for _ in range(10):
-                        obs = _step(envw, featurizer, model, obs)
+                        obs, state, _ = _step(envw, featurizer, model, obs, state, mode)
                     _sync(device)
-                    t0, steps = time.perf_counter(), 0
+                    t0, steps, world_ticks = time.perf_counter(), 0, 0
                     while time.perf_counter() - t0 < seconds:
-                        obs = _step(envw, featurizer, model, obs)
+                        obs, state, ticks = _step(envw, featurizer, model, obs, state, mode)
                         steps += 1
+                        world_ticks += ticks
                     _sync(device)
                     dt = time.perf_counter() - t0
                 if update_s is None:  # 更新耗时只跟 num_envs 有关，同一 n 的各 threads 复用
@@ -112,37 +144,43 @@ def run_bench(cfg: dict, out_dir: Path) -> dict:
                     update_s, update_rows = mb_s * epochs_mb, mb_rows
                 del envw, obs
             except torch.OutOfMemoryError as e:
-                skipped.append({"num_envs": int(n), "threads": threads, "reason": f"显存不足：{e}".split("\n")[0]})
-                print(f"{n:>8} {threads:>7}  显存不足，跳过")
+                skipped.append({"num_envs": int(n), "threads": threads, "reason": f"Out of memory: {e}".split("\n")[0]})
+                print(f"{n:>8} {threads:>7}  Skipped because of insufficient memory")
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
                 continue
             frame_skip = int(c["env"]["frame_skip"])
-            rollout_sps = steps * int(n) * frame_skip / dt
-            iter_steps = int(n) * num_steps * frame_skip
+            world_frames = int(world_ticks) * frame_skip
+            rollout_sps = world_frames / dt
+            # Project actual elapsed world frames per PPO update, not padded
+            # windows whose terminal rows stopped advancing before phase 3.
+            iter_steps = world_frames / steps * num_steps
             end_to_end = iter_steps / (iter_steps / rollout_sps + update_s)
             row = {"num_envs": int(n), "threads": min(threads, int(n)), "steps": steps, "seconds": dt,
+                   "world_frames": world_frames,
                    "env_steps_per_s": rollout_sps, "update_s": update_s, "minibatch_rows": update_rows,
                    "end_to_end_steps_per_s": end_to_end}
             if device.type == "cuda":
                 row["gpu_max_alloc_mb"] = torch.cuda.max_memory_allocated() / 2**20
             results.append(row)
-            print(f"{row['num_envs']:>8} {row['threads']:>7} {rollout_sps:>11.0f} {update_s:>9.2f} {end_to_end:>10.0f}")
+            print(f"{row['num_envs']:>8} {row['threads']:>7} {rollout_sps:>11.0f} {update_s:>9.2f} {end_to_end:>12.0f}")
     if not results:
-        raise RuntimeError(f"bench 没有可用配置（全部失败）：{skipped}")
+        raise RuntimeError(f"All benchmark configurations failed: {skipped}")
     pick, best = recommend(results)
-    out = {"machine": machine_info(), "stg_rl": stg_rl.build_info(), "results": results, "skipped": skipped,
+    out = {"machine": machine_info(), "stg_rl": stg_rl.build_info(), "control_mode": mode,
+           "results": results, "skipped": skipped,
            "recommended": {"num_envs": pick["num_envs"], "threads": pick["threads"]},
            "fastest": {"num_envs": best["num_envs"], "threads": best["threads"],
                        "end_to_end_steps_per_s": best["end_to_end_steps_per_s"]},
-           "note": f"端到端吞吐（rollout + 一次更新）在最快的 {RECOMMEND_TOL:.0%} 以内时取 num_envs 最小的一档"
-                   "（同等速度下小批量的样本效率更好）；update_s 由单 minibatch 实测 × epochs × minibatches 外推，未编译，偏保守"}
+           "note": f"Choose the smallest environment count that reaches {RECOMMEND_TOL:.0%} of peak end-to-end throughput "
+                   "(rollout plus one update), favoring smaller batches at similar speeds. "
+                   "update_s is a conservative estimate from one uncompiled minibatch multiplied by epochs and minibatches."}
     (Path(out_dir) / "bench.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"推荐：env.num_envs = {pick['num_envs']}，env.threads = {pick['threads']}"
-          f"（端到端 {pick['end_to_end_steps_per_s']:.0f} steps/s，一次更新 {pick['update_s']:.1f} s）")
+    print(f"[bench] Recommended env.num_envs={pick['num_envs']} | env.threads={pick['threads']}"
+          f" | End-to-end {pick['end_to_end_steps_per_s']:.0f} frames/s | Update {pick['update_s']:.1f} s")
     if pick["num_envs"] != best["num_envs"]:
-        print(f"（最快的是 {best['num_envs']} env / {best['end_to_end_steps_per_s']:.0f} steps/s，"
-              f"只快 {best['end_to_end_steps_per_s'] / pick['end_to_end_steps_per_s'] - 1:.1%}，不值得把批量翻倍）")
+        print(f"[bench] Fastest configuration {best['num_envs']} environments at {best['end_to_end_steps_per_s']:.0f} frames/s"
+              f" ({best['end_to_end_steps_per_s'] / pick['end_to_end_steps_per_s'] - 1:.1%} faster than recommended)")
     return out
 
 

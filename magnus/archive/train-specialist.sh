@@ -56,7 +56,7 @@ if [[ -n "${PROBES-$DEFAULT_PROBES}" && -n "$run_dir" && -f "$run_dir/checkpoint
         echo "探针 $name：${flags[*]}"
         python -u -m stgtrain.eval_ckpt "$run_dir/checkpoints/best.pt" --device "${PROBE_DEVICE:-cuda}" "${flags[@]}" \
             --out "$run_dir/probe/$name.json" > "$run_dir/probe/$name.log" 2>&1 \
-            && grep -m1 "撑过" "$run_dir/probe/$name.log" || echo "探针 $name 失败（见 probe/$name.log），不影响训练结果"
+            && grep -m1 '^  Completion rate ' "$run_dir/probe/$name.log" || echo "[probe] $name failed. See probe/$name.log"
     done
 fi
 

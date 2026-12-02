@@ -6,6 +6,15 @@ from stgtrain.checkpoint import load_checkpoint, restore_rng, save_checkpoint
 from stgtrain.train import initialize_from_checkpoint, initialize_density_from_checkpoint
 
 
+def test_legacy_checkpoint_preserves_fp32_evaluation(tmp_path):
+    from stgtrain.actions import ACTION_TABLE_VERSION
+    from stgtrain.checkpoint import FORMAT
+
+    path = tmp_path / "legacy.pt"
+    torch.save({"format": FORMAT, "action_table_version": ACTION_TABLE_VERSION, "cfg": {"eval": {}}}, path)
+    assert load_checkpoint(path)["cfg"]["eval"]["precision"] == "fp32"
+
+
 def test_roundtrip(tmp_path):
     cfg, envw, feat, ppo, rf, tr = setup()
     p = tmp_path / "ck" / "latest.pt"

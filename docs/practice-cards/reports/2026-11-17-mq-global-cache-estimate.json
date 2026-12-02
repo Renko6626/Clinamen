@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-17",
+  "status": "steps 1/2 implemented and CPU checked; GPU not measured; step3 not implemented",
+  "feature_counts_only": "Excludes PPO scalar arrays, final raw/bootstrap features, model activations/gradients, CUDA graph pools, allocator reservations and context. Phase reductions cannot be added.",
+  "cases": [
+    {
+      "global_bullets": 512,
+      "rollout_samples": 262144,
+      "minibatch_samples": 8192,
+      "before": {
+        "one_feature_rollout_GiB": 3.1318359375,
+        "stack_or_epoch_replace_features_transient_GiB": 9.3955078125,
+        "bootstrap_features_GiB": 9.3955078125
+      },
+      "after_steps_1_2": {
+        "one_feature_rollout_GiB": 1.8818359375,
+        "stack_or_update_features_transient_GiB": 3.763671875,
+        "bootstrap_features_GiB": 1.8818359375,
+        "saved_per_feature_copy_GiB": 1.25,
+        "explicit_global_KV_bf16_minibatch_GiB": 1.0
+      },
+      "step_3_theory_only": {
+        "shared_normalized16_bf16_source_GiB": 0.125,
+        "original_KV_projection_forward_MAC_per_sample": 1048576,
+        "reordered_projection_forward_MAC_per_sample": 65536,
+        "note": "normalized16 source already exists in current model; backend may materialize repeated heads/gradients. No GPU memory or speed guarantee."
+      }
+    },
+    {
+      "global_bullets": 1024,
+      "rollout_samples": 262144,
+      "minibatch_samples": 8192,
+      "before": {
+        "one_feature_rollout_GiB": 5.7568359375,
+        "stack_or_epoch_replace_features_transient_GiB": 17.2705078125,
+        "bootstrap_features_GiB": 17.2705078125
+      },
+      "after_steps_1_2": {
+        "one_feature_rollout_GiB": 3.2568359375,
+        "stack_or_update_features_transient_GiB": 6.513671875,
+        "bootstrap_features_GiB": 3.2568359375,
+        "saved_per_feature_copy_GiB": 2.5,
+        "explicit_global_KV_bf16_minibatch_GiB": 2.0
+      },
+      "step_3_theory_only": {
+        "shared_normalized16_bf16_source_GiB": 0.25,
+        "original_KV_projection_forward_MAC_per_sample": 2097152,
+        "reordered_projection_forward_MAC_per_sample": 65536,
+        "note": "normalized16 source already exists in current model; backend may materialize repeated heads/gradients. No GPU memory or speed guarantee."
+      }
+    }
+  ],
+  "1024_capacity_planning": {
+    "historical_graph_private_pool_allocated_at_OOM_GiB": 10.68,
+    "new_two_feature_copies_GiB": 6.513671875,
+    "graph_plus_two_features_illustrative_subtotal_GiB": 17.193671875,
+    "historical_bootstrap_process_memory_GiB": 31.13,
+    "bootstrap_process_memory_after_subtracting_removed_feature_capacity_GiB": 17.116328125,
+    "provisional_whole_process_peak_budget_GiB": [
+      20,
+      24
+    ],
+    "warning": "Planning estimate with headroom, not measured bounds. Uses old graph pool as a rough reference; warmup/capture/allocator behavior may move the actual peak outside this range."
+  }
+}

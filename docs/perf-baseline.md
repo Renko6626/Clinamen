@@ -1,10 +1,154 @@
-# 当前性能基线
+# 训练性能与设备对照
 
-2026-11-13：本阶段优先Vast.ai单张RTX5090、约48vCPU档，起始4096环境、30环境线程、64步rollout。4096已验证可跑，未扫描环境数，不记为最优值。软件与训练边界见[训练启动概况](agent-memory/training-workflow.md)。
+逐弹全局模型在 RTX 5090、48 GB 工作站卡及 A100 上的 minibatch、缓存与注意力短测见[成本短测](experiments/mq-global.md#成本短测)。以下各节记录 10 Hz 流水线优化、15 Hz、旧 MQ4、K64／K128 及更早模型的测量条件。CPU 单独推进环境的结果见[模拟吞吐与内存实测](2026-11-15-cpu-simulation-profile.md)。设备配额和价格按实验当时记录。
 
-本页保留不同配置的实测吞吐与成本依据。价格、实例可租性和CPU配额均为测量时记录，执行时重新核验；旧小卡池不能代替当前模型成本。
+## 10 Hz (`hold6`, 4096×20) 流水线剖析与 Batch 1 性能优化（2026-12-02）
 
-2026-11-15新增[CPU模拟吞吐与内存实测](2026-11-15-cpu-simulation-profile.md)：本机Xeon Gold 6330，约678弹、每帧观测，单硬件线程批量64环境约5.95万环境帧/秒，单进程28物理线程约69.2万，双路各一进程／28线程合计约133.6万；原生4096环境约5.87GiB RSS，正式668起点卡池约5.91GiB。测量不含策略推理和PPO，不能直接替代本页端到端训练速度。
+目标配置为当前 10 Hz 最佳路线（[u4000 配置](../configs/exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u4000.toml) / [u6000 配置](../configs/exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u6000.toml)：`4096 envs × 20 steps × 6 ticks = 490.6k` 世界帧/更新，`set_attn_mq_gru` + `readout_null=true` + `gru_layer_norm=true` + `target_valid=true` + `hold6` + `motor.slow=true` + `request_reward=true` + `hit_extra=[0,2]` + `mixed_v1` + `num_minibatches=16` + `update_epochs=4`）。
+
+### 测量口径与对照结果
+
+Magnus B2，1× NVIDIA A100 80GB PCIe / 32 CPU / 48G RAM（`env.threads = 30`，Py3.11 / torch 2.5.1+cu124 / tensordict 0.6.2）。固定加载 `u6000.pt` 权重与最终 `u6000` 课程权重，先预热 40 个窗口，再跑 20 次真实 PPO 更新（`u1–u5` 剔除编译与图捕获预热，`u6–u20` 统计稳态，其中每 5 次做一次同步 `PhaseTimer`，其余 12 次计为非同步稳态吞吐）。平均活动弹数约 `946k–961k` 行。
+
+| 版本 | 引擎与代码基线 | 非同步单步中位 | 非同步稳态吞吐 | 同步单步总耗时 | 4000 upd 纯训练外推 | 相对旧 u6000 / 新基线 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 历史 `u6000` 正式训练 | `stg_rl 0.4.15` (`3794b2d`) | `3,507.0 ms` | `139,700 wf/s` | `3,598.0 ms` | `3.90 h` | 基准 |
+| 新内核基线（Job `fdd3eed625e39dc6`） | `stg_rl 0.4.15` (`7a6075a`) | `2,957.6 ms` | `166,472 wf/s` | `3,258.5 ms` | `3.29 h` | `+19.2%` / 基准 |
+| **Batch 1（Job `126fb2e739fb08b7`）** | **`stg_rl 0.4.16` (`1d826ee`) + 流水线优化** | **`2,245.5 ms`** | **`217,613 wf/s`** | **`2,475.2 ms`** | **`2.50 h`** | **`+55.8%` / `+30.7%`** |
+
+### 分阶段实测对比（同步口径，ms / update）
+
+| 阶段 | 新内核基线 (`fdd3eed625e39dc6`) | Batch 1 (`126fb2e739fb08b7`) | 变化 | 归因 |
+| --- | ---: | ---: | ---: | --- |
+| `env_step` (Rust) | `897.9` | `801.2` | `-96.7 (-10.8%)` | `stg_rl 0.4.16` 将 `step_masked_summary` / `step_masked` 接入 NUMA local-first 微片调度 |
+| `h2d_state` | `378.6` | `166.5` | `-212.1 (-56.0%)` | `_post_graph` 融合 + 零拷贝 f32 `_draw_hit` + `MixedIntent` f32 逆 CDF / `BLOCK=64` 预抽 |
+| `h2d_finish` | `73.3` | `12.1` | `-61.2 (-83.5%)` | `_decode_tick` 并入 `_post_tick_graph` + 紧凑行镜像 |
+| `h2d_copy` | `155.8` | `128.5` | `-27.3 (-17.5%)` | `lmax == 0` 跳过激光 H2D 与解码 |
+| `h2d_bullets / enemies / lasers` | `77.3` | `73.9` | `-3.4` | 完整边界解码（待 Batch 2 用 CSR `enemies/lasers` 压降） |
+| rollout 未计时胶水（`pre/motor/D2H`） | `382.7` | `178.6` | `-204.2 (-53.3%)` | `_pre_graph` 融合 `request_reward` + `MotorLayer.apply` + `buttons` |
+| `reward`（+ `tracker`） | `119.9` | `114.9` | `-5.0` | `FastCudaGraph` 消除 `tensordict 0.6.2` 每次 replay 的 `torch.cuda.synchronize()`（主要体现在非同步 `-712 ms`） |
+| `featurize` + `policy` | `157.0` | `150.0` | `-7.0` | `FastCudaGraph` + `_EfficientAttentionWithNull` |
+| `pop_finished` | `95.3` | `12.9` | `-82.5 (-86.5%)` | 设备端 `nonzero` 筛选终局再 D2H（传输量 `~91 MB → ~60 KB`） |
+| `update`（`update_minibatches`） | `866.8` (`861.4`) | `798.0` (`788.9`) | `-68.9 (-7.9%)` | `_EfficientAttentionWithNull` 精确 `K=64` LSE 绕过 `K=65` CUTLASS tile 溢出（`-60.8 ms`）+ `[N, T]` 零拷贝切分（`-15 ms`）+ `Adam(fused=True)` |
+| **合计（同步 / 非同步）** | **`3,258.5` / `2,957.6`** | **`2,475.2` / `2,245.5`** | **`-783.3` / `-712.1`** | — |
+
+### 剖析发现与 Batch 1 落地清单（零语义改动）
+
+- **根因证据**：基线细分剖析（[baseline summary.json](../runs/research/perf-10hz-baseline/results/summary.json)）定位了五处主要浪费：(1) `stg_rl 0.4.15` 中 `step_masked_summary` / `step_masked` 未切到 `run_local_first` 调度，且 `set_hit_radius_extra` 每步 `.tolist()` 逐元素转换占 `159 ms`；(2) `pre_motor_apply`（`250 ms`）与 `MixedIntent` `float64 multinomial`（`179 ms`）每更新发射数百个碎核；(3) `tensordict 0.6.2` 的 `CudaGraphModule` 每次 replay 强制调用 `torch.cuda.synchronize()` 并逐输出 `.clone()`（`tensordict 0.14` 仅在捕获期同步）；(4) `readout_null` 拼接 `K=64 → K=65` 跨过 CUTLASS tile 边界（实测 64 mb：`K=64` `91.5 ms` vs `K=65` `152.4 ms` vs `K=72` `152.9 ms`）；(5) `pop_finished` 把整批 `[120, 4096, C]` 拷回 CPU 再筛选（`95 ms`）。
+- **已合入改动**：
+  - `stg-engine`（commit `1d826ee`，`stg_rl 0.4.16`，`ENGINE_VER=39` 不变）：`step_masked_summary` / `step_masked` 切换至 `run_local_first` + `encode_csr_sticky`；`set_hit_radius_extra` 支持零拷贝 `PyArray1<f32>` / `PyArray1<f64>`。
+  - `Clinamen`：`src/stgtrain/rollout_graph.py` 新增原生零同步 `FastCudaGraph`（`torch._foreach_copy_ → replay → _foreach_copy_`）并接管 `RolloutGraphs` 与 `EnvWrapper` step 图；`src/stgtrain/envwrap.py` 接入 `_pre_graph` / `_post_graph`、零拷贝 `_draw_hit`、`BLOCK=64` 镜像预抽、空激光快路径与紧凑行镜像；`src/stgtrain/intent.py` 改 float32 逆 CDF + `BLOCK=64` 预抽；`src/stgtrain/episodes.py` 改设备端终局筛选；`src/stgtrain/models/set_attn_mq.py` 新增 `_EfficientAttentionWithNull`（CUDA 且 `k % 8 == 0 and dk % 8 == 0` 启用，ONNX/CPU 走原拼接路径）；`src/stgtrain/ppo.py` 启用 `Adam(fused=True)` 与 `[N, T]` 零拷贝切分。
+- **验证证据**：A100 真机对拍（[batch1 summary.json](../runs/research/perf-10hz-baseline/batch1_results/results/summary.json)）：`_EfficientAttentionWithNull`（eager 与 `torch.compile`）FP32 前/反向最大差 `< 1e-6`、BF16 `1 ULP`（`0.0078`）、空行 `0.0`；`EnvWrapper._step_graphs` + `RolloutGraphs(FastCudaGraph)` 512 局逐位一致（`mismatches=[]`、`max_rew_diff=0.0`、`max_feat_density_diff=0.0`）；本地 Py3.12（torch 2.14 / td 0.14）与旧 Magnus CPU 栈 `runs/.v062-cpu`（Py3.11 / torch 2.5.1 / td 0.6.2）12 套核心单测均 `167 passed, 1 skipped`，`tests/test_export_onnx.py` `27 passed`；`stg-engine` `cargo test --workspace` 1,325 全过、`verify-tables` / `clippy` / `fmt` 全过。
+
+### 下一会话接力指南（Batch 2 规划与门禁）
+
+Batch 1 后剩余时间已高度集中在 `env_step`（`801 ms`）、`update`（`798 ms`）与 6 帧窗口逐帧往返（`pre胶水 179 ms + h2d_state 167 ms + reward 115 ms + h2d 拷贝/解码 231 ms`）。若继续深挖（保持零语义改动，目标非同步压至 **`~1,600 ms / 300k+ wf/s`**），按 ROI 排序的 Batch 2 候选如下：
+
+1. **6 帧 `hold6` 窗口批推（预计再省 `300–400 ms/upd`）**：
+   目前每个 `hold6` 窗口仍往返 Python ↔ CUDA ↔ Rust 6 次（`120` 次 D2H 同步 + `120` 次 Rayon 屏障 + `120` 次 `_pre_graph`/`_post_graph`/`reward_graph`）。在 `stg-engine` 增加窗口批推进 API（例如 `step_window_summary`，把确定性 `MotorLayer` 整数状态机或 6 步动作/活跃掩码循环下推至 Rust，一次返回 `[6, N]` summary 并由单张窗口 GPU 图执行 6 帧后处理 + reward + tracker），可将往返次数压缩 `6×`。
+2. **紧凑 CSR `enemies` + `lasers` 传输（预计再省 `100–130 ms/upd`，且同步加速 eval）**：
+   基线实测每更新 H2D 拷贝 `1.83 GB`，其中 `enemies` 稠密表占 `965 MB`（`4096 × 128 × 96B`）、`lasers` 占 `252 MB`（多数 env 为空），而 RL 仅读每实体 6/12 个字段。改为类似 `bullets` 的紧凑 CSR（或精简 RL 结构体）可大幅压降 `h2d_copy`（`128.5 ms`）与 `h2d_enemies`/`h2d_lasers` 解码（`45.2 ms`）。
+3. **融合 Triton `GRU-LN` 20 步扫描核（预计再省 `140–180 ms/upd`）**：
+   `update_minibatches`（`789 ms`）里仍有约 `259 ms` 来自 `SetAttnMQGRU` 展开 20 步 `GRUCell + LayerNorm` 生成的 400+ 个碎 Triton 核（见基线 `update_top_cuda_ops`）；编写融合前/反向 Triton 扫描核（`T=20, H=128, B=256`）可显著减少启动与中间访存。
+4. **正式开跑 10 Hz 训练前的必过门禁**：
+   - 在 Magnus A100 上对目标 10 Hz 配置跑一次 `python -u -m stgtrain.gpucheck configs/exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u4000.toml`，验证生产 preflight 全通过（含 `FastCudaGraph` 与 `_EfficientAttentionWithNull`）。
+   - 任何涉及 PPO / CUDA 图 / torch / tensordict API 的后续改动，提交 Magnus 前先在 `runs/.v062-cpu`（Py3.11 / torch 2.5.1 / td 0.6.2）跑回归测试；复测脚本与归档打包入口可复用 `runs/research/perf-10hz-baseline/verify_and_bench_b1.py` 与 `submit.py`。
+   - 正式长训前核对 `eval` 耗时（此前 `u4000` 16 次全池 eval 占 38 min / 13.7%；Batch 1 + 紧凑 CSR 后也会同步下降）。
+
+## 15 Hz 正式训练吞吐
+
+2026-11-27，从三份 u4000 作业的逐更新记录复算。Magnus B2，每份 1 张 A100 80 GB PCIe、Xeon Gold 6330、4096 环境、30 个引擎线程。汇总 u101–u4000 的实际世界帧增量，除以各更新训练耗时之和，每次耗时由世界帧增量除以该次 `perf/sps` 还原。这个口径含采样和 PPO 优化，排除启动、checkpoint 评测与落盘。策略前向、PPO 优化、环境步进列取同一区间 195 次计时采样的中位数；各列按各自口径读取。
+
+| 正式作业 | 训练世界帧/s | 相对 60 Hz | 策略前向 s/更新 | PPO 优化 s/更新 | 环境步进 s/更新 | u4000 全池评测有效世界帧/s |
+|---|---:|---:|---:|---:|---:|---:|
+| 60 Hz（0.4.13） | 62,190 | 1.00× | 0.212 | 2.101 | 0.905 | 50,684 |
+| 15 Hz 保持（0.4.14） | 108,812 | 1.75× | 0.053 | 0.563 | 0.954 | 66,560 |
+| 15 Hz 可点按（0.4.14） | 106,707 | 1.72× | 0.053 | 0.564 | 0.942 | 65,486 |
+
+策略每四帧调用一次，PPO 处理的决策样本也减至四分之一。点按组推进同量世界帧的训练时间约减少 42%，末轮全池评测有效帧吞吐约为 60 Hz 的 1.29 倍。逐帧的物理、运动闸和奖励继续执行。三份结果来自各自的正式作业，模型走出的轨迹和引擎版本有差异。[60 Hz 快照与日志](../runs/magnus-recovery/received/8dfd22b3b234289e/latest/) · [保持组](../runs/research/15hz-first/hold4-job/received/c5496e4ae1cbf5fb/latest/) · [点按组](../runs/research/15hz-first/tap4-job/received/6caf1144bbae0e48/latest/) · [全池成绩与协议](experiments/mq4.md#u4000-全池结果)
+
+## 15 Hz 中间帧精简观测
+
+2026-11-26，本机 Xeon Gold 6330，stg_rl 0.4.15、ENGINE_VER39。每四帧中的前三帧继续推进世界、随机运动闸、终局及全部训练统计。引擎只导出玩家、事件、状态与最近可碰撞弹的边缘距离，距离使用与完整弹表相同的截断集合。窗口末帧恢复完整实体观测。15 Hz 的奖励图按实际读取字段传入数据，中间帧与末帧分别捕获。逐帧回放、自定义整帧消费者、依赖实体的意图仍可获取完整观测。
+
+相同 wheel、初始状态、动作和 CPU 亲和性，交替测四对 64 步批次。原生 4096 环境、30 个物理 CPU 工作者，站定射击，计时范围为批量 masked step。在 Hard 可击破卡池从 465 个训练起点均匀抽样。另用匀速直线弹测试截断上限前后。各轮完整边界输出一致。[原生 A/B 记录及运行参数](../runs/research/15hz-first/frame-profile/native-compact-ab.json)
+
+| 每 64 个世界帧，原生批量步进中位数 | 每帧完整观测 | 仅决策边界完整 | 吞吐倍率 |
+|---|---:|---:|---:|
+| Hard 训练卡池 | 0.450 s | 0.311 s | 1.45× |
+| 每环境约 678 弹 | 0.704 s | 0.403 s | 1.75× |
+| 每环境约 1356 弹，观测上限 1024 | 1.493 s | 1.106 s | 1.35× |
+
+实际 PPO 采样入口另测 7 张 Hard 卡、128 环境、8 个引擎线程、2 个 Torch 线程、FP32 eager，模型每环境作 16 次决策。相同采样种子下，决策边界所有观测字段、动作、价值、奖励、实际推进帧数及逐局记录均一致。保持组 rollout 中位耗时 **1.591 → 1.306 s**，点按组 **1.681 → 1.203 s**。小池评测共 16 局、上限 513 帧，保持／点按组吞吐分别为全观测路径的 1.18／1.29 倍，逐局记录一致。[Rollout 和评测 A/B](../runs/research/15hz-first/frame-profile/rollout-compact-ab.json)
+
+点按组再计入 PPO 的四个优化 epoch，完整训练更新中位耗时 **7.094 → 6.822 s**（1.04×，四对短测、共享主机存在波动），对拍的 PPO 指标相同。[整轮分次计时](../runs/research/15hz-first/frame-profile/update-compact-ab.json) 以上均为 CPU 实测。已完成的两份 15 Hz 正式作业使用 0.4.14。当前训练和全池评测入口在支持精简观测的 0.4.15 环境、奖励及意图配置下自动启用该路径。它在 A100 上的 CUDA 图行为与额外整轮提速尚待实测。
+
+## 可击破 GRU 评测吞吐（2026-11-25）
+
+固定同一组 8 个物理 CPU 核、u6000 GRU 权重、24 个敌人槽和 Boss 保底、标准火力、8 张 Hard 卡各 8 局。旧分组单进程用 80.82 秒。原生固定起点、活跃槽推理压缩、8 个 CPU 进程各单线程用 29.27 秒，计入进程冷启动。两次均收集 114,925 个有效首局帧，64 局逐字段一致，有效吞吐从 1,422 增至 3,926 帧/秒。此处的吞吐包含环境步进、策略推理和逐局统计。[运行条件、分项测速与复验命令](../runs/research/eval-throughput/summary.md)
+
+同一历史 GRU u6000 和当前 24 槽可击破协议通过离线 CLI 复测上述 8 张 Hard 卡。8 个 CPU 进程各使用 1 个模拟线程和 1 个 Torch 线程，64 个逻辑首局全部回收。FP32 耗时 32.94 秒，完成 63 局。BF16 耗时 45.18 秒，完成 62 局。两种精度有 61 局结局相同、48 局结束帧相同。[本机 CPU 子集实测](../runs/killable-eval-wide-magnus/cpu-subset.json)
+
+Magnus B2 的训练采样每帧并行 4,096 个环境，同一次 PPO 更新累计 64 帧。每个优化 minibatch 是 512 条 64 帧的 GRU 序列。旧固定批评测每帧最多 256 个环境，一批中最晚结束的首局决定整批何时结束。本机复跑同一首批的 256 局，实际推进 770,048 个槽位帧，其中 408,024 帧计入首局。改后的模拟槽在当前局结束时领取新的卡档和局内复制编号，GRU 与运动层局部状态重新初始化。[首批逐段计时](../runs/killable-full-eval-magnus/profile-cpu.json)
+
+### GPU 全池、池宽与精度
+
+三次 Magnus B2 作业各用 1 张 A100 80GB、32 个逻辑 CPU、30 个模拟线程和 2 个 Torch 线程，使用相同的历史 GRU u6000 权重、24 个敌人槽、标准火力及 seed 12345。每张卡每档跑 8 个首局。全池包含 Hard 3,824 局、Lunatic 3,824 局、Extra 1,168 局。两次全池均保留原始卡片时限和 9,604 帧环境上限。完成率指 `done=2`，含普通符卡超时存活。以下墙钟从模型与卡池就绪后调用评测入口开始，覆盖环境创建、推理、模拟及逐局统计。
+
+| FP32 全池评测 | 耗时 | 有效首局帧/秒 | Hard 完成率 | Lunatic 完成率 | Extra 完成率 |
+|---|---:|---:|---:|---:|---:|
+| 0.4.12 固定批，32 个卡档 × 8 局 | 42 分 16 秒 | 6,606 | 86.35% | 78.79% | 78.08% |
+| 0.4.13 动态池，512 槽 | 11 分 57 秒 | 23,405 | 86.90% | 78.63% | 78.77% |
+
+全池耗时缩短 71.7%，墙钟加速 3.54 倍。旧固定批按实际逐局时长及每 64 步检查结束的规则，还原出 3,429 万个模拟槽位帧，只有 1,675 万帧计入首局。两次全池评测的 8,816 个逻辑局均能一一配对，8,477 局结局相同。181 局从死亡变为完成，158 局反向变化，全池净差为 +0.26 个百分点。引擎和运动层按卡、难度、复制编号及种子复现题目；跨设备、批量或精度比较时仍应检查逐局差异。[固定批全池](../runs/killable-full-eval-magnus/summary.json) · [动态池全池](../runs/killable-eval-pool-magnus/summary.json) · [完整逐局对照](../runs/killable-eval-pool-magnus/paired-full.json)
+
+同一作业另对 160 个卡档、1,280 个完整首局做长卡优先的配对测速。固定批用 313.76 秒，动态池 256、512、1,024 槽分别为 202.66、149.70、153.55 秒。此次全池测速据此选 512 槽。另用 768 个卡档、6,144 个相同首局跑 512 帧短窗，单独比较更大的推理批量。下表是整条流水线的有效首局帧/秒，每个设置测一次。
+
+| 池宽 | FP32 | BF16 |
+|---:|---:|---:|
+| 1,024 | 47,518 | 44,915 |
+| 2,048 | 81,960 | 77,560 |
+| 4,096 | 92,203 | 99,336 |
+
+短窗中 4,096 槽最快，峰值 PyTorch 分配显存为 FP32 1.03 GiB、BF16 0.68 GiB，宿主原生世界及 CUDA 上下文另计。按完整 8,816 局已经观测到的时长，重算长卡优先的排程，512 槽的平均占用率为 99.3%，2,048 槽为 88.0%，4,096 槽为 44.0%。后两档都要推进 9,304 个决策步，受最长一局限制。这是按历史权重固定轨迹计算的槽位占用率。[大池实测](../runs/killable-eval-wide-magnus/summary.json) · [全池排程计算](../runs/killable-eval-pool-magnus/width-occupancy.json)
+
+精度对照使用 64 个卡档、512 个完整首局，两种精度都固定 256 槽，均采样少量观测以核对数值差异。FP32 用 78.00 秒、完成 424 局，BF16 用 87.99 秒、完成 423 局。两者有 455 局结局一致、371 局结束帧一致，另有 28 局从死亡变为完成、29 局反向变化。固定 336 组实际观测及 GRU 隐状态重放，在同一 256 批量下，BF16 有 8 次贪心动作与 FP32 不同。FP32 换池宽时，同一观测也测到 logits 舍入和密度特征数值差异。后续可击破训练统一用 4,096 槽 BF16 纵向比较 checkpoint。[精度配对与相同状态重放](../runs/killable-eval-wide-magnus/summary.json)
+
+11 月 25–26 日正式训练每 500 次 PPO 更新评测 8,816 局。1 张 A100、4,096 槽 BF16 下，12 次完整评测耗时 3 分 58 秒至 4 分 39 秒，中位 4 分 31 秒。u6000 用时 268.2 秒，有效吞吐 51,012 首局帧/秒。与上表 FP32 测速所用权重不同，策略变化也影响每局存活长度。[逐轮实测](../runs/magnus-killable-u6000/received/a269dc167ceb7228/latest/eval/) · [设备与短集配置](../configs/README.md#checkpoint-评测)
+
+## 逐弹全局 MQ4 的 A100 算子与端到端吞吐
+
+2026-11-21，Magnus B2 的 A100 PCIe 80 GB、32 个调度 CPU、28 环境线程；Torch 2.5.1+cu124、TensorDict 0.6.2、BF16、4096×64 rollout、4 epoch、1024 全局槽。每组 30 次更新，前 10 次预热，排除每 5 次的同步 profile，稳态保留 16 次。配置的独立比较分列如下。
+
+| 同组改变的条件 | 稳态帧/s | 峰值 Torch reserved | 性能解释及复算 |
+|---|---:|---:|---|
+| 稠密 SDPA，minibatch 8192 → 16384 | 14,623 → 14,664 | 28.06 → 43.17 GiB | 优化器步数 128 → 64，吞吐只增 0.28%。单独的 16384 档为 14,636 帧/s。[同作业对照与 trace](../runs/mq-global-mb-ab-magnus/) · [独立单点](../runs/mq-global-mb16k-magnus/) |
+| 8192，全局读出从稠密 SDPA 改为跳空块 FlexAttention | 14,634 → 36,282 | 28.06 → 21.94 GiB | 两组来自相同配置的不同作业。全局读出模块的 CUDA Graph 前后向微测由 88.88 降至 7.35 ms；完整 PPO 每轮 minibatch 阶段由 15.69 降至 5.35 秒。[模块微测](../runs/mq-global-flex-magnus/) · [完整 PPO 与 trace](../runs/mq-global-flex-ppo-magnus/) |
+| 固定跳块全局读出，近场由 64 弹降为 56 弹，再让逐弹前缀也跳空块 | 36,369 → 41,949 → 47,704 | 21.38 → 19.67 → 17.05 GiB | 最后一项相对稠密 56 弹提高 13.72%。正式训练用 56 弹＋8 激光近场。[三组原始记录与分析脚本](../runs/mq-global-flex-ppo-magnus/block-prefix/) |
+
+短序列自注意力去掉全有效 mask 后切到 FlashAttention，整图中位耗时反从 41.80 升至 48.05 ms，保留 CUTLASS 路径。逐弹稠密前缀的 6.71 ms 主要来自 MLP GEMM（3.10 ms）及 K/V LayerNorm 等融合运算（2.09 ms）。其余 18.96 ms 的模块归因、生成代码和计时口径保留在[原始分析目录](../runs/mq-global-flex-ppo-magnus/all-valid-mask/)。硬件成本、数值差异和能力结果见[逐弹全局模型实验](experiments/mq-global.md)。
+
+## 56 弹 MQ4 与 GRU-128 同卡短测（2026-11-24）
+
+同一台中国区 RTX 5090（400 W，32,607 MiB），EPYC 7R32，cgroup 配额 23.04 核，21 个环境线程。两组先后以独立进程运行同一批 668 个训练起点，随机初始化 seed 1，56 弹＋8 激光、4096 环境 × 64 步、32768 样本 minibatch、4 epoch、BF16、编译和 CUDA Graph。GRU 按环境打乱 64 步序列。两组均完成 30 次更新，各推进 7,864,320 帧。稳态取 u11–30 中 16 次非同步更新的总帧数除以总时间；分阶段耗时取其间 4 次同步测量。50 GiB 运行磁盘计入合同小时价 $0.51352。
+
+| 指标 | 前馈 MQ4 | MQ4＋GRU-128 |
+| --- | ---: | ---: |
+| 稳态环境帧/s | 73,615 | 73,464 |
+| rollout 策略推理秒/更新 | 0.104 | 0.112 |
+| PPO minibatch 合计秒/更新 | 1.347 | 1.418 |
+| 环境推进秒/更新 | 1.155 | 1.074 |
+| NVML 整卡采样峰值 GiB | 15.43 | 14.78 |
+| Torch allocated／reserved 峰值 GiB | 9.88／14.26 | 9.17／13.60 |
+| 前 10 更新累计秒（含首次编译） | 89.45 | 133.86 |
+| 30 更新总秒（含预热，建环境另计） | 161.42 | 206.27 |
+| 稳态美元/十亿帧 | 1.938 | 1.942 |
+
+GRU 的 PPO minibatch 阶段多用 5.3%，整机吞吐低 0.21%；该差值小于两组各自的轮间波动。环境轨迹和 minibatch 取样不同，各测一次。按实测稳态与相同合同外推，每组 u4000 的纯训练分别为 3.96 小时／$2.03 和 3.96 小时／$2.04，安装、冷编译、评测及传输另计。[逐次计时、原始日志与配置](../runs/route-memory-profile/retrieved/results/)
+
+**数值核查。** 原 BF16 预检退出码为 1。PPO loss、梯度范数、特征、reward、tracker 与 GAE 通过，单帧及多帧的 value／hidden 超过原容差。追加对照固定输入、初始权重与异步 reset：在 BF16 下，仅启用编译就复现多帧 value 最大绝对差 0.015625、hidden 0.014761；同一精度编译策略打开和关闭外层 CUDA Graph，所查输出逐项一致。FP32 eager 与编译录图的多帧 value／hidden 最大差均为 7.16e-7 以内。两组性能探针使用原 BF16 配置；这些结果用于成本比较，不能据此判断路线稳定性或通过率。[预检原始日志](../runs/route-memory-profile/retrieved/results/gpucheck.log) · [精度与图重放分项结果](../runs/route-memory-profile/retrieved/results/precision.json)
+
+两台北京空实例均已删除。完成实验的实例 62279388 在结果取回后曾停机保留 50 GiB 盘。2026-11-25 按用户要求删除，17:08 核对 Vast 实例列表为空。到停机核验，成功租约期间账号余额减少约 $0.380，含前两次失败配置共减少约 $0.407；这是余额差，包含冷启动等开销。留盘报价约 $0.0602/小时。[资源与费用核验](../runs/route-memory-profile/stopped.json)
 
 ## MQ4：32与48vCPU选机对比（2026-11-16）
 
@@ -30,7 +174,7 @@
 
 ## K128全卡池实际运行与止损（2026-11-15）
 
-后续K128单层全卡池训练在用户指令下提前结束，日志u2373／622,067,712帧，稳态排除前10更新及每20更新同步profile点后约61,963帧/s，包含四轮现代＋TH06评测的日志墙钟约3:04:05。产物取回后API核验5090已停、磁盘保留，账户余额减少约$2.56848。同u2000现代16卡未显示整体收益（K64 24.22%、K128 22.75%），因此不按性能外推继续跑完4000更新或扩K256；能力证据与限制见[本轮收尾](experiments.md#k128单层扩视野实验2026-11-15提前结束)。此处与历史K64的成本差异还包含轨迹、minibatch和评测频率变化，不是严格单因素性能实验。
+后续K128单层全卡池训练在用户指令下提前结束，日志u2373／622,067,712帧，稳态排除前10更新及每20更新同步profile点后约61,963帧/s，包含四轮现代＋TH06评测的日志墙钟约3:04:05。产物取回后API核验5090已停、磁盘保留，账户余额减少约$2.56848。同u2000现代16卡未显示整体收益（K64 24.22%、K128 22.75%），因此不按性能外推继续跑完4000更新或扩K256；能力证据与限制见[本轮收尾](experiments/mq4.md#sa2-与-k128)。此处与历史K64的成本差异还包含轨迹、minibatch和评测频率变化，不是严格单因素性能实验。
 
 ## K128／K256单层GPU短测（2026-11-15）
 
@@ -63,7 +207,7 @@
 
 ## SA2正式4000更新完成实测（2026-11-15）
 
-同一Vast RTX5090、实际cgroup46.08核、668训练卡，单层／两层均从零4000更新、1,048,576,000帧、每250更新一次832局固定评测。完整参数与边界见[实验记录](experiments.md#sa264弹从零4000更新2026-11-15已完成)。
+同一Vast RTX5090、实际cgroup46.08核、668训练卡，单层／两层均从零4000更新、1,048,576,000帧、每250更新一次832局固定评测。完整参数与边界见[实验记录](experiments/mq4.md#sa2-与-k128)。
 
 | 指标 | 单层 | 两层SA2 |
 | --- | ---: | ---: |

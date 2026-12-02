@@ -8,7 +8,8 @@ import torch
 from torch import Tensor
 
 from . import actions
-from .envwrap import RawObs, StepInfo
+from .envwrap import RawObs, StepInfo, TickObs
+from .metrics import INTENT_COUNT_KEYS, WINDOW_COUNT_KEYS, window_diagnostics
 
 _COLS = ("return", "steps", "in_r", "edge", "shift", "dirchg", "reach_sum", "reach_cnt",
          "keys", "dir_in", "dir_out", "steps_in", "steps_out", "graze", "close4", "close12",
@@ -23,12 +24,17 @@ NEVER = 1 << 20   # hold 的初值：开局第一次变向不算连击
 
 class EpisodeTracker:
     def __init__(self, n: int, device, term_names: list[str], hold_radius: float, edge_margin: float,
-                 frame_skip: int, reach_cap_frames: int):
+                 frame_skip: int, reach_cap_frames: int, *, window_diagnostics: bool = False,
+                 control_mode: str = "frame"):
         self.n, self.device = int(n), device
         self.term_names = list(term_names)
         self.hold_radius, self.edge_margin = float(hold_radius), float(edge_margin)
         self.frame_skip, self.reach_cap = int(frame_skip), float(reach_cap_frames)
-        self.acc = torch.zeros(self.n, len(_COLS) + len(self.term_names), device=device)
+        self.window_diagnostics = window_diagnostics or control_mode != "frame"
+        self.intent_diagnostics = control_mode in ("intent4", "intent6")
+        self.window_keys = WINDOW_COUNT_KEYS + (INTENT_COUNT_KEYS if self.intent_diagnostics else ())
+        self.acc = torch.zeros(self.n, len(_COLS) + len(self.term_names)
+                               + (len(self.window_keys) if self.window_diagnostics else 0), device=device)
         self.since = torch.zeros(self.n, device=device)
         # 距上次变向多少步。全局平均看不出「平时不动、弹来了猛抽」——这个计数器让连击现形。
         self.hold = torch.full((self.n,), NEVER, dtype=torch.int64, device=device)   # info.dir_hold 缺席时的兜底
@@ -44,12 +50,12 @@ class EpisodeTracker:
     def push(self, entry: tuple[Tensor, ...]) -> None:
         self._pending.append(entry)
 
-    def update(self, prev: RawObs, cur: RawObs, info: StepInfo, total: Tensor, raw_terms: dict[str, Tensor]) -> None:
+    def update(self, prev: RawObs | TickObs, cur: RawObs | TickObs, info: StepInfo, total: Tensor, raw_terms: dict[str, Tensor]) -> None:
         state, entry = self.step(self.state(), prev, cur, info, total, raw_terms)
         self.load_state(state)
         self.push(entry)
 
-    def step(self, state: tuple[Tensor, Tensor, Tensor, Tensor], prev: RawObs, cur: RawObs, info: StepInfo,
+    def step(self, state: tuple[Tensor, Tensor, Tensor, Tensor], prev: RawObs | TickObs, cur: RawObs | TickObs, info: StepInfo,
              total: Tensor, raw_terms: dict[str, Tensor]) -> tuple[tuple[Tensor, ...], tuple[Tensor, ...]]:
         """`update` 的纯函数内核：不读写 self 上的状态，返回 (新状态, 待 pop 的一条记录)。
         rollout 把它录进 CUDA 图（`rollout_graph.py`），状态靠图的输入 / 输出传递。"""
@@ -66,10 +72,12 @@ class EpisodeTracker:
         at_r = ((prev.player_xy - prev.target_xy).norm(dim=-1) < self.hold_radius) & alive
         at_out = ~at_r & alive
         # 本步之后离最近（有判定的）弹边缘多远；没有弹 = inf
-        edge_d = ((cur.bullets[..., :2] - cur.player_xy[:, None, :]).norm(dim=-1)
-                  - cur.bullets[..., 4] - cur.player_hit_r[:, None])
-        near = edge_d.masked_fill(~cur.bullets_mask, float("inf")).min(dim=1).values if cur.bullets.shape[1] else \
-            torch.full_like(d, float("inf"))
+        near = getattr(cur, "near_edge", None)
+        if near is None:
+            edge_d = ((cur.bullets[..., :2] - cur.player_xy[:, None, :]).norm(dim=-1)
+                      - cur.bullets[..., 4] - cur.player_hit_r[:, None])
+            near = edge_d.masked_fill(~cur.bullets_mask, float("inf")).min(dim=1).values if cur.bullets.shape[1] else \
+                torch.full_like(d, float("inf"))
 
         if info.dir_hold is not None:
             hold = info.dir_hold          # envwrap 算好的那一份（reward 也吃它）
@@ -102,6 +110,23 @@ class EpisodeTracker:
                 quick.float(), quick3.float(), (dir_chg & danger).float(), danger.float(),
                 mv_end.float(), (mv_end & (hold <= 2)).float(), (mv_end & (hold <= 3)).float(), override.float()]
         cols += [raw_terms[name].to(torch.float32) for name in self.term_names]
+        if self.window_diagnostics:
+            # Count actually executed ticks, including terminal ticks. The caller masks
+            # frozen rows before accepting tracker state/entries; phase1 can only occur
+            # in the same episode if phase0 did not terminate it.
+            phase0 = info.window_phase == 0
+            tap = info.window_action >= actions.NUM_ACTIONS
+            tap0, tap1 = tap & phase0, tap & (info.window_phase == 1)
+            original_dir = (info.window_action - (actions.NUM_ACTIONS - 2)) // 2
+            same_dir = info.executed_action // 2 == original_dir
+            any_override = info.overridden if info.overridden is not None else torch.zeros_like(alive)
+            cols += [x.float() for x in (phase0, tap0, tap0 & same_dir, tap1, tap1 & same_dir,
+                                         torch.ones_like(alive), any_override)]
+            if self.intent_diagnostics:
+                repeat = info.repeated_tap_start
+                if repeat is None:  # opt-out motor in standalone evaluation
+                    repeat = torch.zeros_like(alive)
+                cols += [(mv_end & (hold == 1)).float(), repeat.float(), (repeat * hold).float()]
         acc = acc + torch.stack(cols, dim=-1)
 
         ended = ~alive
@@ -120,21 +145,35 @@ class EpisodeTracker:
     def pop_finished(self) -> list[dict]:
         if not self._pending:
             return []
-        ended = torch.stack([p[0] for p in self._pending]).cpu()
-        acc = torch.stack([p[1] for p in self._pending]).cpu()
-        done = torch.stack([p[2] for p in self._pending]).cpu()
-        frames = torch.stack([p[3] for p in self._pending]).cpu()
-        start = torch.stack([p[4] for p in self._pending]).cpu()
-        mode = torch.stack([p[5] for p in self._pending]).cpu()
+        ended = torch.stack([p[0] for p in self._pending])
+        times, slots = ended.nonzero(as_tuple=True)
+        if times.numel() == 0:
+            self._pending.clear()
+            return []
+        # 在设备上先按结束局索引抽取，再搬回 CPU（避免把整批 [T, N, C] ~90 MB 全量拷过 PCIe）
+        acc = torch.stack([p[1] for p in self._pending])[times, slots].cpu()
+        done = torch.stack([p[2] for p in self._pending])[times, slots].cpu()
+        frames = torch.stack([p[3] for p in self._pending])[times, slots].cpu()
+        start = torch.stack([p[4] for p in self._pending])[times, slots].cpu()
+        mode = torch.stack([p[5] for p in self._pending])[times, slots].cpu()
+        slots_list = slots.cpu().tolist()
         self._pending.clear()
+        return self._records(slots_list, acc, done, frames, start, mode)
+
+    def finished_slots(self, entry, slots: list[int]) -> list[dict]:
+        """Read only terminal rows from the current step before their physical slots are reused."""
+        _, acc, done, frames, start, mode = entry
+        ids = torch.tensor(slots, device=acc.device, dtype=torch.long)
+        return self._records(slots, *(v.index_select(0, ids).cpu() for v in (acc, done, frames, start, mode)))
+
+    def _records(self, slots, acc, done, frames, start, mode):
         out: list[dict] = []
-        for t, i in ended.nonzero().tolist():
-            a = acc[t, i].tolist()
+        for i, a, d, f, st, m in zip(slots, acc.tolist(), done.tolist(), frames.tolist(), start.tolist(), mode.tolist()):
             steps = max(a[1], 1.0)
             secs = steps * self.frame_skip / 60.0
             rec = {
-                "env": i, "done": int(done[t, i]), "frames": int(frames[t, i]), "return": a[0], "steps": int(a[1]),
-                "start": int(start[t, i]), "mode": int(mode[t, i]),
+                "env": i, "done": d, "frames": f, "return": a[0], "steps": int(a[1]),
+                "start": st, "mode": m,
                 "in_r_frac": a[2] / steps, "edge_frac": a[3] / steps,
                 "shift_toggles_per_s": a[4] / secs, "dir_changes_per_s": a[5] / secs,
                 "reach_frames": a[6] / max(a[7], 1.0),
@@ -158,5 +197,9 @@ class EpisodeTracker:
             }
             for k, name in enumerate(self.term_names):
                 rec[f"term/{name}"] = a[len(_COLS) + k]
+            if self.window_diagnostics:
+                base = len(_COLS) + len(self.term_names)
+                rec.update(zip(self.window_keys, (int(x) for x in a[base:])))
+                rec.update(window_diagnostics([rec]))
             out.append(rec)
         return out

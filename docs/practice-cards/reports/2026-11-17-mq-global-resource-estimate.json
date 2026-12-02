@@ -1,0 +1,354 @@
+{
+  "status": "offline design estimate; production model not implemented; no GPU measurement",
+  "baseline_config": "configs/exp-full-pretrain-mq4-free.toml",
+  "parameters": {
+    "baseline": 397203,
+    "proposed": 960291,
+    "ratio": 2.4176327973353677,
+    "modules": {
+      "ctx": 1280,
+      "bullets": 4544,
+      "lasers": 5120,
+      "joint_sa": 33472,
+      "readout": 71488,
+      "enemies": 17088,
+      "actor": 4626,
+      "critic": 257,
+      "global_encoder": 368,
+      "global_readout": 33568,
+      "fusion": 66944,
+      "trunk": 721408,
+      "type_embedding": 128
+    },
+    "fp32_weights_MiB": 3.663219451904297,
+    "fp32_weights_grad_adam_MiB": 14.652877807617188
+  },
+  "rollout_samples": 262144,
+  "current_minibatch_samples": 32768,
+  "current_shape": [
+    {
+      "global_bullets": 512,
+      "minibatch_samples": 32768,
+      "feature_spec": {
+        "bullets": [
+          64,
+          5
+        ],
+        "bullets_mask": [
+          64
+        ],
+        "enemies": [
+          8,
+          6
+        ],
+        "enemies_mask": [
+          8
+        ],
+        "player": [
+          15
+        ],
+        "cond": [
+          4
+        ],
+        "lasers": [
+          8,
+          14
+        ],
+        "lasers_mask": [
+          8
+        ],
+        "global_bullets": [
+          512,
+          5
+        ],
+        "global_bullets_mask": [
+          512
+        ]
+      },
+      "feature_bytes_per_sample": 12828,
+      "global_feature_and_mask_GiB": 2.625,
+      "all_features_one_rollout_GiB": 3.1318359375,
+      "baseline_all_features_one_rollout_GiB": 0.8349609375,
+      "net_one_rollout_increase_GiB": 2.296875,
+      "original_plus_shuffled_features_GiB": 6.263671875,
+      "three_feature_copies_transient_GiB": 9.3955078125,
+      "global_kv_one_bf16_tensor_GiB": 4.0,
+      "one_global_encoded16_bf16_tensor_GiB": 0.5,
+      "one_fusion36x64_bf16_tensor_GiB": 0.140625,
+      "one_unfused_cross_attention_score_bf16_GiB": 4.0,
+      "two_feature_copies_plus_global_kv_only_GiB": 10.263671875
+    },
+    {
+      "global_bullets": 1024,
+      "minibatch_samples": 32768,
+      "feature_spec": {
+        "bullets": [
+          64,
+          5
+        ],
+        "bullets_mask": [
+          64
+        ],
+        "enemies": [
+          8,
+          6
+        ],
+        "enemies_mask": [
+          8
+        ],
+        "player": [
+          15
+        ],
+        "cond": [
+          4
+        ],
+        "lasers": [
+          8,
+          14
+        ],
+        "lasers_mask": [
+          8
+        ],
+        "global_bullets": [
+          1024,
+          5
+        ],
+        "global_bullets_mask": [
+          1024
+        ]
+      },
+      "feature_bytes_per_sample": 23580,
+      "global_feature_and_mask_GiB": 5.25,
+      "all_features_one_rollout_GiB": 5.7568359375,
+      "baseline_all_features_one_rollout_GiB": 0.8349609375,
+      "net_one_rollout_increase_GiB": 4.921875,
+      "original_plus_shuffled_features_GiB": 11.513671875,
+      "three_feature_copies_transient_GiB": 17.2705078125,
+      "global_kv_one_bf16_tensor_GiB": 8.0,
+      "one_global_encoded16_bf16_tensor_GiB": 1.0,
+      "one_fusion36x64_bf16_tensor_GiB": 0.140625,
+      "one_unfused_cross_attention_score_bf16_GiB": 8.0,
+      "two_feature_copies_plus_global_kv_only_GiB": 19.513671875
+    }
+  ],
+  "sensitivity_only_not_approved_training_changes": [
+    {
+      "global_bullets": 512,
+      "minibatch_samples": 16384,
+      "feature_spec": {
+        "bullets": [
+          64,
+          5
+        ],
+        "bullets_mask": [
+          64
+        ],
+        "enemies": [
+          8,
+          6
+        ],
+        "enemies_mask": [
+          8
+        ],
+        "player": [
+          15
+        ],
+        "cond": [
+          4
+        ],
+        "lasers": [
+          8,
+          14
+        ],
+        "lasers_mask": [
+          8
+        ],
+        "global_bullets": [
+          512,
+          5
+        ],
+        "global_bullets_mask": [
+          512
+        ]
+      },
+      "feature_bytes_per_sample": 12828,
+      "global_feature_and_mask_GiB": 2.625,
+      "all_features_one_rollout_GiB": 3.1318359375,
+      "baseline_all_features_one_rollout_GiB": 0.8349609375,
+      "net_one_rollout_increase_GiB": 2.296875,
+      "original_plus_shuffled_features_GiB": 6.263671875,
+      "three_feature_copies_transient_GiB": 9.3955078125,
+      "global_kv_one_bf16_tensor_GiB": 2.0,
+      "one_global_encoded16_bf16_tensor_GiB": 0.25,
+      "one_fusion36x64_bf16_tensor_GiB": 0.0703125,
+      "one_unfused_cross_attention_score_bf16_GiB": 2.0,
+      "two_feature_copies_plus_global_kv_only_GiB": 8.263671875
+    },
+    {
+      "global_bullets": 512,
+      "minibatch_samples": 8192,
+      "feature_spec": {
+        "bullets": [
+          64,
+          5
+        ],
+        "bullets_mask": [
+          64
+        ],
+        "enemies": [
+          8,
+          6
+        ],
+        "enemies_mask": [
+          8
+        ],
+        "player": [
+          15
+        ],
+        "cond": [
+          4
+        ],
+        "lasers": [
+          8,
+          14
+        ],
+        "lasers_mask": [
+          8
+        ],
+        "global_bullets": [
+          512,
+          5
+        ],
+        "global_bullets_mask": [
+          512
+        ]
+      },
+      "feature_bytes_per_sample": 12828,
+      "global_feature_and_mask_GiB": 2.625,
+      "all_features_one_rollout_GiB": 3.1318359375,
+      "baseline_all_features_one_rollout_GiB": 0.8349609375,
+      "net_one_rollout_increase_GiB": 2.296875,
+      "original_plus_shuffled_features_GiB": 6.263671875,
+      "three_feature_copies_transient_GiB": 9.3955078125,
+      "global_kv_one_bf16_tensor_GiB": 1.0,
+      "one_global_encoded16_bf16_tensor_GiB": 0.125,
+      "one_fusion36x64_bf16_tensor_GiB": 0.03515625,
+      "one_unfused_cross_attention_score_bf16_GiB": 1.0,
+      "two_feature_copies_plus_global_kv_only_GiB": 7.263671875
+    },
+    {
+      "global_bullets": 1024,
+      "minibatch_samples": 16384,
+      "feature_spec": {
+        "bullets": [
+          64,
+          5
+        ],
+        "bullets_mask": [
+          64
+        ],
+        "enemies": [
+          8,
+          6
+        ],
+        "enemies_mask": [
+          8
+        ],
+        "player": [
+          15
+        ],
+        "cond": [
+          4
+        ],
+        "lasers": [
+          8,
+          14
+        ],
+        "lasers_mask": [
+          8
+        ],
+        "global_bullets": [
+          1024,
+          5
+        ],
+        "global_bullets_mask": [
+          1024
+        ]
+      },
+      "feature_bytes_per_sample": 23580,
+      "global_feature_and_mask_GiB": 5.25,
+      "all_features_one_rollout_GiB": 5.7568359375,
+      "baseline_all_features_one_rollout_GiB": 0.8349609375,
+      "net_one_rollout_increase_GiB": 4.921875,
+      "original_plus_shuffled_features_GiB": 11.513671875,
+      "three_feature_copies_transient_GiB": 17.2705078125,
+      "global_kv_one_bf16_tensor_GiB": 4.0,
+      "one_global_encoded16_bf16_tensor_GiB": 0.5,
+      "one_fusion36x64_bf16_tensor_GiB": 0.0703125,
+      "one_unfused_cross_attention_score_bf16_GiB": 4.0,
+      "two_feature_copies_plus_global_kv_only_GiB": 15.513671875
+    },
+    {
+      "global_bullets": 1024,
+      "minibatch_samples": 8192,
+      "feature_spec": {
+        "bullets": [
+          64,
+          5
+        ],
+        "bullets_mask": [
+          64
+        ],
+        "enemies": [
+          8,
+          6
+        ],
+        "enemies_mask": [
+          8
+        ],
+        "player": [
+          15
+        ],
+        "cond": [
+          4
+        ],
+        "lasers": [
+          8,
+          14
+        ],
+        "lasers_mask": [
+          8
+        ],
+        "global_bullets": [
+          1024,
+          5
+        ],
+        "global_bullets_mask": [
+          1024
+        ]
+      },
+      "feature_bytes_per_sample": 23580,
+      "global_feature_and_mask_GiB": 5.25,
+      "all_features_one_rollout_GiB": 5.7568359375,
+      "baseline_all_features_one_rollout_GiB": 0.8349609375,
+      "net_one_rollout_increase_GiB": 4.921875,
+      "original_plus_shuffled_features_GiB": 11.513671875,
+      "three_feature_copies_transient_GiB": 17.2705078125,
+      "global_kv_one_bf16_tensor_GiB": 2.0,
+      "one_global_encoded16_bf16_tensor_GiB": 0.25,
+      "one_fusion36x64_bf16_tensor_GiB": 0.03515625,
+      "one_unfused_cross_attention_score_bf16_GiB": 2.0,
+      "two_feature_copies_plus_global_kv_only_GiB": 13.513671875
+    }
+  ],
+  "notes": [
+    "Sizes are GiB, using FP32 raw features, bool masks and bf16 model activations.",
+    "Two full feature copies persist during update: original container and shuffled gather.",
+    "A third can coexist while replacing the previous shuffled copy or stacking the next rollout.",
+    "Transient three-copy and backprop activation maxima need not occur at the same time.",
+    "The subtotal is NOT peak VRAM: excludes near/fusion autograd, extra narrow activations, gradient intermediates, graph buffers/private pools, CUDA context and allocator reservation.",
+    "SDPA fused kernels need not materialize the score matrix; math fallback can be much larger.",
+    "Weights, grads and two Adam moments are FP32; excludes optimizer temporary storage.",
+    "Smaller minibatches change PPO optimization steps and require separate approval."
+  ]
+}

@@ -439,3 +439,68 @@ def test_hit_extra_rejects_bad_range():
         small_cfg(env={"hit_extra": [3.0, 1.0]})
     with pytest.raises(ValueError):
         small_cfg(env={"hit_extra": [-1.0, 2.0]})
+
+
+def test_step_graphs_match_eager_bit_exact_on_hold6_mixed():
+    from stgtrain.decision import run_window, track_active
+    from stgtrain.episodes import EpisodeTracker
+    from stgtrain.reward import RewardFn
+
+    cfg = small_cfg(
+        env={"num_envs": 8, "mirror": True, "warmup_max": 0, "max_frames": 19, "hit_extra": [0.0, 2.0]},
+        control={"mode": "hold6"},
+        model={"name": "set_attn_mq_gru", "joint_sa_layers": 1},
+        featurize={"name": "danger_topk_v8", "k_lasers": 8, "frame": "static", "dt": False},
+        intent={"name": "mixed_v1", "interval": [4, 10], "mix": {"follow": 0.4, "anchor": 0.2, "free": 0.4}},
+        motor={"enabled": True, "hold": [2, 6], "delay": [0, 2], "slow": True},
+        reward={"action_source": "request", "quick_frames": 12, "mask_free_position_terms": True,
+                "terms": {"death": 10.0, "follow_shaping": 1.0, "hold": 0.01, "segment_survived": 10.0,
+                          "key_press": -0.003, "quick_change": -0.01, "quick_shift": 0.0,
+                          "shift_toggle": -0.003, "edge_hug": -0.02}},
+    )
+    starts = [stg_rl.Start("example_ring", 0, 2), stg_rl.Start("example_calm", 0, 2)]
+    eager = EnvWrapper(cfg, IMAGES, starts, CPU, seed=7)
+    graphed = EnvWrapper(cfg, IMAGES, starts, CPU, seed=7)
+    eager._step_graphs = False
+    graphed._step_graphs = True
+    rf = RewardFn(cfg)
+    t_e = EpisodeTracker(8, CPU, list(rf.terms), 24, 16, 1, 10, control_mode="hold6")
+    t_g = EpisodeTracker(8, CPU, list(rf.terms), 24, 16, 1, 10, control_mode="hold6")
+    oe, og = eager.reset(), graphed.reset()
+    gen = torch.Generator().manual_seed(13)
+    total_eps = 0
+    for _ in range(15):
+        act = torch.randint(0, 18, (8,), generator=gen)
+        snaps_e, snaps_g = [], []
+
+        def mk_cb(tr, snaps):
+            def cb(prev, nxt, info, active):
+                tot, raw = rf(prev, nxt, info)
+                tr.push(track_active(tr, prev, nxt, info, tot, raw, active))
+                snaps.append((nxt, info, tot))
+                return tot
+            return cb
+
+        oe, de, re = run_window(eager, oe, act, "hold6", gamma=0.995, on_step=mk_cb(t_e, snaps_e), compact=True)
+        og, dg, rg = run_window(graphed, og, act, "hold6", gamma=0.995, on_step=mk_cb(t_g, snaps_g), compact=True)
+        assert torch.equal(de, dg)
+        assert torch.equal(re, rg)
+        for (ne, ie, te), (ng, ig, tg) in zip(snaps_e, snaps_g):
+            assert torch.equal(te, tg)
+            for k, ve in vars(ne).items():
+                vg = getattr(ng, k)
+                if ve is None:
+                    assert vg is None, k
+                else:
+                    assert torch.equal(ve, vg), f"obs.{k}"
+            for k, ve in vars(ie).items():
+                vg = getattr(ig, k)
+                if ve is None:
+                    assert vg is None, k
+                else:
+                    assert torch.equal(ve, vg), f"info.{k}"
+        fe, fg = t_e.pop_finished(), t_g.pop_finished()
+        assert fe == fg
+        total_eps += len(fe)
+    assert total_eps > 0
+    assert graphed._pre_graph is not None and graphed._post_tick_graph is not None and graphed._post_state_graph is not None

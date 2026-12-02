@@ -77,10 +77,13 @@ def test_boss_or_free_switches_with_hysteresis():
         return it.target[0].tolist()
 
     assert step(3) == [-80.0, 384.0], "压力不够：跟 boss 正下方"
+    assert it.target_valid.item()
     assert step(4) == [30.0, 300.0], "压力到阈值：目标点锁自机"
+    assert not it.target_valid.item()
     assert step(1) == [30.0, 300.0] and step(1) == [30.0, 300.0], "压力降了，但还没待满 hold 帧"
     assert step(3) == [30.0, 300.0], "待满了，但压力 3 > off 2：不切"
     assert step(2) == [-80.0, 384.0], "压力 ≤ off 且待满 hold：切回"
+    assert it.target_valid.item()
     step(8)
     it.reset(torch.ones(1, dtype=torch.bool))
     assert step(0) == [-80.0, 384.0], "新局从跟 boss 开始"

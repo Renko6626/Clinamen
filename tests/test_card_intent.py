@@ -54,7 +54,7 @@ def test_engine_reset_and_autoreset_select_new_card_mix_and_keep_episode_attribu
     if not hasattr(stg_rl.VecEnv, 'current_start_indices'):
         pytest.skip('integration requires the current_start_indices engine API')
     load_builtins()
-    cfg = small_cfg(env={'max_frames': 1, 'warmup_max': 0},
+    cfg = small_cfg(env={'max_frames': 1, 'warmup_max': 0}, featurize={'target_valid': True},
                     intent={'name': 'mixed_v1', 'card_mix_enabled': True, 'mix': FOLLOW})
     cards = discover(FIXTURES / 'cards')
     starts = [stg_rl.Start('example_ring', 0, 2), stg_rl.Start('example_calm', 0, 2)]
@@ -63,8 +63,10 @@ def test_engine_reset_and_autoreset_select_new_card_mix_and_keep_episode_attribu
     o = w.reset()
     assert (w.intent.mode == 2).all()
     assert torch.equal(o.target_xy, o.player_xy)
+    assert not o.target_valid.any()
     w.set_start_weights([1, 0])
-    _, info = w.step(torch.zeros(w.n, dtype=torch.int64))
+    o, info = w.step(torch.zeros(w.n, dtype=torch.int64))
+    assert o.target_valid.all()
     assert (info.done != 0).all()
     assert (info.start_index == 1).all()
     assert (info.intent_mode == 2).all()

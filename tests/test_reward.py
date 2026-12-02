@@ -18,10 +18,12 @@ def term(name, *a, **k):
 
 
 def test_death_and_segment_survived():
-    o = raw_obs(n=3)
-    info = step_info(n=3, done=[0, 1, 2])
-    assert term("death", o, o, info).tolist() == [0.0, -1.0, 0.0]
-    assert term("segment_survived", o, o, info).tolist() == [0.0, 0.0, 1.0]
+    o = raw_obs(n=4)
+    info = step_info(n=4, done=[0, 1, 2, 3])
+    total, raw = RewardFn(small_cfg())(o, o, info)
+    assert raw["death"].tolist() == [0.0, -1.0, 0.0, 0.0]
+    assert raw["segment_survived"].tolist() == [0.0, 0.0, 1.0, 0.0]
+    assert total[1:].tolist() == [-10.0, 10.0, 0.0]
 
 
 def test_follow_shaping_telescopes_across_refresh():
@@ -193,3 +195,150 @@ def test_request_terminal_reward_survives_reset_and_next_step():
     w.reset()
     reset_obs, reset_info = w.step(torch.full((w.n,), 14))
     assert fn(cur, reset_obs, reset_info)[1]["quick_change"].eq(0).all()
+
+
+def test_mask_free_position_terms_mixed_and_standalone_intents():
+    prev = raw_obs(n=4, player=(0.0, 384.0), target=[(0.0, 364.0), (0.0, 364.0), (0.0, 384.0), (0.0, 384.0)])
+    cur = raw_obs(n=4, player=[(0.0, 380.0), (0.0, 380.0), (4.0, 384.0), (185.0, 384.0)])
+    info = step_info(n=4, done=[0, 0, 0, 0])
+    info.intent_mode = torch.tensor([0, 1, 2, 2], dtype=torch.int64)
+
+    # Default (False) keeps legacy behavior on mixed_v1 mode=2.
+    legacy = RewardFn(small_cfg(intent={"name": "mixed_v1"}, reward={"terms": {"edge_hug": -0.02}}))
+    _, raw_legacy = legacy(prev, cur, info)
+    assert raw_legacy["follow_shaping"][2].item() < 0.0
+    assert raw_legacy["hold"][2].item() == 1.0
+
+    # Enabled (True) zeros follow_shaping and hold only for mode=2 in mixed_v1, leaving other terms intact.
+    masked = RewardFn(small_cfg(intent={"name": "mixed_v1"},
+                                reward={"mask_free_position_terms": True, "terms": {"edge_hug": -0.02}}))
+    total_m, raw_m = masked(prev, cur, info)
+    assert torch.allclose(raw_m["follow_shaping"][:2], raw_legacy["follow_shaping"][:2])
+    assert raw_m["hold"][:2].tolist() == [1.0, 1.0]
+    assert raw_m["follow_shaping"][2:].tolist() == [0.0, 0.0]
+    assert raw_m["hold"][2:].tolist() == [0.0, 0.0]
+    assert raw_m["edge_hug"].tolist() == [0.0, 0.0, 0.0, 1.0]
+    assert total_m[3].item() == pytest.approx(-0.02)
+
+    # Standalone follow_player_v1 (intent_mode is None) also zeros both position terms when enabled.
+    info_none = step_info(n=4, done=[0, 0, 0, 0])
+    free_fn = RewardFn(small_cfg(intent={"name": "follow_player_v1"},
+                                 reward={"mask_free_position_terms": True, "terms": {"edge_hug": -0.02}}))
+    _, raw_free = free_fn(prev, cur, info_none)
+    assert raw_free["follow_shaping"].tolist() == [0.0, 0.0, 0.0, 0.0]
+    assert raw_free["hold"].tolist() == [0.0, 0.0, 0.0, 0.0]
+    assert raw_free["edge_hug"].tolist() == [0.0, 0.0, 0.0, 1.0]
+
+    # Standalone positional intents (intent_mode is None) still score position terms normally.
+    for intent_name in ("lower_half_uniform_v1", "fixed_point_v1", "under_boss_v1"):
+        pos_fn = RewardFn(small_cfg(intent={"name": intent_name},
+                                    reward={"mask_free_position_terms": True}))
+        _, raw_pos = pos_fn(prev, cur, info_none)
+        assert torch.allclose(raw_pos["follow_shaping"][:2], raw_legacy["follow_shaping"][:2])
+        assert raw_pos["hold"][:2].tolist() == [1.0, 1.0]
+
+
+@pytest.mark.parametrize("source", ["request", "executed"])
+def test_quick_shift_independent_of_direction_and_preserves_terminal_snapshot(source):
+    import stg_rl
+    from conftest import FIXTURES
+    from stgtrain.cards import compile_cards, discover
+    from stgtrain.envwrap import EnvWrapper
+
+    cfg = small_cfg(env={"mirror": False, "warmup_max": 0, "max_frames": 18},
+                    reward={"action_source": source, "quick_frames": 12,
+                            "terms": {"quick_shift": -0.02}})
+    images = compile_cards(discover(FIXTURES / "cards"))
+    w = EnvWrapper(cfg, images, [stg_rl.Start("example_calm", 0, 2)], torch.device("cpu"), seed=1)
+    fn = RewardFn(cfg)
+    obs = w.reset()
+    # First press exempt; release at 12 frames hits; another press after a
+    # direction change hits independently. Terminal snapshots remain valid.
+    sequence = [1] + [7] * 11 + [6] + [14] * 4 + [15]
+    hits = []
+    for act in sequence:
+        nxt, info = w.step(torch.full((w.n,), act))
+        hits.append(fn(obs, nxt, info)[1]["quick_shift"][0].item())
+        obs = nxt
+    assert hits == [0] * 12 + [1] + [0] * 4 + [1]
+    assert info.done.ne(0).all()
+    nxt, first = w.step(torch.full((w.n,), 1))
+    assert fn(obs, nxt, first)[1]["quick_shift"].eq(0).all()
+    assert fn(obs, obs, info)[1]["quick_shift"].eq(1).all()
+    obs = w.reset()
+    nxt, first = w.step(torch.full((w.n,), 1))
+    assert fn(obs, nxt, first)[1]["quick_shift"].eq(0).all()
+
+
+@pytest.mark.parametrize("source", ["request", "executed"])
+def test_quick_shift_follows_selected_action_source(source):
+    import stg_rl
+    from conftest import FIXTURES
+    from stgtrain.cards import compile_cards, discover
+    from stgtrain.envwrap import EnvWrapper
+
+    cfg = small_cfg(env={"mirror": False, "warmup_max": 0},
+                    reward={"action_source": source, "quick_frames": 12,
+                            "terms": {"quick_shift": -0.02}},
+                    motor={"enabled": True, "hold": [4, 4], "delay": [0, 0], "slow": True})
+    images = compile_cards(discover(FIXTURES / "cards"))
+    w = EnvWrapper(cfg, images, [stg_rl.Start("example_calm", 0, 2)], torch.device("cpu"), seed=1)
+    fn = RewardFn(cfg)
+    obs = w.reset()
+    hits = []
+    for act in (1, 0, 1, 0, 0):
+        nxt, info = w.step(torch.full((w.n,), act))
+        hits.append(fn(obs, nxt, info)[1]["quick_shift"][0].item())
+        obs = nxt
+    assert hits == ([0, 1, 1, 1, 0] if source == "request" else [0, 0, 0, 0, 1])
+
+
+@pytest.mark.parametrize("source,frame_skip", [("executed", 4), ("request", 1)])
+def test_quick_shift_world_frames_and_active_mask(source, frame_skip):
+    import stg_rl
+    from conftest import FIXTURES
+    from stgtrain.cards import compile_cards, discover
+    from stgtrain.envwrap import EnvWrapper
+
+    cfg = small_cfg(env={"num_envs": 2, "mirror": False, "warmup_max": 0, "frame_skip": frame_skip},
+                    reward={"action_source": source, "quick_frames": 3 * frame_skip,
+                            "terms": {"quick_shift": -0.02}})
+    images = compile_cards(discover(FIXTURES / "cards"))
+    w = EnvWrapper(cfg, images, [stg_rl.Start("example_calm", 0, 2)], torch.device("cpu"), seed=1)
+    fn = RewardFn(cfg)
+    obs = w.reset()
+    for act, mask, expected in [
+        (1, [True, True], [0, 0]),
+        (0, [False, True], [0, 1]),
+        (1, [False, True], [0, 1]),
+        (1, [True, True], [0, 0]),
+        (1, [True, True], [0, 0]),
+        (1, [False, True], [0, 0]),
+        (0, [True, True], [1, 0]),
+    ]:
+        nxt, info = w.step(torch.full((w.n,), act), active=torch.tensor(mask))
+        assert fn(obs, nxt, info)[1]["quick_shift"].tolist() == expected
+        obs = nxt
+
+
+@pytest.mark.parametrize("source", ["request", "executed"])
+def test_quick_shift_eval_slot_reset(source):
+    import stg_rl
+    from conftest import FIXTURES
+    from stgtrain.cards import compile_cards, discover
+    from stgtrain.envwrap import EnvWrapper
+
+    cfg = small_cfg(env={"num_envs": 2, "mirror": False, "warmup_max": 0},
+                    intent={"name": "follow_player_v1"},
+                    reward={"action_source": source, "quick_frames": 12,
+                            "terms": {"quick_shift": -0.02}})
+    images = compile_cards(discover(FIXTURES / "cards"))
+    w = EnvWrapper(cfg, images, [stg_rl.Start("example_calm", 0, 2)], torch.device("cpu"), seed=1,
+                   eval_pool=True, eval_replicas=2)
+    fn = RewardFn(cfg)
+    obs = w.reset_eval_slots([0, 1], [0, 0], [0, 1])
+    nxt, info = w.step(torch.ones(2, dtype=torch.long))
+    assert fn(obs, nxt, info)[1]["quick_shift"].tolist() == [0, 0]
+    obs = w.reset_eval_slots([0], [0], [0])
+    nxt, info = w.step(torch.tensor([1, 0]))
+    assert fn(obs, nxt, info)[1]["quick_shift"].tolist() == [0, 1]

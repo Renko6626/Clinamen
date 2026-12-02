@@ -3,19 +3,23 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import tomllib
 from pathlib import Path
 
+RECURRENT_MODELS = ("set_attn_mq_gru", "set_attn_mq_global_gru")
+
 DEFAULTS: dict = {
     "run": {"seed": 1, "device": "auto", "total_updates": 2000, "ckpt_every": 50, "eval_every": 50,
-            "torch_threads": 2, "max_minutes": 0.0},
+            "torch_threads": 2, "max_minutes": 0.0, "lr_schedule_updates": 0},
     "env": {"cards_dir": "cards", "card_filter": {"sources": ["th06"], "tags": [], "ids": [], "exclude_synthetic_kinds": []},
             "eval_splits": "eval/splits.toml", "shot_profile": "", "num_envs": 2048, "threads": 0,
             "frame_skip": 1, "max_frames": 3600, "warmup_max": 120, "bullets_cap": 1024, "ranks": [2],
-            "mirror": True,
+            "mirror": True, "strict_ranks": False,
             # 判定点随机增大（实验 S）：每局每 env 抽 m ~ U[lo, hi] px 追加到自机中弹判定半径，对模型不可见；
             # 死亡由引擎按放大的判定真判（stg_rl ≥ 0.4.0 的 set_hit_radius_extra）。[0, 0] = 关。评测一律关。
             "hit_extra": [0.0, 0.0]},
+    "control": {"mode": "frame"},
     "intent": {"name": "lower_half_uniform_v1", "margin": 16.0, "interval": [120, 300],
                "card_mix_enabled": False,
                "mix": {"follow": 0.6, "anchor": 0.3, "free": 0.1}},
@@ -24,11 +28,13 @@ DEFAULTS: dict = {
                    "laser_stratified": False},
     # 手部运动层（实验 N）：策略只说「想按哪个方向」，实际按出去的由 envwrap.MotorLayer 决定。
     # hold = 每段方向最短保持帧数的抽样区间（闭区间，换段时抽，对模型不可见）；delay = 变向生效延迟的抽样区间。
-    "motor": {"enabled": False, "hold": [2, 6], "delay": [0, 0], "slow": False},   # slow：低速键也过运动层（N3）
+    "motor": {"enabled": False, "hold": [2, 6], "delay": [0, 0], "slow": False,
+              "intent_delay_p_one": 0.5, "tap_duration_probs": [0.25, 0.5, 0.25]},   # slow：低速键也过运动层（N3）
     "featurize": {"name": "danger_topk_v3", "k_bullets": 64, "k_enemies": 8, "horizon": 60, "d_max": 128.0},
     "model": {"name": "set_attn_v1", "d": 64, "heads": 4, "trunk": 256},
     "reward": {"hold_radius": 24.0, "edge_margin": 16.0, "quick_frames": 3, "action_source": "executed",
-               "terms": {"death": 10.0, "follow_shaping": 1.0, "hold": 0.01, "segment_survived": 0.0,
+               "mask_free_position_terms": False,
+               "terms": {"death": 10.0, "follow_shaping": 1.0, "hold": 0.01, "segment_survived": 10.0,
                          "key_press": 0.0, "quick_change": 0.0, "shift_toggle": 0.0, "edge_hug": 0.0}},
     "ppo": {"num_steps": 64, "gamma": 0.995, "gae_lambda": 0.95, "num_minibatches": 8, "update_epochs": 4,
             "clip_coef": 0.2, "clip_vloss": True, "ent_coef": 0.01, "vf_coef": 0.5, "max_grad_norm": 0.5,
@@ -44,7 +50,9 @@ DEFAULTS: dict = {
     # eval.motor："train" = 评测沿用 [motor]（主判据，与训练同分布）；"off" = 评测关掉运动层。
     "eval": {"episodes": 32, "greedy": True, "seed": 12345, "intent": "lower_half_uniform_v1", "motor": "train",
              # batched：把局数相同的评测组并成一批同步推进（一次前向），墙钟从各组之和变成最慢一组；false = 逐组单跑
-             "batched": True},
+             "batched": True, "groups_per_batch": 0, "pool_size": 0, "precision": "auto", "all_card_ranks": [],
+             "device": "train", "env_threads": 0, "torch_threads": 0, "native_groups": False,
+             "cpu_workers": 1, "compact_finished": False, "log_progress": False, "quick_checkpoints": True, "quick_cards": [], "focus_cards": [], "full_every": 0},
     "log": {"tensorboard": True, "perf_sync_every": 20, "sample_hz": 1.0},
     "bench": {"seconds": 10.0, "num_envs": [512, 1024, 2048, 4096]},
 }
@@ -69,6 +77,8 @@ def _check_keys(cfg: dict, ref: dict, path: tuple[str, ...] = ()) -> None:
     for k, v in cfg.items():
         if path == ("env",) and k == "force_enemy_invulnerable":
             continue  # Optional so an unset snapshot still uses each card's default.
+        if path == ("eval",) and k in ("warmup_max", "max_frames"):
+            continue  # Absent overrides inherit the training environment's frame limits.
         if k not in ref:
             raise ValueError(f"未知配置键 {'.'.join(path + (k,))}")
         if isinstance(v, dict) and isinstance(ref[k], dict):
@@ -78,9 +88,36 @@ def _check_keys(cfg: dict, ref: dict, path: tuple[str, ...] = ()) -> None:
 def validate(cfg: dict) -> None:
     _check_keys(cfg, DEFAULTS)
     run, env, ppo, feat, intent = cfg["run"], cfg["env"], cfg["ppo"], cfg["featurize"], cfg["intent"]
+    horizon = run["lr_schedule_updates"]
+    if type(horizon) is not int or (horizon != 0 and horizon < run["total_updates"]):
+        raise ValueError("run.lr_schedule_updates must be 0 or at least run.total_updates")
+    model = cfg["model"]["name"]
+    recurrent = model in RECURRENT_MODELS
+    if "global_sparse_enabled" in cfg["model"]:
+        if model != "set_attn_mq_global_gru" or not isinstance(cfg["model"]["global_sparse_enabled"], bool):
+            raise ValueError("model.global_sparse_enabled is a boolean option for set_attn_mq_global_gru")
+    if "gru_layer_norm" in cfg["model"]:
+        if not recurrent or not isinstance(cfg["model"]["gru_layer_norm"], bool):
+            raise ValueError("model.gru_layer_norm 须为布尔值，仅适用于 GRU 模型")
+    if "readout_null" in cfg["model"]:
+        if (model not in ("set_attn_mq", *RECURRENT_MODELS)
+                or not isinstance(cfg["model"]["readout_null"], bool)):
+            raise ValueError("model.readout_null 须为布尔值，仅适用于近场 MQ readout 和 GRU 模型")
     if "density_enabled" in cfg["model"]:
-        if cfg["model"]["name"] not in ("set_attn_v3", "set_attn_mq") or not isinstance(cfg["model"]["density_enabled"], bool):
-            raise ValueError("model.density_enabled只支持set_attn_v3/set_attn_mq的布尔开关")
+        density_models = ("set_attn_v3", "set_attn_mq", "set_attn_mq_global", *RECURRENT_MODELS)
+        if cfg["model"]["name"] not in density_models or not isinstance(cfg["model"]["density_enabled"], bool):
+            raise ValueError(f"model.density_enabled 须为布尔值，支持的模型为 {density_models}")
+    global_model = model in ("set_attn_mq_global", "set_attn_mq_global_gru")
+    global_feat = feat["name"] == "danger_topk_global"
+    if global_model != global_feat:
+        raise ValueError("global MQ models require danger_topk_global, and vice versa")
+    if global_feat:
+        if env["bullets_cap"] != 1024 or feat.get("k_global_bullets", 1024) not in (512, 1024):
+            raise ValueError("danger_topk_global requires bullets_cap=1024 and k_global_bullets=512/1024")
+        if feat.get("frame", "target") != "static" or feat.get("dt", True) is not False:
+            raise ValueError("danger_topk_global requires frame=static, dt=false")
+        if cfg["model"].get("density_enabled", False):
+            raise ValueError("set_attn_mq_global has no density branch")
     if run["device"] not in ("auto", "cuda", "cpu"):
         raise ValueError(f"run.device 须为 auto/cuda/cpu，得 {run['device']!r}")
     if env["num_envs"] < 1 or env["frame_skip"] < 1 or env["max_frames"] < 1:
@@ -94,14 +131,49 @@ def validate(cfg: dict) -> None:
             raise ValueError(f"env.card_filter.{key} 须为字符串列表")
     if cfg["reward"]["action_source"] not in ("executed", "request"):
         raise ValueError("reward.action_source 须为 executed/request")
+    if not isinstance(cfg["reward"]["mask_free_position_terms"], bool):
+        raise ValueError("reward.mask_free_position_terms 须为布尔值")
     if cfg["reward"]["action_source"] == "request" and env["frame_skip"] != 1:
         raise ValueError("request 动作奖励目前要求 env.frame_skip=1")
+    control = cfg["control"]["mode"]
+    if control not in ("frame", "hold4", "hold6", "tap4", "intent4", "intent6"):
+        raise ValueError("control.mode 须为 frame、hold4、hold6、tap4、intent4 或 intent6")
+    if control != "frame" and env["frame_skip"] != 1:
+        raise ValueError("决策窗口按世界帧执行，要求 env.frame_skip=1")
+    if control != "frame" and not recurrent:
+        raise ValueError("窗口实验使用 MQ GRU 模型")
     if not 1 <= env["bullets_cap"] <= 8192:
         raise ValueError(f"env.bullets_cap 须在 1..=8192，得 {env['bullets_cap']}")
     if not env["ranks"] or any(not 0 <= r <= 4 for r in env["ranks"]):
         raise ValueError(f"env.ranks 须非空且每项在 0..=4，得 {env['ranks']}")
+    if not isinstance(env["strict_ranks"], bool):
+        raise ValueError("env.strict_ranks 须为布尔值")
+    evaluation = cfg["eval"]
+    ranks = evaluation["all_card_ranks"]
+    if not isinstance(ranks, list) or any(type(r) is not int or not 0 <= r <= 4 for r in ranks) or len(set(ranks)) != len(ranks):
+        raise ValueError("eval.all_card_ranks 须为 0..=4 的不重复难度列表")
+    if evaluation["device"] not in ("train", "cpu", "cuda"):
+        raise ValueError("eval.device 须为 train、cpu 或 cuda")
+    for key in ("native_groups", "compact_finished", "log_progress"):
+        if not isinstance(evaluation[key], bool):
+            raise ValueError(f"eval.{key} 须为布尔值")
+    for key in ("quick_cards", "focus_cards"):
+        ids = evaluation[key]
+        if (not isinstance(ids, list) or any(not isinstance(cid, str) or not cid.strip() for cid in ids)
+                or len(set(ids)) != len(ids)):
+            raise ValueError(f"eval.{key} 须为不重复的卡号列表")
+    if type(evaluation["quick_checkpoints"]) is not bool:
+        raise ValueError("eval.quick_checkpoints must be true or false")
+    if evaluation["precision"] not in ("auto", "fp32", "bf16", "train"):
+        raise ValueError("eval.precision must be auto, fp32, bf16 or train")
+    for key, lower in (("groups_per_batch", 0), ("pool_size", 0), ("env_threads", 0), ("torch_threads", 0), ("cpu_workers", 1),
+                       ("full_every", 0), ("warmup_max", 0), ("max_frames", 1)):
+        if key in evaluation and (type(evaluation[key]) is not int or evaluation[key] < lower):
+            raise ValueError(f"eval.{key} 须为至少 {lower} 的整数")
     if not 1 <= feat["k_bullets"] <= env["bullets_cap"]:
         raise ValueError(f"featurize.k_bullets 须在 1..=bullets_cap({env['bullets_cap']})，得 {feat['k_bullets']}")
+    if not isinstance(feat.get("target_valid", False), bool):
+        raise ValueError("featurize.target_valid 须为布尔值")
     if not 1 <= feat["k_enemies"] <= 256:
         raise ValueError(f"featurize.k_enemies 须在 1..=256，得 {feat['k_enemies']}")
     cur = cfg["curriculum"]
@@ -120,6 +192,14 @@ def validate(cfg: dict) -> None:
         lo_hi = mot[k]
         if len(lo_hi) != 2 or not 0 <= lo_hi[0] <= lo_hi[1] <= 120:
             raise ValueError(f"motor.{k} 须为 [lo, hi] 且 0 <= lo <= hi <= 120，得 {lo_hi}")
+    p_one = mot["intent_delay_p_one"]
+    if type(p_one) not in (int, float) or not math.isfinite(p_one) or not 0 <= p_one <= 1:
+        raise ValueError("motor.intent_delay_p_one 须为 0..=1 的有限数值")
+    probs = mot["tap_duration_probs"]
+    if (not isinstance(probs, list) or len(probs) != 3
+            or any(type(p) not in (int, float) or not math.isfinite(p) or p < 0 for p in probs)
+            or not math.isclose(sum(probs), 1.0, rel_tol=0.0, abs_tol=1e-9)):
+        raise ValueError("motor.tap_duration_probs 须为三个有限非负概率，和为 1")
     if cfg["eval"]["motor"] not in ("train", "off"):
         raise ValueError(f"eval.motor 须为 train/off，得 {cfg['eval']['motor']!r}")
     mix = intent["mix"]
@@ -134,6 +214,8 @@ def validate(cfg: dict) -> None:
         raise ValueError(f"intent.interval 须满足 0 < lo <= hi，得 {intent['interval']}")
     if (env["num_envs"] * ppo["num_steps"]) % ppo["num_minibatches"] != 0:
         raise ValueError("num_envs × ppo.num_steps 须能被 ppo.num_minibatches 整除（CUDA 图要求固定 minibatch 形状）")
+    if recurrent and env["num_envs"] % ppo["num_minibatches"]:
+        raise ValueError("GRU minibatch 由完整环境序列组成，env.num_envs 须能被 ppo.num_minibatches 整除")
     for k in ("total_updates", "ckpt_every", "eval_every", "torch_threads"):
         if run[k] < 1:
             raise ValueError(f"run.{k} 须 ≥ 1")

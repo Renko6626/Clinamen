@@ -28,27 +28,27 @@ MINUTES=20
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --minutes) MINUTES="$2"; shift 2 ;;
-    *) echo "未知参数 $1（--probe 只接受 --minutes N）" >&2; exit 2 ;;
+    *) echo "Unknown argument $1. Use --probe [--minutes N]." >&2; exit 2 ;;
   esac
 done
 OUT="runs/probe-$(hostname -s 2>/dev/null || echo host)-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 exec > >(tee -a "$OUT/console.log") 2>&1
-echo "探测模式：结果目录 $OUT，时长预算 ${MINUTES} 分钟（不含安装）"
+echo "[probe] Output directory $OUT | Time budget ${MINUTES} min, excluding setup"
 
 pack_and_exit() {
   tar czf "$OUT.tar.gz" -C runs "$(basename "$OUT")"
   echo
-  echo "✘ $1"
-  echo "结果包（含失败日志）：$OUT.tar.gz —— 把这个文件发回来即可。"
+  echo "[probe] $1"
+  echo "[probe] Results and error logs: $OUT.tar.gz"
   exit 1
 }
 
-echo "===== 网络 ====="
+echo "[probe] Network checks"
 TORCH_WHL="$(grep -o 'https://files.pythonhosted.org/[^"]*torch-2\.14\.0-cp312-cp312-manylinux[^"]*x86_64\.whl' uv.lock | head -1 || true)"
 STG_RL_WHL="$(grep -o 'https://github.com/Renko6626/stg-engine/releases/download/[^"]*\.whl' pyproject.toml | head -1 || true)"
 {
-  echo "# 目标  HTTP码  总耗时  下载字节  下载速度(B/s)"
+  echo "# URL  HTTP status  Elapsed  Bytes downloaded  Transfer rate (B/s)"
   for url in https://astral.sh/uv/install.sh https://pypi.org/simple/torch/ "$STG_RL_WHL" \
              https://github.com/Renko6626/stg-agent-proto; do
     [[ -n "$url" ]] || continue
@@ -57,22 +57,22 @@ STG_RL_WHL="$(grep -o 'https://github.com/Renko6626/stg-engine/releases/download
   done
   if [[ -n "$TORCH_WHL" ]]; then
     r="$(curl -sS -L -o /dev/null --max-time 120 -r 0-8388607 -w '%{http_code} %{time_total}s %{size_download} %{speed_download}' "$TORCH_WHL" 2>&1 || true)"
-    echo "torch wheel 前 8MB（files.pythonhosted.org）  $r"
+    echo "torch wheel, first 8 MB (files.pythonhosted.org)  $r"
   fi
 } | tee "$OUT/net.txt"
 
-echo "===== 安装 ====="
+echo "[probe] Dependency setup"
 t0=$(date +%s)
 had_uv=true; command -v uv >/dev/null 2>&1 || had_uv=false
-ensure_uv >"$OUT/install.log" 2>&1 || pack_and_exit "安装 uv 失败（见 install.log）"
+ensure_uv >"$OUT/install.log" 2>&1 || pack_and_exit "uv installation failed. See install.log."
 t1=$(date +%s)
 if ! uv sync --frozen >>"$OUT/install.log" 2>&1; then
   echo "{\"had_uv\": $had_uv, \"uv_install_s\": $((t1 - t0)), \"uv_sync_s\": $(( $(date +%s) - t1 )), \"ok\": false}" >"$OUT/install.json"
   tail -30 "$OUT/install.log"
-  pack_and_exit "uv sync 失败（见 install.log 末尾）"
+  pack_and_exit "uv sync failed. See install.log."
 fi
 t2=$(date +%s)
 echo "{\"had_uv\": $had_uv, \"uv_install_s\": $((t1 - t0)), \"uv_sync_s\": $((t2 - t1)), \"venv_mb\": $(du -sm .venv | cut -f1), \"ok\": true}" | tee "$OUT/install.json"
 
-echo "===== 探测 ====="
+echo "[probe] Runtime checks"
 uv run --frozen python -m stgtrain.probe --out "$OUT" --minutes "$MINUTES"

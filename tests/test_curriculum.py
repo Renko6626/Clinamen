@@ -67,3 +67,20 @@ def test_laser_stratified_keeps_group_mass_and_reweights_within_group():
     assert sum(w[:2]) == pytest.approx(2.0)
     assert sum(w[2:]) == pytest.approx(2.0)
     assert w[0] > w[1] and w[2] > w[3]
+
+
+def test_state_restores_last_applied_weights_and_checks_start_order():
+    starts = ["a:0:2", "b:0:2"]
+    config = cfg(ema_decay=0.5, min_episodes=1)
+    c = Curriculum(2, config)
+    c.observe([rec(0, 1), rec(1, 2)])
+    c.applied_weights = c.weights()
+    c.observe([rec(0, 2), rec(1, 1)])
+    assert c.applied_weights != c.weights()
+    state = c.state_dict(starts)
+    restored = Curriculum(2, config)
+    restored.load_state_dict(state, starts)
+    assert restored.state_dict(starts) == state
+    assert restored.weights() == c.weights()
+    with pytest.raises(ValueError, match="起点身份或顺序"):
+        restored.load_state_dict(state, starts[::-1])

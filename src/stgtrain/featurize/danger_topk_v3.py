@@ -23,13 +23,16 @@ from .danger_topk_v2 import DangerTopKV2
 class DangerTopKV3(DangerTopKV2):
     F_ENEMY = DangerTopKV2.F_ENEMY + 2
 
+    def _enemy_topk(self, obs: RawObs, relative: Tensor):
+        velocity = obs.enemies[..., 4:6] - self.player_velocity(obs)[:, None, :]
+        return self._topk(relative, velocity, obs.enemies[..., 2], obs.enemies_mask, obs.player_hit_r, self.ke)
+
     def __call__(self, obs: RawObs, timer=None) -> dict[str, Tensor]:
         out = super().__call__(obs, timer=timer)
         with maybe_phase(timer, "feat_enemies_motion"):
             pos = obs.player_xy[:, None, :]
             pe = obs.enemies[..., 0:2] - pos
-            ve = obs.enemies[..., 4:6] - self.player_velocity(obs)[:, None, :]
-            idx, sel, ed, et = self._topk(pe, ve, obs.enemies[..., 2], obs.enemies_mask, obs.player_hit_r, self.ke)
+            idx, sel, ed, et = self._enemy_topk(obs, pe)
             enemies = torch.cat([
                 _gather(pe, idx) / 192.0, _gather(obs.enemies[..., 2:3], idx) / 32.0,
                 ed.unsqueeze(-1), et.unsqueeze(-1), _gather(obs.enemies[..., 3:4], idx),

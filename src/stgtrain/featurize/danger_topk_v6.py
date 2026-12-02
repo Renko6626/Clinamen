@@ -32,10 +32,13 @@ class DangerTopKV6(DangerTopKV5):
         f = cfg["featurize"]
         self.frame = f.get("frame", "target")
         self.dt = f.get("dt", True)
+        self.reserve_boss_slot = f.get("reserve_boss_slot", False)
         if self.frame not in ("target", "static"):
             raise ValueError(f"featurize.frame 须为 \"target\" / \"static\"，得 {self.frame!r}")
         if not isinstance(self.dt, bool):
             raise ValueError(f"featurize.dt 须为布尔，得 {self.dt!r}")
+        if not isinstance(self.reserve_boss_slot, bool) or (self.reserve_boss_slot and self.dt):
+            raise ValueError("reserve_boss_slot 须为布尔值，启用时要求 dt=false（按当前边缘距离选敌）")
         if not self.dt:
             self.F_BULLET, self.F_ENEMY = F_BULLET_NO_DT, F_ENEMY_NO_DT
 
@@ -43,6 +46,21 @@ class DangerTopKV6(DangerTopKV5):
         if self.frame == "static":
             return torch.zeros_like(obs.player_xy)
         return super().player_velocity(obs)
+
+    def _enemy_topk(self, obs: RawObs, relative: Tensor):
+        if not self.reserve_boss_slot:
+            return super()._enemy_topk(obs, relative)
+
+        edge = relative.norm(dim=-1) - obs.enemies[..., 2] - obs.player_hit_r[:, None]
+        valid = obs.enemies_mask
+        idx = edge.masked_fill(~valid, torch.inf).topk(self.ke, dim=1, largest=False).indices
+        boss = valid & (obs.enemies[..., 3] != 0)
+        nearest_boss = edge.masked_fill(~boss, torch.inf).argmin(dim=1, keepdim=True)
+        missing_boss = boss.any(dim=1, keepdim=True) & ~boss.gather(1, idx).any(dim=1, keepdim=True)
+        # 仅当原名单漏掉全部 Boss 时，用边缘距离最近的 Boss 替换末位。
+        idx = torch.cat([idx[:, :-1], torch.where(missing_boss, nearest_boss, idx[:, -1:])], dim=1)
+        zeros = torch.zeros_like(idx, dtype=relative.dtype)
+        return idx, valid.gather(1, idx), zeros, zeros
 
     def _topk(self, p: Tensor, v: Tensor, radius: Tensor, mask: Tensor, hit_r: Tensor, k: int):
         if self.dt:

@@ -1,0 +1,236 @@
+{
+  "date": "2026-11-17",
+  "scope": "two cost probes only; no capability evaluation",
+  "device": {
+    "cpu.max": "1536000 100000",
+    "cpu.stat": "usage_usec 68281077\nuser_usec 46331602\nsystem_usec 21949474\ncore_sched.force_idle_usec 0\nnr_periods 1078\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.max": "91636105216",
+    "cpu_quota": 15.36,
+    "threads": 13,
+    "torch": "2.14.0+cu130",
+    "tensordict": "0.14.2",
+    "engine": {
+      "engine_ver": "35",
+      "git_sha": "unknown",
+      "tables_hash": "7091aec34290ffd7",
+      "version": "0.4.7"
+    },
+    "gpu": "NVIDIA RTX PRO 5000 Blackwell",
+    "gpu_memory_bytes": 50752258048
+  },
+  "instance_id": 61084587,
+  "hourly_usd": 0.6759259259259259,
+  "elapsed_start_to_stop_s": 1202.7055623531342,
+  "estimated_running_charge_usd": 0.22581663079161213,
+  "charge_note": "rate x elapsed estimate, not invoice; excludes retained storage and account-wide charges",
+  "parameters": 960291,
+  "rollout": [
+    4096,
+    64
+  ],
+  "minibatch": 8192,
+  "epochs": 4,
+  "amp": "bf16",
+  "trials": [
+    {
+      "global_bullets": 512,
+      "exit_code": 0,
+      "oom": false,
+      "cancelled_by_user": false,
+      "partial_postwarmup_samples": null,
+      "partial_postwarmup_sps": null,
+      "completed_updates": 30,
+      "trial_wall_s": 418.9279954433441,
+      "steady_sps": 28138.508536137986,
+      "steady_iterations": 16,
+      "usd_per_billion_frames": 6.67260673766543,
+      "hours_per_billion_frames": 9.871801748874882,
+      "phase_fraction": {
+        "env_step": 0.06185310627528692,
+        "h2d": 0.0719335958766445,
+        "featurize": 0.022422665066867208,
+        "policy": 0.041887001807805926,
+        "reward": 0.009187628625362494,
+        "update": 0.7727169491075198
+      },
+      "failure_stage": null,
+      "max_torch_allocated_GiB": 11.798850059509277,
+      "max_torch_reserved_GiB": 22.48046875,
+      "sampled_nvml_peak_GiB": 23.4893798828125,
+      "load_summary": {
+        "load/cpu_max_core": 99.65663265306122,
+        "load/cpu_percent": 29.307286352040816,
+        "load/gpu0_mem_mb": 21025.436224489797,
+        "load/gpu0_power_w": 198.0041530612243,
+        "load/gpu0_util": 67.06632653061224,
+        "load/rss_mb": 8682.690439652424,
+        "load/sys_mem_percent": 22.022704081632654,
+        "load/torch_max_alloc_mb": 10963.590772979114
+      },
+      "oom_message": null,
+      "failure_in_backward": null
+    },
+    {
+      "global_bullets": 1024,
+      "exit_code": -15,
+      "oom": false,
+      "cancelled_by_user": true,
+      "partial_postwarmup_samples": 15,
+      "partial_postwarmup_sps": 16359.127508586686,
+      "completed_updates": 28,
+      "trial_wall_s": 519.599725484848,
+      "steady_sps": null,
+      "steady_iterations": null,
+      "usd_per_billion_frames": null,
+      "hours_per_billion_frames": null,
+      "phase_fraction": null,
+      "failure_stage": "user_cancelled",
+      "max_torch_allocated_GiB": null,
+      "max_torch_reserved_GiB": null,
+      "sampled_nvml_peak_GiB": 38.3643798828125,
+      "load_summary": null,
+      "oom_message": null,
+      "failure_in_backward": true
+    }
+  ],
+  "outputs_retrieved": true,
+  "stop_requested": true,
+  "disk_retained": false,
+  "onnx_integrated": false,
+  "deletion_verification": {
+    "checked_utc": "2026-11-17T15:08:06.493385+00:00",
+    "removed_instance_ids": [
+      61082713,
+      61084587
+    ],
+    "retained": [
+      {
+        "id": 60888240,
+        "gpu_name": "RTX 5090",
+        "label": "stg-mq4-device-check-20261116",
+        "actual_status": "exited",
+        "intended_status": "stopped"
+      },
+      {
+        "id": 60986066,
+        "gpu_name": "RTX 5090",
+        "label": "stg-mq4-free-thailand-20261117",
+        "actual_status": "exited",
+        "intended_status": "stopped"
+      }
+    ]
+  },
+  "user_stop": {
+    "utc": "2026-11-17T15:05:15.656298+00:00",
+    "reason": "User stops PRO5000, requests deletion of Ada and PRO5000, returns to retained5090 and discusses optimizations"
+  },
+  "alternative_quotes": {
+    "checked_utc": "2026-11-17T14:24:57.239948+00:00",
+    "reference": "5090 global512 mb8192,39246.13sps,$0.555926h; no1024reference becauseOOM",
+    "candidates": [
+      {
+        "id": 58467088,
+        "machine_id": 141683,
+        "gpu_name": "RTX A6000",
+        "num_gpus": 1,
+        "gpu_ram": 49140,
+        "dph_total": 0.5187037037037037,
+        "dph_base": 0.5066666666666666,
+        "storage_cost": 0.17333333333333334,
+        "cpu_cores_effective": 28.0,
+        "cpu_ram": 64028,
+        "cpu_name": "Xeon® W-2275 ",
+        "geolocation": "Washington, US",
+        "reliability2": 0.9960251,
+        "cuda_max_good": 13.2,
+        "driver_version": "595.99.02",
+        "inet_down": 891.8,
+        "direct_port_count": 256,
+        "speed_fraction_to_match_5090_cost": 0.9330446369087274,
+        "needed_sps_to_match_5090_512_cost": 36618.39130999387
+      },
+      {
+        "id": 61051313,
+        "machine_id": 150706,
+        "gpu_name": "RTX 6000Ada",
+        "num_gpus": 1,
+        "gpu_ram": 49140,
+        "dph_total": 0.7074074074074074,
+        "dph_base": 0.6666666666666666,
+        "storage_cost": 0.5866666666666668,
+        "cpu_cores_effective": 48.0,
+        "cpu_ram": 120728,
+        "cpu_name": "AMD EPYC 9654 96-Core Processor",
+        "geolocation": "California, US",
+        "reliability2": 0.9972862,
+        "cuda_max_good": 13.3,
+        "driver_version": "610.57.04",
+        "inet_down": 9041.3,
+        "direct_port_count": 98,
+        "speed_fraction_to_match_5090_cost": 1.2724850099933378,
+        "needed_sps_to_match_5090_512_cost": 49940.11238992382
+      },
+      {
+        "id": 53480324,
+        "machine_id": 57180,
+        "gpu_name": "RTX PRO 6000 WS",
+        "num_gpus": 1,
+        "gpu_ram": 97887,
+        "dph_total": 1.3205555555555555,
+        "dph_base": 1.3066666666666666,
+        "storage_cost": 0.19999999999999998,
+        "cpu_cores_effective": 32.0,
+        "cpu_ram": 96531,
+        "cpu_name": "XEON® GOLD 6530",
+        "geolocation": "Japan, JP",
+        "reliability2": 0.9985985,
+        "cuda_max_good": 13.0,
+        "driver_version": "580.126.09",
+        "inet_down": 661.7,
+        "direct_port_count": 256,
+        "speed_fraction_to_match_5090_cost": 2.3754163890739504,
+        "needed_sps_to_match_5090_512_cost": 93225.90090380804
+      },
+      {
+        "id": 58072919,
+        "machine_id": 146477,
+        "gpu_name": "RTX PRO 5000",
+        "num_gpus": 1,
+        "gpu_ram": 48935,
+        "dph_total": 0.6759259259259259,
+        "dph_base": 0.6666666666666666,
+        "storage_cost": 0.1333333333333333,
+        "cpu_cores_effective": 16.0,
+        "cpu_ram": 64229,
+        "cpu_name": "AMD EPYC 7452 32-Core Processor",
+        "geolocation": "Slovakia, SK",
+        "reliability2": 0.9947362,
+        "cuda_max_good": 13.4,
+        "driver_version": "615.71.09",
+        "inet_down": 899.4,
+        "direct_port_count": 62,
+        "speed_fraction_to_match_5090_cost": 1.2158560959360427,
+        "needed_sps_to_match_5090_512_cost": 47717.646655293705
+      }
+    ],
+    "claim": "hourly quotes and calculated breakeven speeds; unmeasured candidate throughput"
+  },
+  "comparison_scope": "Same model/software/batch; hostCPU/quota differ. Environment threads: PRO5000=13, Ada=30,5090=28. Cost probe only, not pure GPU causal comparison.",
+  "host_cpu": "AMD EPYC 7452 32-Core Processor",
+  "validation": {
+    "main_command": ".venv/bin/python -m pytest -q tests/test_model_mq_global.py tests/test_model_mq.py tests/test_model_v3.py tests/test_featurize.py tests/test_featurize_v6.py tests/test_featurize_v8.py tests/test_config.py tests/test_ppo.py",
+    "main_result": "103 passed",
+    "focused_command": ".venv/bin/python -m pytest -q tests/test_model_mq_global.py",
+    "focused_result": "9 passed, including actual bf16 CPU PPO rollout/update",
+    "compatibility_command": "PYTHONPATH=src /tmp/sunyunbo/claude-1007/-data-sunyunbo-www-stg-rl-train/6c9cac51-75e3-4af2-964e-b81d6432c8a0/scratchpad/v062/bin/python -m pytest -q tests/test_model_mq_global.py tests/test_model_mq.py tests/test_ppo.py",
+    "compatibility_result": "45 passed; torch2.5.1+cpu/tensordict0.6.2/engine0.4.4; API compatibility evidence only",
+    "parameters_each": 960291,
+    "density_in_features": false,
+    "review": "Independent read-only review: no blocking correctness or spec issues for cost probes",
+    "not_done": [
+      "ONNX integration",
+      "formal capability training",
+      "deployment"
+    ]
+  }
+}

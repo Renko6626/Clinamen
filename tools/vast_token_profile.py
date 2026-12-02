@@ -69,6 +69,12 @@ def run_trial(args) -> None:
     dump_toml(cfg, args.out / "config.toml")
     images, starts, _, feats, factory = build_components(cfg, device)
     ppo = PPO(cfg, factory, device)
+    write_json(args.out / "model.json", {
+        "model": cfg["model"], "featurize": cfg["featurize"],
+        "parameters": sum(p.numel() for p in ppo.agent.parameters()),
+        "feature_spec": ppo.agent.model.requires(),
+        "minibatch_samples": cfg["env"]["num_envs"] * cfg["ppo"]["num_steps"] // cfg["ppo"]["num_minibatches"],
+    })
     initial = {"kind": "random", "performance_probe_only": True}
     mixes = start_intent_mixes(configured_cards(cfg["env"]), starts, cfg["intent"]["mix"], False)
     env = EnvWrapper(cfg, images, starts, device, seed=cfg["run"]["seed"], start_intent_mixes=mixes)
@@ -98,6 +104,7 @@ def run_trial(args) -> None:
                 observations, batch, next_value = ppo.rollout(env, feats, reward, tracker, timer, observations)
                 with timer.phase("update"):
                     stats = ppo.train_step(batch, next_value, update, args.updates, timer=timer)
+                del batch, next_value
                 finished = tracker.pop_finished()
                 summarize_episodes(finished, "ep/")
                 torch.cuda.synchronize()
@@ -122,13 +129,18 @@ def run_trial(args) -> None:
         sampler.stop()
         writer.close()
         write_json(args.out / "resources-after.json", {"before": before, "steady_before": steady_before, "after": resources()})
+        write_json(args.out / "memory.json", {
+            "max_torch_allocated_GiB": torch.cuda.max_memory_allocated() / 2**30,
+            "max_torch_reserved_GiB": torch.cuda.max_memory_reserved() / 2**30,
+            "load_summary_including_warmup": sampler.summary(),
+        })
     # Profiling inserts synchronizations. Keep those iterations out of normal throughput.
     steady = [r for r in rows if r["update"] > 10 and not r["profiled"]]
     steady_phases = [r for r in phases if r["update"] > 10]
     sps = frames * len(steady) / sum(r["seconds"] for r in steady)
     phase_seconds = {p: statistics.mean(r.get(p + "_s", 0) for r in steady_phases) for p in PHASES}
     phase_total = statistics.mean(r["total_s"] for r in steady_phases)
-    summary = {"k_bullets": cfg["featurize"]["k_bullets"], "layers": cfg["model"]["joint_sa_layers"], "num_minibatches": cfg["ppo"]["num_minibatches"], "minibatch_samples": frames // cfg["ppo"]["num_minibatches"], "training_starts": len(starts), "parameters": sum(p.numel() for p in ppo.agent.parameters()), "max_torch_reserved_GiB": torch.cuda.max_memory_reserved()/2**30, "threads": args.threads, "updates": args.updates, "setup_s": setup_s,
+    summary = {"model": cfg["model"]["name"], "k_global_bullets": cfg["featurize"].get("k_global_bullets"), "global_queries": cfg["model"].get("global_queries"), "fusion_layers": cfg["model"].get("fusion_layers"), "k_bullets": cfg["featurize"]["k_bullets"], "layers": cfg["model"]["joint_sa_layers"], "num_minibatches": cfg["ppo"]["num_minibatches"], "minibatch_samples": frames // cfg["ppo"]["num_minibatches"], "training_starts": len(starts), "parameters": sum(p.numel() for p in ppo.agent.parameters()), "max_torch_reserved_GiB": torch.cuda.max_memory_reserved()/2**30, "threads": args.threads, "updates": args.updates, "setup_s": setup_s,
                "trial_wall_s": time.perf_counter() - started, "steady_iterations": len(steady),
                "steady_sps": sps, "steady_median_sps": statistics.median(r["sps"] for r in steady),
                "warmup_first_10_s": sum(r["seconds"] for r in rows[:10]),
@@ -144,7 +156,7 @@ def run_trial(args) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="K128/K256 production PPO performance probe; no learning claims.")
+    parser = argparse.ArgumentParser(description="Production PPO performance probe for token models; no learning claims.")
     parser.add_argument("--config", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--threads", type=int, default=30)

@@ -1,0 +1,237 @@
+{
+  "date": "2026-11-17",
+  "scope": "same RTX5090 three-variant cost test, not capability training",
+  "instance_id": 60888240,
+  "rollout": [
+    4096,
+    64
+  ],
+  "global_bullets": 1024,
+  "minibatch_samples": 8192,
+  "epochs": 4,
+  "parameters": 960291,
+  "amp": "bf16",
+  "warmup_updates": 10,
+  "exclude_synchronized_every_5_updates": true,
+  "preflight": {
+    "cpu.max": "3072000 100000",
+    "cpu.stat": "usage_usec 3770299\nuser_usec 2685693\nsystem_usec 1084606\nnr_periods 98\nnr_throttled 0\nthrottled_usec 0",
+    "memory.max": "129636499456",
+    "cpu_quota": 30.72,
+    "threads": 28,
+    "torch": "2.14.0+cu130",
+    "tensordict": "0.14.2",
+    "engine": {
+      "tables_hash": "7091aec34290ffd7",
+      "engine_ver": "35",
+      "git_sha": "unknown",
+      "version": "0.4.7"
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "gpu_memory_bytes": 33670758400,
+    "numerical_comparison": [
+      {
+        "amp_bf16": false,
+        "logits_max_abs": 1.6530975699424744e-08,
+        "value_max_abs": 9.5367431640625e-07,
+        "parameter_gradient_relative_L2": 1.4097788891831442e-07
+      },
+      {
+        "amp_bf16": true,
+        "logits_max_abs": 0.00030517578125,
+        "value_max_abs": 0.0234375,
+        "parameter_gradient_relative_L2": 0.08703837543725967
+      }
+    ]
+  },
+  "trials": [
+    {
+      "variant": "baseline",
+      "completed_updates": 1,
+      "exit_code": 1,
+      "oom": true,
+      "steady_sps": null,
+      "steady_iterations": null,
+      "steady_seconds_per_update": null,
+      "update_phase_s": null,
+      "max_torch_allocated_GiB": 19.542991161346436,
+      "max_torch_reserved_GiB": 30.462890625,
+      "sampled_nvml_peak_GiB": 30.85479736328125,
+      "trial_wall_s": 61.150333881378174,
+      "usd_per_billion_frames": null,
+      "last_error_line": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 469.69 MiB is free. Including non-PyTorch memory, this process has 30.89 GiB memory in use. Of the allocated memory 29.95 GiB is allocated by PyTorch, with 10.68 GiB allocated in private pools (e.g., CUDA Graphs), and 257.70 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+    },
+    {
+      "variant": "opt12",
+      "completed_updates": 30,
+      "exit_code": 0,
+      "oom": false,
+      "steady_sps": 22984.54267609609,
+      "steady_iterations": 16,
+      "steady_seconds_per_update": 11.405230188574933,
+      "update_phase_s": 9.974385114270262,
+      "max_torch_allocated_GiB": 13.733359336853027,
+      "max_torch_reserved_GiB": 23.111328125,
+      "sampled_nvml_peak_GiB": 24.29229736328125,
+      "trial_wall_s": 384.3847644329071,
+      "usd_per_billion_frames": 6.71859651457664,
+      "last_error_line": null
+    },
+    {
+      "variant": "opt123",
+      "completed_updates": 30,
+      "exit_code": 0,
+      "oom": false,
+      "steady_sps": 23667.20629675458,
+      "steady_iterations": 16,
+      "steady_seconds_per_update": 11.076254489569692,
+      "update_phase_s": 9.62951966750552,
+      "max_torch_allocated_GiB": 11.795371055603027,
+      "max_torch_reserved_GiB": 20.736328125,
+      "sampled_nvml_peak_GiB": 21.91729736328125,
+      "trial_wall_s": 404.42855763435364,
+      "usd_per_billion_frames": 6.524803408416352,
+      "last_error_line": null
+    }
+  ],
+  "elapsed_start_to_stop_s": 914.8482460975647,
+  "hourly_usd": 0.5559259259259259,
+  "estimated_running_charge_usd": 0.14127440508152722,
+  "cost_note": "contract rate x elapsed, not invoice; excludes network/storage",
+  "outputs_retrieved": true,
+  "gpu_stop_requested": true,
+  "disk_retained": true,
+  "production_default": "opt12; opt123 enabled only in experiment snapshot",
+  "opt123_vs_opt12": {
+    "throughput_ratio": 1.0297009877585452,
+    "throughput_gain_percent": 2.970098775854524,
+    "nvml_peak_saved_GiB": 2.375,
+    "torch_reserved_peak_saved_GiB": 2.375
+  },
+  "initial_numerical_screening_attempt": {
+    "elapsed_start_to_stop_s": 66.64966464042664,
+    "estimated_running_charge_usd": 0.010292299035522673,
+    "record": "/data/sunyunbo/www/stg-rl-train/runs/mq-global-optimization-short-20261117",
+    "outcome": "FP32 passed; BF16 gradient relative L2 0.087038 exceeded provisional 0.05 screen. User accepts rounding differences; screen is not a project acceptance criterion."
+  },
+  "estimated_all_attempts_running_charge_usd": 0.1515667041170499,
+  "gradient_path_check": {
+    "scope": "small real CPU PPO fixture, same initialized parameters and seed, no CUDA graph check",
+    "cases": [
+      {
+        "variant": "opt12",
+        "rollout_graph_flags": {
+          "vals": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "logprobs": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "actions": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "rewards": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "cached_global": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          }
+        },
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "gradient_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameter_gradients_finite": true,
+        "reported_preclip_gradient_norm_mean": 41.13075637817383,
+        "last_minibatch_postclip_gradient_norm": 0.4999964237213135,
+        "max_grad_norm": 0.5
+      },
+      {
+        "variant": "opt123",
+        "rollout_graph_flags": {
+          "vals": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "logprobs": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "actions": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "rewards": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          },
+          "cached_global": {
+            "requires_grad": false,
+            "has_grad_fn": false
+          }
+        },
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "gradient_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameter_gradients_finite": true,
+        "reported_preclip_gradient_norm_mean": 41.13075637817383,
+        "last_minibatch_postclip_gradient_norm": 0.4999964237213135,
+        "max_grad_norm": 0.5
+      }
+    ]
+  },
+  "final_platform_verification": {
+    "checked_utc": "2026-11-17T15:59:43.282066+00:00",
+    "instances": [
+      {
+        "id": 60888240,
+        "actual_status": "exited",
+        "intended_status": "stopped",
+        "gpu_name": "RTX 5090"
+      },
+      {
+        "id": 60986066,
+        "actual_status": "exited",
+        "intended_status": "stopped",
+        "gpu_name": "RTX 5090"
+      }
+    ],
+    "account": {
+      "balance": 0,
+      "credit": 2.0132897240592555
+    }
+  },
+  "numerical_scope": "FP64/FP32 equivalent within rounding; BF16 is not bitwise equivalent. User explicitly accepts this. Both opt12/opt123 completed 30 updates with finite reported loss, KL, entropy and gradient norm statistics; no long-run convergence claim.",
+  "literature": [
+    {
+      "title": "A Study of BFLOAT16 for Deep Learning Training",
+      "url": "https://arxiv.org/abs/1905.12322",
+      "relevance": "mixed-precision BF16 training experience; not a proof of this PPO cache"
+    },
+    {
+      "title": "DeepSeek-V2, section 2.1.1",
+      "url": "https://arxiv.org/html/2405.04434v5",
+      "relevance": "K/V projection absorption described for inference; not direct evidence of PPO training convergence"
+    },
+    {
+      "title": "DeepSeek-V3 official inference model",
+      "url": "https://github.com/deepseek-ai/DeepSeek-V3/blob/main/inference/model.py",
+      "relevance": "official absorb branch transforms Q before attention and V after weighted latent aggregation"
+    },
+    {
+      "title": "PyTorch numerical accuracy",
+      "url": "https://docs.pytorch.org/docs/2.14/notes/numerical_accuracy.html",
+      "relevance": "BF16 GEMM reduction and SDPA intermediate precision can affect rounding and overflow"
+    }
+  ]
+}

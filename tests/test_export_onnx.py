@@ -301,3 +301,129 @@ def test_manifest_records_provenance(tmp_path):
     assert d["inputs"][0] == {"name": "bullets", "dtype": "float32", "shape": [640, BULLET_COLS]}
     assert len(d["sha256"]["onnx"]) == 64 and len(d["sha256"]["checkpoint"]) == 64
     assert d["num_actions"] == 18
+
+
+@pytest.mark.parametrize("readout_null,gru_layer_norm,is_global,target_valid", [
+    (False, False, False, False), (False, True, False, False), (True, False, False, False),
+    (True, True, False, False), (True, True, True, False), (True, True, False, True),
+])
+def test_export_hold6_recurrent_graph(tmp_path, readout_null, gru_layer_norm, is_global, target_valid):
+    """版本 12 在版本 11 的 hidden 之后追加 BOOL[1]，共用 hold6 动作表、输出及跨步状态。"""
+    onnx = pytest.importorskip("onnx")
+    ort = pytest.importorskip("onnxruntime")
+    from stgtrain import export_onnx
+
+    model_name = "set_attn_mq_global_gru" if is_global else "set_attn_mq_gru"
+    feat_name = "danger_topk_global" if is_global else "danger_topk_v8"
+    cfg = small_cfg(
+        env={"bullets_cap": 1024, "frame_skip": 1},
+        intent={"name": "mixed_v1"},
+        control={"mode": "hold6"},
+        motor={"enabled": True, "hold": [2, 6], "delay": [0, 2], "slow": True},
+        featurize={"name": feat_name, "k_bullets": 8, "k_enemies": 4, "k_lasers": 4, "target_valid": target_valid,
+                   **({"frame": "static", "dt": False} if is_global else {})},
+        model={"name": model_name, "d": 16, "heads": 2, "trunk": 32, "sa_layers": 0,
+               "laser_sa_layers": 0, "joint_sa_layers": 1, "readout_queries": 2, "readout_sa_layers": 1,
+               "readout_null": readout_null, "gru_layer_norm": gru_layer_norm,
+               **({"density_enabled": False, "global_input_d": 8, "global_queries": 4} if is_global else {})},
+        reward={"quick_frames": 12},
+    )
+    load_builtins()
+    feat_spec = export_onnx.export_featurizer(cfg).spec()
+    model = MODELS.get(model_name)(cfg, feat_spec).eval()
+    if readout_null:
+        with torch.no_grad():
+            model.readout.null_key.normal_()
+            if target_valid:
+                model.ctx[0].weight[:, -1].normal_()
+    ck = {
+        "format": 1, "action_table_version": 6, "update": 4000, "env_steps": 123456, "cfg": cfg,
+        "model_name": model_name, "featurizer_name": feat_name,
+        "state": {"agent": {f"model.{k}": v for k, v in model.state_dict().items()}},
+        "torch_rng": torch.get_rng_state(), "cuda_rng": None, "extra": {},
+    }
+    ck_path = tmp_path / "hold6.pt"
+    torch.save(ck, ck_path)
+
+    assert export_onnx.main([str(ck_path), "--out", str(tmp_path), "--name", "hold6-test"]) == 0
+    onnx_path = tmp_path / "hold6-test.onnx"
+    man = json.loads((tmp_path / "hold6-test.manifest.json").read_text(encoding="utf-8"))
+    version = 12 if target_valid else 11
+    assert man["graph_version"] == version
+    assert man["num_actions"] == 18
+    assert man["action_table_version"] == 6
+    assert man["decision_frames"] == 6
+    assert man["quick_frames"] == 12
+    assert man["control"]["mode"] == "hold6"
+    assert man["intent"] == "mixed_v1"
+    assert man.get("global_readout_reorder_kv", False) is is_global
+    assert len(man["inputs"]) == 13 + int(target_valid) and man["inputs"][0]["shape"] == [1024, BULLET_COLS]
+    assert man["inputs"][12] == {"name": "hidden", "dtype": "float32", "shape": [128]}
+    if target_valid:
+        assert man["inputs"][13] == {"name": "target_valid", "dtype": "bool", "shape": [1]}
+    assert man["outputs"] == [
+        {"name": "logits", "dtype": "float32", "shape": [18]},
+        {"name": "next_hidden", "dtype": "float32", "shape": [128]},
+    ]
+
+    graph = onnx.load(str(onnx_path), load_external_data=False)
+    props = {p.key: p.value for p in graph.metadata_props}
+    assert props["graph_version"] == str(version)
+    assert props["control_mode"] == "hold6"
+    assert props["decision_frames"] == "6"
+    assert props["action_table_version"] == "6"
+    assert props["quick_frames"] == "12"
+
+    wrap, _ = build_deploy(ck_path)
+    if is_global:
+        assert props["global_readout_reorder_kv"] == "True"
+        assert wrap.model.global_readout.reorder_kv
+        assert model.global_readout.null_key is None
+        # Compare ORT against the equivalent dense projection order, not just the export path.
+        model.global_readout.reorder_kv = False
+        wrap.model = model
+    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    names = [i.name for i in sess.get_inputs()]
+    assert names == [i["name"] for i in man["inputs"]]
+    if target_valid:
+        assert sess.get_inputs()[-1].type == "tensor(bool)" and sess.get_inputs()[-1].shape == [1]
+    base = list(export_onnx._example_inputs(1024, export_onnx.DEPLOY_ENEMIES_ROWS,
+                                            with_held=2, with_lasers=True, with_start_len=True))
+    if is_global:
+        # A dense, partly masked field includes hazards beyond the near-field top K.
+        base[0][1:] = torch.rand_like(base[0][1:]) * torch.tensor([380., 420., 2., 2., 4.])
+        base[1][1::2] = True
+        base[0][-1] = torch.tensor([180., 200., 1., 2., 2.])
+    h_torch = torch.zeros(128)
+    h_ort = torch.zeros(128)
+    prev_logits = None
+    center = base[4][:2]
+    if target_valid:
+        # Hold all other inputs fixed so hidden carry cannot explain free vs. active-center behavior.
+        feed = {n: t.numpy() for n, t in zip(names, (*base, h_ort))}
+        feed["target_valid"] = torch.tensor([False]).numpy()
+        free = torch.from_numpy(sess.run(["logits"], feed)[0])
+        feed["target_valid"][0] = True
+        active = torch.from_numpy(sess.run(["logits"], feed)[0])
+        assert not torch.allclose(free, active)
+    for target, valid in ((center, False), (center, True), (torch.tensor([-120.0, 260.0]), True)):
+        step_inputs = list(base)
+        step_inputs[5] = target
+        valid_input = (torch.tensor([valid]),) if target_valid else ()
+        if readout_null and prev_logits is None:
+            # First decision sees only the null key; threats arrive on the next step.
+            step_inputs[1] = torch.zeros_like(base[1])
+            step_inputs[-2] = torch.zeros_like(base[-2])
+        with torch.no_grad():
+            ref_logits, h_torch = wrap(*step_inputs, h_torch, *valid_input)
+        got_logits, h_ort = map(
+            torch.from_numpy,
+            sess.run(None, {n: t.numpy() for n, t in zip(names, (*step_inputs, h_ort, *valid_input))}),
+        )
+        assert got_logits.shape == (18,) and h_ort.shape == (128,)
+        assert torch.allclose(got_logits, ref_logits, atol=1e-4)
+        assert torch.allclose(h_ort, h_torch, atol=1e-4)
+        assert got_logits.argmax().item() == ref_logits.argmax().item()
+        if prev_logits is not None:
+            assert not torch.allclose(got_logits, prev_logits, atol=1e-6)
+        prev_logits = got_logits.clone()

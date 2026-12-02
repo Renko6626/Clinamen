@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-18",
+  "scope": "user-authorized removal of the more expensive running-hour RTX5090 instance",
+  "before": {
+    "checked_utc": "2026-11-17T16:28:45.194328+00:00",
+    "instances": [
+      {
+        "id": 60888240,
+        "label": "stg-mq4-device-check-20261116",
+        "gpu_name": "RTX 5090",
+        "actual_status": "exited",
+        "intended_status": "stopped",
+        "dph_total": 0.5559259259259259,
+        "dph_base": 0.5466666666666666,
+        "storage_total_cost": 0.009259259259259257,
+        "storage_cost": 0.1333333333333333,
+        "disk_space": 50.0,
+        "disk_usage": 13.0,
+        "geolocation": "Shaanxi, CN",
+        "cpu_cores_effective": 32.0,
+        "current_hourly_total": 0.009259259259259257,
+        "quoted_hourly_total": 0.5559259259259259
+      },
+      {
+        "id": 60986066,
+        "label": "stg-mq4-free-thailand-20261117",
+        "gpu_name": "RTX 5090",
+        "actual_status": "exited",
+        "intended_status": "stopped",
+        "dph_total": 0.5458888888888889,
+        "dph_base": 0.532,
+        "storage_total_cost": 0.013888888888888888,
+        "storage_cost": 0.19999999999999998,
+        "disk_space": 50.0,
+        "disk_usage": 12.0,
+        "geolocation": "Thailand, TH",
+        "cpu_cores_effective": 64.0,
+        "current_hourly_total": 0.013888888888888888,
+        "quoted_hourly_total": 0.5458888888888889
+      }
+    ]
+  },
+  "deletion": {
+    "user_authorization": "Delete the more expensive of the two RTX5090s; compared running hourly contract totals",
+    "instance_id": 60888240,
+    "retained_instance_id": 60986066,
+    "deleted_running_hourly_usd": 0.5559259259259259,
+    "retained_running_hourly_usd": 0.5458888888888889,
+    "utc": "2026-11-17T16:29:59.560816+00:00",
+    "returncode": 0,
+    "response": "destroying instance 60888240.",
+    "stderr": "",
+    "local_artifacts_verified": [
+      {
+        "path": "runs/mq4-free-resume-shaanxi-20261117/results/mq4-free-experiment-20261117/runs/20261116-233328-mq4-free-zero/checkpoints/latest.pt",
+        "bytes": 4878475
+      },
+      {
+        "path": "runs/mq4-free-resume-shaanxi-20261117/results/mq4-free-experiment-20261117/runs/20261116-233328-mq4-free-zero/checkpoints/u4000.pt",
+        "bytes": 4878475
+      },
+      {
+        "path": "runs/mq4-free-resume-shaanxi-20261117/results/mq4-free-experiment-20261117/runs/20261116-233328-mq4-free-zero/checkpoints/best.pt",
+        "bytes": 4878025
+      },
+      {
+        "path": "runs/mq-global-optimization-short-20261117-cost/retrieved/results.tar.gz",
+        "bytes": 84242
+      },
+      {
+        "path": "runs/mq-global-mb16k-short-20261118/payload.tar.gz",
+        "bytes": 1374013
+      }
+    ]
+  },
+  "verification": {
+    "checked_utc": "2026-11-17T16:30:01.300940+00:00",
+    "deleted_instance_id": 60888240,
+    "deleted_id_absent": true,
+    "retained": {
+      "id": 60986066,
+      "actual_status": "exited",
+      "intended_status": "stopped",
+      "gpu_name": "RTX 5090",
+      "dph_total": 0.5458888888888889,
+      "storage_total_cost": 0.013888888888888888,
+      "disk_space": 50.0
+    }
+  },
+  "note": "Running hourly total was the comparison criterion. Retained Thailand has a higher stopped storage rate; original raw quotes preserved. No training started.",
+  "last_checked": "2026-11-21",
+  "stage_close": {
+    "deletion": {
+      "utc": "2026-11-20T18:13:10.638839+00:00",
+      "user_authorization": "Stage close: stop waiting and delete the remaining standby/queued instance",
+      "instance_id": 60986066,
+      "before": {
+        "id": 60986066,
+        "actual_status": "exited",
+        "intended_status": "stopped",
+        "gpu_name": "RTX 5090",
+        "dph_total": 0.5458888888888889,
+        "disk_space": 50.0
+      },
+      "returncode": 0,
+      "response": "destroying instance 60986066.",
+      "stderr": "",
+      "terminated_local_pids": [],
+      "local_artifacts_preserved": [
+        "/data/sunyunbo/www/stg-rl-train/runs/mq-global-mb16k-thailand-queued-20261118/payload.tar.gz",
+        "runs/mq-global-optimization-short-20261117-cost/retrieved/results.tar.gz",
+        "runs/mq4-free-resume-shaanxi-20261117/results/mq4-free-experiment-20261117/runs/20261116-233328-mq4-free-zero/checkpoints/latest.pt"
+      ]
+    },
+    "verification": {
+      "checked_utc": "2026-11-20T18:13:12.295200+00:00",
+      "deleted_id_absent": 60986066,
+      "remaining_instance_count": 0,
+      "remaining_instance_ids": []
+    }
+  }
+}

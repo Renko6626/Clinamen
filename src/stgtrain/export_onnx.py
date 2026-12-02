@@ -48,6 +48,22 @@ C 侧照 th06nc 抽取器的激光口径填（`t_active` = 预警还剩几帧，
 `bullets_mask`同步扩大。图内仍只选择原配置的K颗子弹；密度图读取完整原始表。
 旧版本2–6的640行导出可用`--bullets-rows 640`保留。
 
+**图版本 9**：沿用1024行、十二输入并追加 hidden f32[128]，输出 logits f32[34] 与 next_hidden f32[128]。
+每四个实际帧调用一次，按 intent4 动作表执行。
+
+**图版本 10**：独立模拟推理接口同版本9，但采用 intent6 六帧决策窗口（动作表 v5）。
+
+**图版本 11**：沿用1024行、十二输入并追加 hidden f32[128]，输出 logits f32[18] 与 next_hidden f32[128]。
+每六个实际帧调用一次，按 hold6 动作表（v6）+ 旧方向/Shift 运动闸执行。
+近场 GRU 与逐弹全局 GRU 共享图版本 11；全局模型的子弹表提交口径同版本 8。
+
+**图版本 12**：在版本 11 的 hidden 之后追加 target_valid bool[1]。自由意图传 False，
+有目标时传 True（目标与自机重合也传 True）。沿用 hold6 时序与两个输出。
+
+**图版本 8**：全局逐弹模型沿用十二输入，子弹表固定为1024行。
+调用方先从所有活弹中按到自机的中心距离和池索引取最近1024颗，再按池索引提交，
+`bullets_mask`表示入选弹是否有碰撞判定。近场仍在图中选择，1024档的全局支路读取所有真掩码行。
+
 只有 v4 / v5 的 checkpoint 才导出成八 / 九输入；v2 / v3 仍是七输入的版本 2（整个输入没人读的话导出器会把它剪掉，
 所以没法像敌人速度那样「同一套签名、旧图不读」）。C 侧 `sa_onnx` 两种都收，并据此知道这张图是不是
 在运动层下练出来的。`prev_action` 在 v4 下的含义是上一步**实际执行**的动作（运动层之后的），不是策略想按的。
@@ -66,10 +82,11 @@ from pathlib import Path
 import torch
 from torch import Tensor, nn
 
-from .actions import ACTION_TABLE_VERSION, NUM_ACTIONS
+from .actions import ACTION_TABLE_VERSION, INTENT_MODES, NUM_ACTIONS, decision_frames
 from .checkpoint import load_checkpoint
-from .config import from_dict
+from .config import RECURRENT_MODELS, from_dict
 from .envwrap import LASER_COLS, RawObs
+from .featurize.danger_topk_global import DangerTopKGlobal
 from .featurize.danger_topk_v1 import _gather, closest_approach
 from .featurize.danger_topk_v2 import DangerTopKV2
 from .featurize.danger_topk_v3 import DangerTopKV3
@@ -83,6 +100,13 @@ from .registry import FEATURIZERS, MODELS, load_builtins
 GRAPH_VERSION = 2          # 七输入（v2 / v3）
 GRAPH_VERSION_HELD = 3     # 八输入：多一个 dir_held（v4）。九输入（再加 slow_held，v5）= 4，即 GRAPH_VERSION + 「held 输入的个数」
 GRAPH_VERSION_BULLETS_2048 = 7  # 十二输入与版本6相同，原始子弹表2048行
+GRAPH_VERSION_GLOBAL = 8
+GRAPH_VERSION_INTENT4 = 9
+GRAPH_VERSION_INTENT6 = 10
+GRAPH_VERSION_HOLD6 = 11
+GRAPH_VERSION_HOLD6_TARGET_VALID = 12
+RECURRENT_MODES = (*INTENT_MODES, "hold6")
+HIDDEN_SIZE = 128
 BULLET_COLS = 5
 ENEMY_COLS = 6
 PLAYER_COLS = 5
@@ -103,6 +127,7 @@ SENTINEL = 1.0e30
 # 部署原始表容量；子弹Top-K大小仍由checkpoint配置决定。契约仓 c/world.h 的 AP_MAX_*。
 LEGACY_BULLETS_ROWS = 640
 DEPLOY_BULLETS_ROWS = 2048
+GLOBAL_BULLETS_ROWS = 1024
 DEPLOY_ENEMIES_ROWS = 256
 DEPLOY_LASERS_ROWS = 64    # = stg_rl.LASERS_CAP（训练侧每 env 至多给这么多条）
 
@@ -173,15 +198,22 @@ class DangerTopKV8Export(DangerTopKV6Export, DangerTopKV8):
     """v8激光公式与训练一致，子弹沿用v6导出选择逻辑。"""
 
 
+class DangerTopKGlobalExport(DangerTopKV6Export, DangerTopKGlobal):
+    """复用全局特征计算和 v6 的可导出近场选弹。"""
+
+
 #: checkpoint 的特征化器名 → 可导出孪生。不在表里的一律拒绝导出。
 EXPORT_FEATURIZERS = {"danger_topk_v2": DangerTopKV2Export, "danger_topk_v3": DangerTopKV3Export,
                       "danger_topk_v4": DangerTopKV4Export, "danger_topk_v5": DangerTopKV5Export,
-                      "danger_topk_v6": DangerTopKV6Export, "danger_topk_v7": DangerTopKV7Export, "danger_topk_v8": DangerTopKV8Export}
+                      "danger_topk_v6": DangerTopKV6Export, "danger_topk_v7": DangerTopKV7Export,
+                      "danger_topk_v8": DangerTopKV8Export, "danger_topk_global": DangerTopKGlobalExport}
 #: 特征化器 → 要几个 held 输入（`HELD_INPUTS` 的前几个）。图版本 = GRAPH_VERSION + 这个数（+ 1 若带激光）
 #: v6（Q1 / Q2 / R1a）的原始输入与 v5 完全相同，图版本仍是 4，DLL 不用改。
-HELD_FEATURIZERS = {"danger_topk_v4": 1, "danger_topk_v5": 2, "danger_topk_v6": 2, "danger_topk_v7": 2, "danger_topk_v8": 2}
+HELD_FEATURIZERS = {"danger_topk_v4": 1, "danger_topk_v5": 2, "danger_topk_v6": 2, "danger_topk_v7": 2,
+                   "danger_topk_v8": 2, "danger_topk_global": 2}
 #: 带激光输入的特征化器（图版本 5）
-LASER_FEATURIZERS = {"danger_topk_v7", "danger_topk_v8"}
+START_LEN_FEATURIZERS = {"danger_topk_v8", "danger_topk_global"}
+LASER_FEATURIZERS = START_LEN_FEATURIZERS | {"danger_topk_v7"}
 
 
 def uses_held(cfg: dict) -> int:
@@ -196,7 +228,7 @@ def uses_lasers(cfg: dict) -> bool:
 
 def uses_start_len(cfg: dict) -> bool:
     """v8独立追加设定棒长输入，图版本6。"""
-    return cfg["featurize"]["name"] == "danger_topk_v8"
+    return cfg["featurize"]["name"] in START_LEN_FEATURIZERS
 
 
 def held_names(with_held: int) -> tuple[str, ...]:
@@ -215,6 +247,10 @@ def extra_names(with_held: int, with_lasers: bool = False, with_start_len: bool 
 def graph_version(with_held: int, with_lasers: bool = False, with_start_len: bool = False,
                   bullets_rows: int = LEGACY_BULLETS_ROWS) -> int:
     extra_names(with_held, with_lasers, with_start_len)
+    if bullets_rows == GLOBAL_BULLETS_ROWS:
+        if not (int(with_held) == 2 and with_lasers and with_start_len):
+            raise ValueError("1024行子弹表需要版本8的十二输入")
+        return GRAPH_VERSION_GLOBAL
     if bullets_rows == DEPLOY_BULLETS_ROWS:
         if not (int(with_held) == 2 and with_lasers and with_start_len):
             raise ValueError("2048行子弹表需要版本7的十二输入；旧图请用--bullets-rows 640")
@@ -222,11 +258,31 @@ def graph_version(with_held: int, with_lasers: bool = False, with_start_len: boo
     return GRAPH_VERSION + int(with_held) + int(bool(with_lasers)) + int(bool(with_start_len))
 
 
+def _recurrent_graph_version(mode: str, with_target_valid: bool = False) -> int:
+    if with_target_valid:
+        if mode != "hold6":
+            raise ValueError("图版本12的 target_valid 输入需要 hold6 控制模式")
+        return GRAPH_VERSION_HOLD6_TARGET_VALID
+    versions = {"intent4": GRAPH_VERSION_INTENT4, "intent6": GRAPH_VERSION_INTENT6, "hold6": GRAPH_VERSION_HOLD6}
+    if mode not in versions:
+        raise ValueError(f"不支持的递归控制模式：{mode!r}")
+    return versions[mode]
+
+
 def input_names(cfg: dict) -> tuple[str, ...]:
-    return INPUT_NAMES + extra_names(uses_held(cfg), uses_lasers(cfg), uses_start_len(cfg))
+    names = INPUT_NAMES + extra_names(uses_held(cfg), uses_lasers(cfg), uses_start_len(cfg))
+    if cfg.get("model", {}).get("name") in RECURRENT_MODELS:
+        names += ("hidden",)
+    if cfg["featurize"].get("target_valid", False):
+        names += ("target_valid",)
+    return names
 
 
 def export_featurizer(cfg: dict):
+    if cfg["featurize"].get("target_valid", False) and not (
+        cfg["model"]["name"] in RECURRENT_MODELS and cfg["control"]["mode"] == "hold6" and uses_start_len(cfg)
+    ):
+        raise ValueError("图版本12的 target_valid 输入需要 hold6 GRU 和完整的激光输入")
     name = cfg["featurize"]["name"]
     if name not in EXPORT_FEATURIZERS:
         raise ValueError(f"本导出器只支持 {sorted(EXPORT_FEATURIZERS)}，checkpoint 是 {name!r}"
@@ -243,9 +299,15 @@ class DeployWrapper(nn.Module):
         self.with_held = int(uses_held(cfg))
         self.with_lasers = uses_lasers(cfg)
         self.with_start_len = uses_start_len(cfg)
+        self.with_target_valid = cfg["featurize"].get("target_valid", False)
+        self.input_names = input_names(cfg)
         self.model = model
+        self.recurrent = cfg["model"]["name"] in RECURRENT_MODELS
+        self.num_actions = model.actor.out_features if self.recurrent else NUM_ACTIONS
         self.bullets_rows = int(bullets_rows)
         self.enemies_rows = int(enemies_rows)
+        if (isinstance(self.feat, DangerTopKGlobal) or self.recurrent) != (self.bullets_rows == GLOBAL_BULLETS_ROWS):
+            raise ValueError("1024行子弹表仅用于全局模型及intent GRU图")
         if self.bullets_rows < int(cfg["featurize"]["k_bullets"]):
             raise ValueError(f"bullets_rows({bullets_rows}) < k_bullets({cfg['featurize']['k_bullets']})")
         if self.enemies_rows < int(cfg["featurize"]["k_enemies"]):
@@ -254,7 +316,8 @@ class DeployWrapper(nn.Module):
     def forward(self, bullets: Tensor, bullets_mask: Tensor, enemies: Tensor, enemies_mask: Tensor,
                 player: Tensor, target: Tensor, prev_action: Tensor, dir_held: Tensor | None = None,
                 slow_held: Tensor | None = None, lasers: Tensor | None = None,
-                lasers_mask: Tensor | None = None, laser_start_len: Tensor | None = None) -> Tensor:
+                lasers_mask: Tensor | None = None, laser_start_len: Tensor | None = None, hidden: Tensor | None = None,
+                target_valid: Tensor | None = None):
         obs = RawObs(
             player_xy=player[0:2].reshape(1, 2),
             player_hit_r=player[2:3],
@@ -266,6 +329,7 @@ class DeployWrapper(nn.Module):
             enemies=enemies.unsqueeze(0),
             enemies_mask=enemies_mask.unsqueeze(0),
             target_xy=target.reshape(1, 2),
+            target_valid=target_valid,
             prev_action=prev_action,
             dir_held=dir_held if self.with_held >= 1 else None,
             slow_held=slow_held if self.with_held >= 2 else None,
@@ -273,6 +337,9 @@ class DeployWrapper(nn.Module):
             lasers_mask=lasers_mask.unsqueeze(0) if self.with_lasers else None,
             laser_start_len=laser_start_len.unsqueeze(0) if self.with_start_len else None,
         )
+        if self.recurrent:
+            logits, _, next_hidden = self.model(self.feat(obs), hidden.reshape(1, HIDDEN_SIZE))
+            return logits.reshape(self.num_actions), next_hidden.reshape(HIDDEN_SIZE)
         logits, _ = self.model(self.feat(obs))
         return logits.reshape(NUM_ACTIONS)
 
@@ -322,21 +389,32 @@ def deploy_inputs(obs: RawObs, env: int, *, bullets_rows: int, enemies_rows: int
     ) + held + lasers + start_len
 
 
-def build_deploy(ckpt_path, *, bullets_rows: int = DEPLOY_BULLETS_ROWS,
+def build_deploy(ckpt_path, *, bullets_rows: int | None = None,
                  enemies_rows: int = DEPLOY_ENEMIES_ROWS) -> tuple[DeployWrapper, dict]:
     """读 checkpoint，按它自带的配置重建模型并装上权重，返回 (wrapper, 元数据)。"""
     ck = load_checkpoint(ckpt_path, map_location="cpu")
-    cfg = from_dict(ck["cfg"])
+    if ck["model_name"] in RECURRENT_MODELS and ck["cfg"].get("control", {}).get("mode") not in RECURRENT_MODES:
+        raise ValueError("当前递归图版本仅支持 intent4、intent6 和 hold6")
+    # Export needs no optimizer or curriculum settings. Training snapshots can
+    # carry experimental keys in those sections that the current tree lacks.
+    sections = ("env", "intent", "motor", "featurize", "model", "reward", "control")
+    cfg = from_dict({key: ck["cfg"][key] for key in sections if key in ck["cfg"]})
     if ck["featurizer_name"] != cfg["featurize"]["name"]:
         raise ValueError(f"checkpoint 自相矛盾：featurizer_name={ck['featurizer_name']!r}，"
                          f"cfg 里是 {cfg['featurize']['name']!r}")
     load_builtins()
+    is_global = ck["featurizer_name"] == "danger_topk_global"
+    if bullets_rows is None:
+        bullets_rows = GLOBAL_BULLETS_ROWS if is_global or ck["model_name"] in RECURRENT_MODELS else DEPLOY_BULLETS_ROWS
     feat_spec = export_featurizer(cfg).spec()
     model = MODELS.get(ck["model_name"])(cfg, feat_spec)
     agent_sd = ck["state"]["agent"]
     prefix = "model."
     model_sd = {k[len(prefix):]: v for k, v in agent_sd.items() if k.startswith(prefix)}
     model.load_state_dict(model_sd)
+    if is_global:
+        # 复用 Magnus 快照 CPU 评测的等价投影次序，避免逐弹生成扩宽的 K/V。
+        model.global_readout.reorder_kv = True
     model.eval()
     wrap = DeployWrapper(cfg, model, bullets_rows=bullets_rows, enemies_rows=enemies_rows).eval()
     meta = {
@@ -349,6 +427,18 @@ def build_deploy(ckpt_path, *, bullets_rows: int = DEPLOY_BULLETS_ROWS,
         "with_start_len": uses_start_len(cfg),
         "extra": ck.get("extra", {}),
     }
+    if wrap.recurrent:
+        mode = cfg["control"]["mode"]
+        if cfg["env"]["frame_skip"] != 1 or cfg["env"]["bullets_cap"] != 1024 or not (cfg["motor"]["enabled"] and cfg["motor"]["slow"]):
+            raise ValueError("递归 GRU 图需要1024弹行、frame_skip=1且启用方向及Shift运动闸")
+        if mode in INTENT_MODES and (cfg["motor"]["intent_delay_p_one"] != .5 or cfg["motor"]["tap_duration_probs"] != [.25,.5,.25]):
+            raise ValueError("intent GRU当前仅支持默认短按时序分布")
+        meta.update(control=dict(cfg["control"]), hidden_size=HIDDEN_SIZE, num_actions=wrap.num_actions,
+                    decision_frames=decision_frames(mode),
+                    quick_frames=int(cfg["reward"]["quick_frames"]))
+    if is_global or wrap.recurrent:
+        meta["intent"] = cfg["intent"]["name"]
+        meta["frame_skip"] = int(cfg["env"]["frame_skip"])
     return wrap, meta
 
 
@@ -388,10 +478,13 @@ def export_graph(wrap: DeployWrapper, example: tuple[Tensor, ...], out_path) -> 
     graph_version(wrap.with_held, wrap.with_lasers, wrap.with_start_len, wrap.bullets_rows)
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    names = INPUT_NAMES + extra_names(wrap.with_held, wrap.with_lasers, wrap.with_start_len)
+    names = wrap.input_names
+    outputs = OUTPUT_NAMES
+    if wrap.recurrent:
+        outputs += ("next_hidden",)
     if len(example) != len(names):
         raise ValueError("导出样例输入个数与图签名不符")
-    kw = dict(input_names=list(names), output_names=list(OUTPUT_NAMES), opset_version=OPSET)
+    kw = dict(input_names=list(names), output_names=list(outputs), opset_version=OPSET)
     try:
         torch.onnx.export(wrap, example, str(out_path), dynamo=True, **kw)
     except Exception as exc:  # noqa: BLE001 —— 退回路径本身就是为了兜住任意导出器内部错误
@@ -456,6 +549,19 @@ def write_manifest(path, *, checkpoint, onnx, meta: dict, bullets_rows: int, ene
         "outputs": [{"name": "logits", "dtype": "float32", "shape": [NUM_ACTIONS]}],
         "sha256": {"checkpoint": _sha256(checkpoint), "onnx": _sha256(onnx)},
     }
+    if meta.get("hidden_size"):
+        with_target_valid = meta.get("featurize", {}).get("target_valid", False)
+        payload.update(graph_version=_recurrent_graph_version(meta["control"]["mode"], with_target_valid),
+                       num_actions=meta["num_actions"], control=meta["control"],
+                       decision_frames=meta["decision_frames"], quick_frames=meta["quick_frames"],
+                       intent=meta["intent"], frame_skip=meta["frame_skip"])
+        payload["inputs"].append({"name": "hidden", "dtype": "float32", "shape": [HIDDEN_SIZE]})
+        if with_target_valid:
+            payload["inputs"].append({"name": "target_valid", "dtype": "bool", "shape": [1]})
+        payload["outputs"] = [{"name": "logits", "dtype": "float32", "shape": [meta["num_actions"]]},
+                              {"name": "next_hidden", "dtype": "float32", "shape": [HIDDEN_SIZE]}]
+    if meta.get("featurizer_name") == "danger_topk_global":
+        payload.update(intent=meta["intent"], frame_skip=meta["frame_skip"], global_readout_reorder_kv=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
@@ -493,7 +599,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("checkpoint")
     ap.add_argument("--out", default="dist", help="产物目录（默认 dist/）")
     ap.add_argument("--name", default="best", help="产物基名（如 j-best → j-best.onnx / j-best.manifest.json）")
-    ap.add_argument("--bullets-rows", type=int, default=DEPLOY_BULLETS_ROWS)
+    ap.add_argument("--bullets-rows", type=int, help="默认全局模型用1024行，其余用2048行")
     ap.add_argument("--enemies-rows", type=int, default=DEPLOY_ENEMIES_ROWS)
     ap.add_argument("--lasers-rows", type=int, default=DEPLOY_LASERS_ROWS)
     a = ap.parse_args(argv)
@@ -501,11 +607,28 @@ def main(argv: list[str] | None = None) -> int:
     wrap, meta = build_deploy(a.checkpoint, bullets_rows=a.bullets_rows, enemies_rows=a.enemies_rows)
     out_dir = Path(a.out)
     onnx_path = out_dir / f"{a.name}.onnx"
-    example = _example_inputs(a.bullets_rows, a.enemies_rows, with_held=int(meta["with_held"]),
+    example = _example_inputs(wrap.bullets_rows, a.enemies_rows, with_held=int(meta["with_held"]),
                               with_lasers=meta["with_lasers"], lasers_rows=a.lasers_rows, with_start_len=meta["with_start_len"])
+    if wrap.recurrent:
+        example += (torch.zeros(HIDDEN_SIZE),)
+    if wrap.with_target_valid:
+        example += (torch.tensor([True]),)
     export_graph(wrap, example, onnx_path)
+    if wrap.recurrent:
+        import onnx
+        graph = onnx.load(str(onnx_path))
+        version = _recurrent_graph_version(meta["control"]["mode"], wrap.with_target_valid)
+        for key, value in {
+            "graph_version": version, "action_table_version": meta["action_table_version"],
+            "control_mode": meta["control"]["mode"], "decision_frames": meta["decision_frames"],
+            "quick_frames": meta["quick_frames"], "checkpoint": a.checkpoint, "update": meta["update"],
+            **({"global_readout_reorder_kv": True} if meta["featurizer_name"] == "danger_topk_global" else {}),
+        }.items():
+            prop = graph.metadata_props.add()
+            prop.key, prop.value = key, str(value)
+        onnx.save_model(graph, str(onnx_path))
     man = write_manifest(out_dir / f"{a.name}.manifest.json", checkpoint=a.checkpoint, onnx=onnx_path, meta=meta,
-                         bullets_rows=a.bullets_rows, enemies_rows=a.enemies_rows, lasers_rows=a.lasers_rows)
+                         bullets_rows=wrap.bullets_rows, enemies_rows=a.enemies_rows, lasers_rows=a.lasers_rows)
 
     with torch.no_grad():
         ref = wrap(*example)
@@ -515,10 +638,18 @@ def main(argv: list[str] | None = None) -> int:
         print("[export] 没装 onnxruntime，跳过导出后自检（CI 与本地 pytest 会跑）")
     else:
         sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
-        names = INPUT_NAMES + extra_names(meta["with_held"], meta["with_lasers"], meta["with_start_len"])
-        got = torch.from_numpy(sess.run(["logits"], {n: t.numpy() for n, t in zip(names, example)})[0])
+        names = wrap.input_names
+        if wrap.recurrent:
+            got, next_hidden = map(torch.from_numpy, sess.run(None, {n: t.numpy() for n, t in zip(names, example)}))
+            ref, ref_hidden = ref
+            torch.testing.assert_close(next_hidden, ref_hidden, atol=1e-5, rtol=1e-5)
+        else:
+            got = torch.from_numpy(sess.run(["logits"], {n: t.numpy() for n, t in zip(names, example)})[0])
         dev = (got - ref).abs().max().item()
-        if dev > 1e-5 or got.argmax().item() != ref.argmax().item():
+        # The u5500 snapshot has larger logits and more FP32 attention steps.
+        atol = 1e-4 if wrap.bullets_rows == GLOBAL_BULLETS_ROWS or wrap.recurrent else 1e-5
+        finite = torch.isfinite(got).all() and torch.isfinite(ref).all()
+        if not finite or dev > atol or got.argmax().item() != ref.argmax().item():
             raise SystemExit(f"导出后自检失败：logits 最大偏差 {dev:.3g}，argmax {got.argmax()} vs {ref.argmax()}")
         print(f"[export] 自检通过：logits 最大偏差 {dev:.3g}")
 

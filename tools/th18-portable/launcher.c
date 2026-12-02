@@ -4,6 +4,11 @@
 #include <string.h>
 #include <wchar.h>
 
+#ifndef TH18_MODEL_FILENAME
+#define TH18_MODEL_FILENAME L"b-request-light-shift-k8-best.onnx"
+#endif
+#define TH18_MODEL_PATH L"model\\" TH18_MODEL_FILENAME
+
 /* Production string helpers are also exercised by the small host check. */
 static int json_string(char *out, size_t capacity, const char *text)
 {
@@ -147,7 +152,7 @@ static int regular_file(const wchar_t *path)
 static int check_package(void)
 {
     static const wchar_t *files[] = {
-        L"model\\b-request-light-shift-k8-best.onnx",
+        TH18_MODEL_PATH,
         L"runtime\\onnxruntime.dll", L"runtime\\onnxruntime_providers_shared.dll",
         L"runtime\\msvcp140.dll", L"runtime\\msvcp140_1.dll", L"runtime\\vcruntime140.dll",
         L"runtime\\d3dx9_43.dll", L"runtime\\xinput1_3.dll",
@@ -281,7 +286,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
             game[0] = 0;
         }
     }
-    if (!short_path(game, MAX_PATH) || !package_path(model, L"model\\b-request-light-shift-k8-best.onnx") ||
+    if (!short_path(game, MAX_PATH) || !package_path(model, TH18_MODEL_PATH) ||
         !package_path(ort, L"runtime\\onnxruntime.dll") || !short_path(model, 256) || !short_path(ort, 256) ||
         !package_path(config, L"thcrap\\config\\ai.js") || !package_path(loader, L"thcrap\\bin\\thcrap_loader.exe") ||
         !package_path(cwd, L"thcrap")) return 1;

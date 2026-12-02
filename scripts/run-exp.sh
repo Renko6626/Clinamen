@@ -11,17 +11,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-[[ $# -ge 2 ]] || { echo "用法：bash scripts/run-exp.sh <配置> <运行名> [--threads N]" >&2; exit 2; }
+[[ $# -ge 2 ]] || { echo "Usage: bash scripts/run-exp.sh CONFIG RUN_NAME [--threads N]" >&2; exit 2; }
 CFG=$1; NAME=$2; shift 2
 THREADS=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --threads) [[ $# -ge 2 ]] || { echo "--threads 缺少线程数" >&2; exit 2; }; THREADS="$2"; shift 2 ;;
-    *) echo "未知参数 $1" >&2; exit 2 ;;
+    --threads) [[ $# -ge 2 ]] || { echo "--threads requires a thread count" >&2; exit 2; }; THREADS="$2"; shift 2 ;;
+    *) echo "Unknown argument $1" >&2; exit 2 ;;
   esac
 done
 if [[ -n "$THREADS" && ! "$THREADS" =~ ^[1-9][0-9]*$ ]]; then
-  echo "--threads 须为正整数" >&2; exit 2
+  echo "--threads must be a positive integer" >&2; exit 2
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -37,13 +37,13 @@ print(load_config(sys.argv[1])["env"]["threads"])
 PY
 )"
   if [[ "$THREADS" -gt 0 ]]; then
-    echo "使用配置 env.threads = $THREADS"
+    echo "[train] Using configured env.threads=$THREADS"
   else
-    echo "配置未指定正线程数，先跑 bench 选线程……"
+    echo "[bench] No positive thread count configured. Benchmarking thread counts."
     uv run --frozen python -m stgtrain.train "$CFG" "$NAME" --bench
     BENCH="$(ls -td runs/*bench-"$NAME"*/ | head -1)"
     THREADS="$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['recommended']['threads'])" "$BENCH/bench.json")"
-    echo "bench 推荐 threads = $THREADS（$BENCH/bench.json）"
+    echo "[bench] Recommended threads=$THREADS ($BENCH/bench.json)"
   fi
 fi
 
@@ -54,5 +54,5 @@ from stgtrain.config import dump_toml, load_config
 source, destination, threads = sys.argv[1:]
 dump_toml(load_config(source, {"env": {"threads": int(threads)}}), destination)
 PY
-echo "配置副本：$RUN_CFG（仓库 $(git rev-parse --short HEAD)）"
+echo "[train] Config snapshot $RUN_CFG | Git commit $(git rev-parse --short HEAD)"
 uv run --frozen python -m stgtrain.train "$RUN_CFG" "$NAME" 2>&1 | tee "runs/$NAME.console.log"

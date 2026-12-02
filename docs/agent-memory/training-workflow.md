@@ -1,44 +1,40 @@
 # 训练启动概况
 
-最后核对：2026-11-25（临时卡池统计）。
+最后核对 2026-11-28（当前主力训练在 Magnus B2，使用可重排恢复入口）。
 
 此页保留可复用操作；具体方案、预算及运行结果见[下一步](../next-steps.md)和[实验记录](../experiments.md)。旧实例号、价格、余额与停止记录不作为当前事实。
 
-## 租机／本地
+## Magnus（当前主力）
+
+1. `magnus cluster -f json` 查当前空闲 GPU、`cpu_free` 和 `mem_free_mb`；提交已授权的任务，显式 `--job-type B2`。
+2. 可击破 Hard GRU（含 15 Hz / 10 Hz `intent4` / `intent6` / `hold6`）使用[可重排入口](../magnus-migration.md#b2-抢占恢复)（`tools/prepare_magnus_recovery.py prepare/stage`），本机私存恢复密钥并在作业运行时持续回收已发布快照。普通 `train.sh` / `train-multi.sh` 的退出归档只属尽力交付。2026-11-28 `hold6` 双臂实测在 B2 单卡 A100 上申请 **24 CPU / 48G RAM（`env.threads = 22`）** 即可稳态跑到 126.5k–146.9k 世界帧/秒，无需默认 32/64 核。
+3. 从 Job Result 取得 secret 后及时 `magnus receive` 下载；历史有效期 240 分钟，实际以服务返回为准。手动 kill 可能先删除工作区，不能保证救回 checkpoint。
+
+Magnus 为 Python 3.11、torch 2.5.1+cu124、tensordict 0.6.2，使用 CUDA 12.4 devel 镜像；本地按锁文件。PPO、奖励快路径或相关 API 变化先做[旧 CPU 栈检查](../magnus-migration.md#旧-cpu-栈检查)，CUDA 图另需实际 GPU 验证。wheel 升级同步依赖、锁、`magnus/wheels` 和 `SHA256SUMS`，细节见[Magnus 说明](../magnus-migration.md)。
+
+## 本地／备用单机
 
 ```bash
 bash run.sh configs/base.toml my-run
 bash run.sh --resume runs/<运行目录>
 ```
 
-run.sh负责锁定依赖、训练、评测、出图和打包；base.toml只是TH06示例，当前实验模板见[配置入口](../../configs/README.md)。[脚本入口](../../scripts/README.md)说明线程选择。已授权的新机器测试可用bench／probe，均会实际执行计算。
+`run.sh` 负责锁定依赖、训练、评测、出图和打包；`base.toml` 只是 TH06 示例，当前实验模板见[配置入口](../../configs/README.md)。[脚本入口](../../scripts/README.md)说明线程选择。
 
-- 开跑前查CPU cgroup cpu.max/cpu.stat、亲和性和GPU；nproc与逐核占用可能来自宿主机。线程数按当前配额和实测选，不照抄旧30线程或旧实例核数。
-- 新环境按uv.lock，CUDA devel镜像须有编译器和Python头文件。实例地址、SSH端口和报价通过平台重新取得。
-- 后台启动须核对真实Python、日志和CPU/GPU占用；监控同时处理完成与提前退出。取回产物再停GPU，停止保留磁盘并继续计费，销毁另需授权。
-- --resume恢复权重、Adam、RNG与全局计数，但环境和课程重建；扩大总更新终点会重算LR，不等价无缝续训。复制checkpoint到新目录前按make_run_dir补齐checkpoints/eval/plots并检查可写，不能只建checkpoints。
-- 自动监控结束后核对实际checkpoint计数、完整日志和评测；平台停止状态或外层shell存活均不能替代训练完成证据。
+- 开跑前查 CPU cgroup `cpu.max`/`cpu.stat`、亲和性和 GPU；`nproc` 与逐核占用可能来自宿主机。线程数按当前配额和实测选，不照抄历史核数。
+- `--resume` 恢复权重、Adam、RNG、全局计数及课程统计，游戏环境和局内 GRU 状态重建；扩大总更新终点会重算 LR，不等价无缝续训。
+- 后台启动须核对真实 Python 进程、日志和 CPU/GPU 占用；监控同时处理完成与提前退出。
+- **云端租机归档（2026-11-18 已收尾）**：Vast.ai 租机阶段已结束（[删除记录](../practice-cards/reports/2026-11-18-5090-consolidation.json)），不自动租机或恢复旧守候。若将来用户再次授权启用，凭据在被 Git 忽略的 `.env`（`0600`）与独立工具 `/data/sunyunbo/.local/bin/vastai`，切勿将凭据或含令牌响应写入日志。
 
 ## 临时现代作卡池
 
-2026-11-25 通过 `configured_cards` 与 `train_starts` 核对，移出 TH15 Extra 第四波后的混合池有 685 张启用卡，依现有留出规则有 667 张可用于训练。11 月 13 日建池时为 686／668；复现当时训练与评测应使用当次材料。临时池链接原作者稿，后续 HP 迁移工作包单独保存，整卡独立审核与正式收卡另计。[TH15 停用项](../../transcribe/th15/README.md) · [迁移进度](../../transcribe/README.md#可击破迁移)
+2026-11-25 通过 `configured_cards` 与 `train_starts` 核对，移出 TH15 Extra 第四波后的混合池有 685 张启用卡，依现有留出规则有 667 张可用于训练（可击破 Hard 池另见 `runs/killable-drafts/cards`，465 张训练卡 + 13 张 TH06 留出卡）。临时池链接原作者稿，后续 HP 迁移工作包单独保存，整卡独立审核与正式收卡另计。[TH15 停用项](../../transcribe/th15/README.md) · [迁移进度](../../transcribe/README.md#可击破迁移)
 
 四张 TH16 Extra 的 rank 区间在临时副本中记为 `[4,4]`。传输其他临时稿时须携带相对链接目标，或解引用复制。[本机卡池入口](../../runs/modern-drafts/data.toml)
 
-### Vast.ai 本地凭据
+## 当前会话收尾快照（2026-12-02）
 
-2026-11-13 用户决定接下来一段时间使用 Vast.ai 训练，并要求从 bloodSimulator 复制相关配置。本仓根目录 `.env` 保存 `VAST_API_KEY`、`VAST_API_BASE_URL` 和 `VAST_SSH_KEY_PATH`；文件被 Git 忽略，权限为 `0600`，不随仓库分发。密钥来源为同机 bloodSimulator 的 `.env`，SSH 使用已有 `/data/sunyunbo/.ssh/blood-vast-ed25519`，不复制私钥。
-
-读取本地配置后可通过官方 REST API 操作：基础地址为 `https://console.vast.ai`，在内存中设置 `Authorization: Bearer <VAST_API_KEY>` 请求头；`GET /api/v0/users/current` 查看账户，`GET /api/v1/instances` 查看实例。不要输出密钥、整份 `.env` 或可能带令牌的原始响应。
-
-同日按用户要求用pip安装官方 `vastai` CLI 1.11.0，位于项目外的独立工具环境 `/data/sunyunbo/.local/share/vastai-cli/`，入口 `/data/sunyunbo/.local/bin/vastai` 已在PATH。直接执行 `vastai show instances`、`vastai show user`；使用与本项目相同的key，凭据文件为 `/data/sunyunbo/.config/vastai/vast_api_key`，权限0600。独立环境 `pip check` 通过，两项CLI只读查询成功。最初用户级安装引起的共享依赖覆盖已撤销，原有Miniconda依赖版本恢复；不把CLI依赖加入本项目pyproject或uv.lock。
-
-CLI位于项目外独立工具环境，避免把Vast工具依赖加入本项目。console入口不可用时可尝试CLI的--url https://cloud.vast.ai。非交互销毁参数--yes仅是参数，不代表销毁授权；不把平台凭据、完整.env或带令牌响应输出到日志。
-
-## Magnus
-
-1. magnus cluster查当前空闲CPU/GPU；提交已授权、已推送的固定commit，显式--job-type B2。
-2. magnus/train.sh、train-multi.sh负责bootstrap和训练；结束时尝试交File Custody。提交数分钟后查实际状态。
-3. 从Job Result取得secret后及时magnus receive下载；历史有效期240分钟，实际以服务返回为准。手动kill可能先删除工作区，不能保证救回checkpoint。
-
-Magnus为Python3.11、torch2.5.1+cu124、tensordict0.6.2，使用CUDA12.4 devel镜像；本地按锁文件。PPO或相关API变化先做[旧CPU栈检查](../magnus-migration.md#旧-cpu-栈检查)，CUDA图另需实际GPU验证。wheel升级同步依赖、锁、magnus/wheels和SHA256SUMS，细节见[Magnus说明](../magnus-migration.md)。
+- **10 Hz 流水线优化 Batch 1 已完成并验证**：`stg-engine` 已提交至 `1d826ee`（`stg_rl 0.4.16`），`Clinamen` 已同步 wheel/锁文件并完成阶段性提交（本地未 push）。A100 80GB（32 CPU，`u6000.pt`）同配复测 Job `126fb2e739fb08b7` 达到 **`217.6k wf/s` / `2,245.5 ms/upd`**（相对新引擎基线 `fdd3eed625e39dc6` `166.5k` 提速 **+30.7%**，相对旧 `u6000` `139.7k` 累计 **+55.8%**），零语义改动且真机 CUDA 对拍全过。
+- **旧栈验证环境与基准脚手架**：`runs/.v062-cpu`（Py3.11 / torch 2.5.1+cpu / tensordict 0.6.2 / stg-rl 0.4.16）已就绪；基线与 Batch 1 原始 JSON 与 Magnus 提交脚本保存在 `runs/research/perf-10hz-baseline/`（gitignored）。
+- **下一步接力**：详见[10 Hz 流水线剖析与 Batch 2 规划](../perf-baseline.md#下一会话接力指南batch-2-规划与门禁)（含 Batch 2 三项候选：6 帧窗口批推、CSR `enemies/lasers`、融合 Triton `GRU-LN`，以及开跑 10 Hz 正式训练前的 `stgtrain.gpucheck` 门禁）。
+- **外部作业与未提交目录**：无运行中的性能复测作业；`Clinamen` 工作区仅保留未纳入的独立原型/临时目录（`web/`、`.qoder/`、`:memory:.ses`），`stg-engine` 仅保留未纳入的 `crates/stg-web/`。

@@ -78,7 +78,40 @@ def truncate_after(path, update: int) -> int:
 MODE_NAMES = ("follow", "anchor", "free")   # 混合意图的档名（intent.MixedIntent.MODES）
 
 
-def summarize_episodes(records: list[dict], prefix: str = "ep/") -> dict[str, float]:
+WINDOW_COUNT_KEYS = ("decision_count", "tap_requests", "tap_phase0_same_dir", "tap_phase1_requests",
+                     "tap_phase1_same_dir", "window_world_ticks", "window_override_ticks")
+INTENT_COUNT_KEYS = ("mv_len1", "repeat_tap_starts", "repeat_tap_gap_frames")
+
+
+def window_diagnostics(records: list[dict]) -> dict[str, float]:
+    """Pool counts before dividing, not the mean of per-episode fractions."""
+    if not records or WINDOW_COUNT_KEYS[0] not in records[0]:
+        return {}
+    out = {k: sum(int(row[k]) for row in records) for k in WINDOW_COUNT_KEYS}
+    for name, count, denom in (
+        ("tap_request_frac", "tap_requests", "decision_count"),
+        ("tap_phase0_same_dir_frac", "tap_phase0_same_dir", "tap_requests"),
+        ("tap_phase1_same_dir_frac", "tap_phase1_same_dir", "tap_phase1_requests"),
+        ("window_override_frac", "window_override_ticks", "window_world_ticks"),
+    ):
+        out[name] = out[count] / max(out[denom], 1)
+    # Actual movement segment counts retain the existing completed, nonterminal
+    # segment definition (separate from policy requests and motor overrides).
+    if all("mv_segs" in row for row in records):
+        out.update({k: sum(int(row[k]) for row in records) for k in ("mv_segs", "mv_le2", "mv_le3")})
+        out["seg_le2_frac"] = out["mv_le2"] / max(out["mv_segs"], 1)
+        out["seg_le3_frac"] = out["mv_le3"] / max(out["mv_segs"], 1)
+    if all("mv_len1" in row for row in records):
+        out.update({k: sum(int(row[k]) for row in records) for k in INTENT_COUNT_KEYS})
+        segments = max(out["mv_segs"], 1)
+        out["seg_len1_frac"] = out["mv_len1"] / segments
+        out["seg_len2_frac"] = (out["mv_le2"] - out["mv_len1"]) / segments
+        out["seg_len3_frac"] = (out["mv_le3"] - out["mv_le2"]) / segments
+        out["repeat_tap_mean_gap_frames"] = out["repeat_tap_gap_frames"] / max(out["repeat_tap_starts"], 1)
+    return out
+
+
+def summarize_episodes(records: list[dict], prefix: str = "ep/", *, mixed: bool | None = None) -> dict[str, float]:
     if not records:
         return {}
     n = len(records)
@@ -86,20 +119,29 @@ def summarize_episodes(records: list[dict], prefix: str = "ep/") -> dict[str, fl
     for code in (1, 2, 3):
         out[f"{prefix}done{code}"] = sum(1 for r in records if r["done"] == code) / n
     for key in records[0]:
-        if key in ("env", "done", "start", "mode"):
+        if key in ("env", "done", "start", "mode") or not all(key in r for r in records):
             continue
         out[f"{prefix}{key}"] = sum(float(r[key]) for r in records) / n
-    modes = {r["mode"] for r in records} if "mode" in records[0] else set()
-    if len(modes) > 1:   # 混合意图：分档再汇总一份（跟点档之外，in_r_frac / reach_frames 是退化的）
+    modes = {r["mode"] for r in records} if all("mode" in r for r in records) else set()
+    show_modes = (bool(modes) if mixed else False) if mixed is not None else len(modes) > 1
+    if show_modes:   # 混合意图：分档再汇总一份（跟点档之外，in_r_frac / reach_frames 是退化的）
+        total_frames = sum(float(r["frames"]) for r in records) if all("frames" in r for r in records) else 0.0
         for m in sorted(modes):
             sub = [r for r in records if r["mode"] == m]
             out[f"{prefix}{MODE_NAMES[m]}/count"] = float(len(sub))
-            for k in ("return", "in_r_frac", "edge_frac", "dir_changes_per_s", "key_presses_per_s", "frames"):
-                out[f"{prefix}{MODE_NAMES[m]}/{k}"] = sum(float(r[k]) for r in sub) / len(sub)
+            if total_frames > 0.0:
+                out[f"{prefix}{MODE_NAMES[m]}/frame_frac"] = sum(float(r["frames"]) for r in sub) / total_frames
+            for k in ("return", "in_r_frac", "edge_frac", "dir_changes_per_s", "key_presses_per_s", "frames",
+                      "term/follow_shaping", "term/hold"):
+                if all(k in r for r in sub):
+                    out[f"{prefix}{MODE_NAMES[m]}/{k}"] = sum(float(r[k]) for r in sub) / len(sub)
+            out.update({f"{prefix}{MODE_NAMES[m]}/{k}": v for k, v in window_diagnostics(sub).items()})
             out[f"{prefix}{MODE_NAMES[m]}/done1"] = sum(1 for r in sub if r["done"] == 1) / len(sub)
+            out[f"{prefix}{MODE_NAMES[m]}/done2"] = sum(1 for r in sub if r["done"] == 2) / len(sub)
     for side in ("in_r", "out_r", "near", "far"):  # 点内 / 点外方向变化率：按总时长合并，不对各局比率取平均
         c, s = f"dir_changes_{side}", f"secs_{side}"
-        if c in records[0]:
+        if all(c in r and s in r for r in records):
             secs = sum(float(r[s]) for r in records)
             out[f"{prefix}dir_changes_{side}_per_s"] = sum(float(r[c]) for r in records) / secs if secs > 0 else 0.0
+    out.update({f"{prefix}{k}": v for k, v in window_diagnostics(records).items()})
     return out

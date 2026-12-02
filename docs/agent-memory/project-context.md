@@ -1,19 +1,21 @@
 # 项目背景
 
-这里只保存理解项目所需的背景；工作约定见根目录 [AGENTS.md](../../AGENTS.md)，当前研究安排见[下一步](../next-steps.md)。
+Clinamen 是**东方 Project（Touhou Project）2D 纵向弹幕射击游戏 AI** 的强化学习研究与训练仓，覆盖 TH06／TH14／TH15／TH16／TH18 五作的关卡与符卡模拟训练，以及面向游戏自动游玩插件的 ONNX 导出。稳定工作约定见根目录 [AGENTS.md](../../AGENTS.md)，当前研究安排见[下一步](../next-steps.md)。
 
 ## 仓库分工
 
 | 仓库 | 职责 |
 | --- | --- |
-| `stg-rl-train`（本仓） | PPO 训练、评测、ONNX 导出，以及弹幕转写的生产资料和卡池 |
+| `Clinamen`（本仓） | PPO 训练、评测、ONNX 导出，以及弹幕转写的生产资料和卡池 |
 | `/data/sunyunbo/www/stg-engine` | 实际弹幕模拟、碰撞、实体池、我方 ECL 编译器及 Python `stg_rl` wheel |
 | `/data/sunyunbo/www/stg-agent-proto` | 游戏侧世界快照、模型输入及控制等共用协议／C 实现 |
 | `/data/sunyunbo/www/renkolab` | 各作原生行为研究、现有 Ghidra 工程、游戏适配器及共享插件 |
 
+本仓位于 `/data/sunyunbo/www/Clinamen`，远端为 `Renko6626/Clinamen`。旧目录名 `stg-rl-train` 是历史绝对路径的兼容软链接。
+
 ## 东方与 ECL
 
-- TH06／TH16／TH18 是不同作品，TH06NC 是 TH06 的重制实现，不能直接当作原版二进制。不同作品的 opcode、变量、弹型、结构体偏移和碰撞行为不能凭同名套用。
+- TH06／TH14／TH15／TH16／TH18 是不同作品，TH06NC 是 TH06 的重制实现，不能直接当作原版二进制。不同作品的 opcode、变量、弹型、结构体偏移和碰撞行为不能凭同名套用。
 - 原作 ECL 是控制敌机、弹幕、时序等行为的脚本／虚拟机系统。我们把原作攻击转写成 **stg-engine 自己的 ECL 语言**，两者语法与执行模型不同，不要求逐指令对应。
 - 判断可转写性要分别看原作行为、当前引擎能力、转写工具覆盖及现有卡是否实际采用。工具不支持某 opcode，不等于引擎无法通过整段重写实现。
 - 道中段、Boss 非符、符卡都可成为独立训练段。单段固定难度、敌人无敌的躲弹外壳会改变原作压力；玩家可击杀敌人或提前击破符卡时，不能直接把此处生存率当作玩家难度。

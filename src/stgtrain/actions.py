@@ -10,6 +10,31 @@ from torch import Tensor
 
 ACTION_TABLE_VERSION = 1
 NUM_ACTIONS = 18
+TAP_ACTIONS = NUM_ACTIONS + 16
+INTENT_MODES = ("intent4", "intent6")
+TAP_MODES = ("tap4", *INTENT_MODES)
+
+
+def window_request(mode: str, action: Tensor, phase: int) -> Tensor:
+    """名义物理键请求：前 18 项保持，18..33 只在首帧请求方向。
+
+    IntentMotorLayer 另读窗口动作和相位决定实际执行方向。
+    """
+    if mode not in TAP_MODES:
+        return action
+    tap = action - (NUM_ACTIONS - 2)
+    request = tap if phase == 0 else tap % 2
+    return torch.where(action >= NUM_ACTIONS, request, action)
+
+
+def decision_frames(mode: str) -> int:
+    return {"frame": 1, "hold4": 4, "hold6": 6, "tap4": 4, "intent4": 4, "intent6": 6}[mode]
+
+
+def policy_table_version(cfg: dict) -> int:
+    return {"frame": ACTION_TABLE_VERSION, "hold4": 2, "hold6": 6, "tap4": 3, "intent4": 4, "intent6": 5}[cfg.get("control", {}).get("mode", "frame")]
+
+
 # 方向 0 不动 1 上 2 右上 3 右 4 右下 5 下 6 左下 7 左 8 左上（与 stg-rl 预热游走表 WALK_DIRS 同序）
 DIR_BUTTONS: tuple[int, ...] = (
     0,

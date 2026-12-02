@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-17",
+  "scope": "two cost probes only; no capability evaluation",
+  "device": {
+    "cpu.max": "3072000 100000",
+    "cpu.stat": "usage_usec 3806531\nuser_usec 2720100\nsystem_usec 1086430\nnr_periods 104\nnr_throttled 0\nthrottled_usec 0",
+    "memory.max": "129636499456",
+    "cpu_quota": 30.72,
+    "threads": 28,
+    "torch": "2.14.0+cu130",
+    "tensordict": "0.14.2",
+    "engine": {
+      "engine_ver": "35",
+      "git_sha": "unknown",
+      "version": "0.4.7",
+      "tables_hash": "7091aec34290ffd7"
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "gpu_memory_bytes": 33670758400
+  },
+  "instance_id": 60888240,
+  "hourly_usd": 0.5559259259259259,
+  "elapsed_start_to_stop_s": 224.21544098854065,
+  "estimated_running_charge_usd": 0.034624215732901184,
+  "charge_note": "rate x elapsed estimate, not invoice; excludes retained storage and account-wide charges",
+  "parameters": 960291,
+  "rollout": [
+    4096,
+    64
+  ],
+  "minibatch": 32768,
+  "epochs": 4,
+  "amp": "bf16",
+  "trials": [
+    {
+      "global_bullets": 512,
+      "exit_code": 1,
+      "oom": true,
+      "completed_updates": 0,
+      "trial_wall_s": 105.29652857780457,
+      "steady_sps": null,
+      "max_torch_allocated_GiB": 25.67931032180786,
+      "max_torch_reserved_GiB": 30.53515625,
+      "sampled_nvml_peak_GiB": 31.71612548828125,
+      "load_summary": {
+        "load/cpu_max_core": 88.85287356321841,
+        "load/cpu_percent": 1.569252873563218,
+        "load/gpu0_mem_mb": 17948.645833333332,
+        "load/gpu0_power_w": 87.16891954022988,
+        "load/gpu0_util": 8.517241379310345,
+        "load/rss_mb": 8470.993848778735,
+        "load/sys_mem_percent": 23.958620689655174,
+        "load/torch_max_alloc_mb": 16064.319285425647
+      },
+      "oom_message": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 31.36 GiB of which 131.69 MiB is free. Including non-PyTorch memory, this process has 31.22 GiB memory in use. Of the allocated memory 24.78 GiB is allocated by PyTorch, with 1.45 GiB allocated in private pools (e.g., CUDA Graphs), and 5.76 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+      "failure_in_backward": true
+    },
+    {
+      "global_bullets": 1024,
+      "exit_code": 1,
+      "oom": true,
+      "completed_updates": 0,
+      "trial_wall_s": 39.19947409629822,
+      "steady_sps": null,
+      "max_torch_allocated_GiB": 25.18889093399048,
+      "max_torch_reserved_GiB": 30.384765625,
+      "sampled_nvml_peak_GiB": 29.66729736328125,
+      "load_summary": {
+        "load/cpu_max_core": 92.42,
+        "load/cpu_percent": 1.6784062499999997,
+        "load/gpu0_mem_mb": 16216.5125,
+        "load/gpu0_power_w": 89.33027999999999,
+        "load/gpu0_util": 3.88,
+        "load/rss_mb": 8269.3421875,
+        "load/sys_mem_percent": 23.82799999999999,
+        "load/torch_max_alloc_mb": 9372.2048046875
+      },
+      "oom_message": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 8.00 GiB. GPU 0 has a total capacity of 31.36 GiB of which 3.30 GiB is free. Including non-PyTorch memory, this process has 28.05 GiB memory in use. Of the allocated memory 26.31 GiB is allocated by PyTorch, with 2.34 GiB allocated in private pools (e.g., CUDA Graphs), and 1.06 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+      "failure_in_backward": false
+    }
+  ],
+  "outputs_retrieved": true,
+  "stop_requested": true,
+  "disk_retained": true,
+  "onnx_integrated": false,
+  "final_platform": {
+    "instance_id": 60888240,
+    "actual_status": "exited",
+    "intended_status": "stopped",
+    "credit": 2.703365200259263,
+    "checked_utc": "2026-11-17T14:06:24.862674+00:00",
+    "disk_retained": true
+  },
+  "validation": {
+    "main_command": ".venv/bin/python -m pytest -q tests/test_model_mq_global.py tests/test_model_mq.py tests/test_model_v3.py tests/test_featurize.py tests/test_featurize_v6.py tests/test_featurize_v8.py tests/test_config.py tests/test_ppo.py",
+    "main_result": "103 passed",
+    "focused_command": ".venv/bin/python -m pytest -q tests/test_model_mq_global.py",
+    "focused_result": "9 passed, including actual bf16 CPU PPO rollout/update",
+    "compatibility_command": "PYTHONPATH=src /tmp/sunyunbo/claude-1007/-data-sunyunbo-www-stg-rl-train/6c9cac51-75e3-4af2-964e-b81d6432c8a0/scratchpad/v062/bin/python -m pytest -q tests/test_model_mq_global.py tests/test_model_mq.py tests/test_ppo.py",
+    "compatibility_result": "45 passed; torch2.5.1+cpu/tensordict0.6.2/engine0.4.4; API compatibility evidence only",
+    "parameters_each": 960291,
+    "density_in_features": false,
+    "review": "Independent read-only review: no blocking correctness or spec issues for cost probes",
+    "not_done": [
+      "ONNX integration",
+      "formal capability training",
+      "deployment"
+    ]
+  }
+}

@@ -147,3 +147,85 @@ def test_step_is_pure_and_matches_update():
     pure.push(entry)
     ref_recs = ref.pop_finished()
     assert pure.pop_finished() == ref_recs and len(ref_recs) == 1
+
+
+def test_window_diagnostics_count_terminal_phase_and_ignore_frozen_rows():
+    from stgtrain.decision import track_active
+    from stgtrain.metrics import window_diagnostics
+
+    t = EpisodeTracker(2, "cpu", [], 24, 16, 1, 300, window_diagnostics=True)
+    o = raw_obs(n=2)
+    # Both request a right tap (22), row0 dies before release; row1 keeps
+    # executing right on release, and terminates at phase1.
+    for phase, done, active, executed, overridden in [
+        (0, [1, 0], [True, True], [6, 4], [False, True]),
+        (1, [0, 3], [False, True], [6, 6], [True, True]),
+        (2, [0, 0], [False, False], [6, 6], [True, True]),
+    ]:
+        info = step_info(n=2, done=done)
+        info.window_action = torch.tensor([22, 22])
+        info.window_phase = torch.tensor([phase, phase])
+        info.executed_action = torch.tensor(executed)
+        info.overridden = torch.tensor(overridden)
+        t.push(track_active(t, o, o, info, torch.zeros(2), {}, torch.tensor(active)))
+    a, b = t.pop_finished()
+    assert (a['decision_count'], a['tap_requests'], a['tap_phase0_same_dir'], a['tap_phase1_requests']) == (1, 1, 1, 0)
+    assert (b['decision_count'], b['tap_requests'], b['tap_phase0_same_dir'], b['tap_phase1_requests'], b['tap_phase1_same_dir']) == (1, 1, 0, 1, 1)
+    s = window_diagnostics([a, b])
+    assert s['tap_phase0_same_dir_frac'] == 0.5
+    assert s['tap_phase1_same_dir_frac'] == 1.0  # pooled, not per-episode average
+    assert s['window_override_frac'] == pytest.approx(2 / 3)
+    assert t.acc.count_nonzero().item() == 0
+
+
+def test_compact_reward_graph_signatures_and_frozen_episode_records(monkeypatch):
+    from conftest import small_cfg
+    from stgtrain.envwrap import TickObs
+    from stgtrain.reward import RewardFn
+    from stgtrain import rollout_graph as rg
+
+    class Graph:
+        """CPU stand-in to check fixed captured argument shapes and function output."""
+        def __init__(self, fn, **kwargs):
+            self.fn = fn
+            self.signature = None
+
+        def __call__(self, prev, cur, info, state, active):
+            from torch.utils._pytree import tree_flatten
+            leaves, tree = tree_flatten((prev, cur, info, state, active))
+            sig = (tree, [(t.shape, t.dtype) for t in leaves])
+            if self.signature is None:
+                self.signature = sig
+            assert self.signature == sig
+            assert set(prev) == {"player_xy", "target_xy"}
+            assert set(cur) in ({"player_xy", "near_edge"},
+                                {"player_xy", "player_hit_r", "bullets", "bullets_mask"})
+            return self.fn(prev, cur, info, state, active)
+
+    monkeypatch.setattr(rg, "CudaGraphModule", Graph)
+    reward = RewardFn(small_cfg())
+    def make_tracker():
+        return EpisodeTracker(2, "cpu", list(reward.terms), 24, 16, 1, 300)
+    eager = rg.RolloutGraphs(None, reward, make_tracker(), graphs=False)
+    graph = rg.RolloutGraphs(None, reward, make_tracker(), graphs=True, compact_reward=True)
+    assert graph.compact_reward
+    assert not rg.supports_compact_reward(lambda *a: None, graph.tracker)
+    player = (0.0, 300.0)
+    obs = raw_obs(n=2, player=player, bullets=[[(7.0, 300.0, 0.0, 0.0, 3.0)], []])
+    tick = TickObs(obs.player_xy, obs.player_hit_r, obs.target_xy, torch.tensor([2.0, float("inf")]))
+    prev = obs
+    for phase in range(12):
+        info = step_info(n=2, done=[1 if phase == 0 else 0, 2 if phase == 3 else 0], ep_frames=phase+1)
+        active = torch.tensor([phase % 4 == 0, True])
+        a = eager.reward(obs, obs, info, active=active)
+        cur = obs if phase % 4 == 3 else tick
+        b = graph.reward(prev, cur, info, active=active)
+        assert torch.equal(a, b)
+        assert all(torch.equal(x, y) for x, y in zip(eager.tracker.state(), graph.tracker.state()))
+        # Captured StepInfo storage is reused: saved graph entry owns its data.
+        info.ep_frames.fill_(999)
+        assert graph.tracker._pending[-1][3].tolist() == [phase+1, phase+1]
+        info.ep_frames.fill_(phase+1)
+        prev = cur
+    assert graph.tracker.pop_finished() == eager.tracker.pop_finished()
+    assert graph._reward_boundary.signature is not None and graph._reward_interior.signature is not None

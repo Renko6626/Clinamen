@@ -20,6 +20,7 @@ class FollowPlayer:
     def __init__(self, cfg: dict, num_envs: int, device: torch.device, seed: int):
         self.n, self.device = int(num_envs), device
         self.target = torch.zeros(self.n, 2, device=device)
+        self.target_valid = torch.zeros(self.n, dtype=torch.bool, device=device)
         self.countdown = torch.zeros(self.n, dtype=torch.int64, device=device)
 
     def track(self, player_xy: Tensor) -> None:
@@ -119,18 +120,24 @@ class BossOrFree(UnderBoss):
         self.total_frames = 0
         self.switches = 0
 
-    def track_bullets(self, player_xy: Tensor, bullets: Tensor, mask: Tensor) -> None:
+    @property
+    def target_valid(self) -> Tensor:
+        return ~self.free
+
+    def track_bullets(self, player_xy: Tensor, bullets: Tensor, mask: Tensor, *, active: Tensor | None = None) -> None:
         d = (bullets[..., 0:2] - player_xy[:, None, :]).norm(dim=-1) - bullets[..., 4]
         count = ((d <= self.radius) & mask).sum(dim=1)
-        self.since = self.since + 1
+        self.since = self.since + (1 if active is None else active)
         enter = ~self.free & (count >= self.on)
         leave = self.free & (count <= self.off) & (self.since >= self.hold)
         flip = enter | leave
+        if active is not None:
+            flip = flip & active
         self.free = torch.where(flip, enter, self.free)
         self.since = torch.where(flip, torch.zeros_like(self.since), self.since)
         self.player = player_xy.detach().clone()
-        self.free_frames += int(self.free.sum())
-        self.total_frames += self.n
+        self.free_frames += int((self.free if active is None else self.free & active).sum())
+        self.total_frames += self.n if active is None else int(active.sum())
         self.switches += int(flip.sum())
 
     def track_world(self, player_xy: Tensor, enemy_xy: Tensor, is_boss: Tensor, mask: Tensor) -> None:

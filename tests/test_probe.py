@@ -45,7 +45,7 @@ def test_probe_cpu_end_to_end(tmp_path, monkeypatch):
     assert tr["sps"] and tr["phase_frac"], "探测须每次更新都采分阶段计时"
     assert (out / "sysinfo" / "machine.json").exists()
     summary = (out / "SUMMARY.md").read_text(encoding="utf-8")
-    assert "uv_sync_s" in summary and "训练负载" in summary
+    assert "uv_sync_s" in summary and "Training workload" in summary
     dst = tmp_path / "runs" / "probe-x.tar.gz"
     with tarfile.open(dst) as tf:
         names = tf.getnames()
@@ -73,10 +73,10 @@ def test_gpu_diagnosis_driver_too_old(tmp_path):
     nvsmi = tmp_path / "nvidia-smi.txt"
     nvsmi.write_text("No devices were found\n")
     msg = probe.gpu_diagnosis(nvsmi, _info(), proc=proc)
-    assert "550.163.01" in msg and "≥ 580" in msg and "权限" in msg
+    assert "550.163.01" in msg and ">= 580" in msg and "permissions" in msg
 
 
 def test_gpu_diagnosis_no_driver_and_ok(tmp_path):
-    assert "没有检测到" in probe.gpu_diagnosis(tmp_path / "none.txt", _info(), proc=tmp_path / "none")
+    assert "No NVIDIA driver detected" in probe.gpu_diagnosis(tmp_path / "none.txt", _info(), proc=tmp_path / "none")
     ok = probe.gpu_diagnosis(tmp_path / "none.txt", _info(cuda_available=True, gpus=["RTX 4090"], driver="580.1"))
-    assert ok.startswith("CUDA 可用") and "RTX 4090" in ok
+    assert ok.startswith("CUDA is available") and "RTX 4090" in ok

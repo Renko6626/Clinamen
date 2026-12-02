@@ -20,7 +20,7 @@
 - [原始输入解码](../../../src/stgtrain/envwrap.py)：激光12列，遗漏缓冲已提供的 `start_len`。
 - 引擎 `crates/stg-rl/src/encode.rs` 输出 `start_len`；名为 `omega` 的观测字段来自 `dang`，是上一帧到当前帧的总转角，包含脚本改角度，不等于未来持续旋转速率。
 - 引擎 `crates/stg-core/src/world/integrate.rs`：`end += speed`，超过 `start_len` 后近端跟进。不可假定近端一直以 `speed` 前移。
-- [T5配置](../../../configs/archive/exp-t5-laser-specialist.toml)与[结果边界](../../experiments.md#历史实验)。
+- [T5配置](../../../configs/archive/exp-t5-laser-specialist.toml)与[结果边界](../../experiments/th06.md#历史实验)。
 
 ## 历史审阅中的截断边界
 

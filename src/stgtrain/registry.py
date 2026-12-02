@@ -49,12 +49,15 @@ BUILTIN_MODULES: list[str] = [
     "stgtrain.featurize.danger_topk_v7",
     "stgtrain.featurize.danger_topk_v8",
     "stgtrain.featurize.danger_topk_v9",
+    "stgtrain.featurize.danger_topk_global",
     "stgtrain.reward",
     "stgtrain.models.set_attn_v1",
     "stgtrain.models.set_attn_v2",
     "stgtrain.models.set_attn_v3",
     "stgtrain.models.set_attn_v4",
     "stgtrain.models.set_attn_mq",
+    "stgtrain.models.set_attn_mq_gru",
+    "stgtrain.models.set_attn_mq_global",
 ]
 
 

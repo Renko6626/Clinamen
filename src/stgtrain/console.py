@@ -1,8 +1,4 @@
-"""训练时的终端输出：开局概要 / 定时进度行 / 评测块 / checkpoint 行 / 收尾。
-
-只做格式化（纯函数，好测）；打印由 train.py 负责，一律 flush——接在 `| tee` 后面时 stdout 是块缓冲。
-权威数据仍是 metrics.jsonl 与 eval/*.json，这里只是给人看的。
-"""
+"""训练与评测的终端文本格式。原始指标见 metrics.jsonl 和 eval/*.json。"""
 from __future__ import annotations
 
 PROGRESS_EVERY_S = 30.0
@@ -50,69 +46,100 @@ class Throttle:
 def banner(run_dir, device, n_cards: int, n_starts: int, eval_groups: int, cfg: dict, start: int) -> str:
     e, r, m = cfg["env"], cfg["run"], cfg["model"]
     total = int(r["total_updates"])
+    mode = cfg.get("control", {}).get("mode", "frame")
+    cadence = "" if mode == "frame" else f"15 Hz decisions ({mode}) | "
     lines = [
-        "═" * 72,
-        f"训练开始  {run_dir}",
-        f"  设备 {device} · 卡池 {n_cards} 张 / 训练起点 {n_starts} 个 / 评测 {eval_groups} 组 · ranks {e['ranks']}",
-        f"  {e['num_envs']} env × {e['threads']} 线程 · frame_skip {e['frame_skip']} · "
-        f"模型 {m['name']} ({', '.join(f'{k}={v}' for k, v in m.items() if k != 'name')})",
-        f"  更新 {start}→{total} · 每 {r['eval_every']} 次评测 · 每 {r['ckpt_every']} 次存 checkpoint"
-        + (f" · 限时 {r['max_minutes']} 分钟" if float(r["max_minutes"]) > 0 else ""),
-        "═" * 72,
+        f"[train] Started | Run directory {run_dir}",
+        f"  Device {device} | Scenarios {n_cards} | Training starts {n_starts} | Eval groups {eval_groups} | Ranks {e['ranks']}",
+        f"  Parallel environments {e['num_envs']} | Environment threads {e['threads']} | Frame skip {e['frame_skip']} | "
+        f"{cadence}Model {m['name']} ({', '.join(f'{k}={v}' for k, v in m.items() if k != 'name')})",
+        f"  Update range {start}-{total} | Eval interval {r['eval_every']} updates | Checkpoint interval {r['ckpt_every']} updates"
+        + (f" | Time limit {r['max_minutes']} min" if float(r["max_minutes"]) > 0 else ""),
     ]
     return "\n".join(lines)
 
 
 def progress_line(update: int, total: int, env_steps: int, elapsed: float, eta: float | None, scalars: dict) -> str:
     width = len(str(total))
-    parts = [f"[u {update:>{width}}/{total} {update / total * 100:3.0f}%] {fmt_count(env_steps)} 帧"]
+    parts = [f"[train] Update {update:>{width}}/{total} ({update / total:.0%}) | Simulated frames {fmt_count(env_steps)}"]
     if "perf/sps" in scalars:
-        parts.append(f"{fmt_count(scalars['perf/sps'])}/s")
-    parts.append(f"已用 {fmt_duration(elapsed)}")
+        parts.append(f"Throughput {fmt_count(scalars['perf/sps'])} frames/s")
+    parts.append(f"Elapsed {fmt_duration(elapsed)}")
     if eta is not None:
-        parts.append(f"剩 ~{fmt_duration(eta)}")
+        parts.append(f"ETA {fmt_duration(eta)}")
     if "ep/return" in scalars:
-        parts += [f"回报 {scalars['ep/return']:.2f}", f"死 {_pct(scalars['ep/done1'])}",
-                  f"跟点 {_pct(scalars['ep/in_r_frac'])}"]
+        parts += [f"Mean return {scalars['ep/return']:.2f}", f"Episode death rate {_pct(scalars['ep/done1'])}",
+                  f"Time in target area {_pct(scalars['ep/in_r_frac'])}"]
     if "ppo/entropy_loss" in scalars:
-        parts.append(f"熵 {scalars['ppo/entropy_loss']:.2f}")
+        parts.append(f"Policy entropy {scalars['ppo/entropy_loss']:.2f}")
     if "ppo/explained_variance" in scalars:
-        parts.append(f"EV {scalars['ppo/explained_variance']:.2f}")
-    return " · ".join(parts)
+        parts.append(f"Explained variance {scalars['ppo/explained_variance']:.2f}")
+    return " | ".join(parts)
 
 
-def eval_block(update: int, res: dict, is_best: bool, elapsed: float) -> str:
+def completion_table(report: dict) -> str:
+    names = ("Easy", "Normal", "Hard", "Lunatic", "Extra")
+    ranks = [f"r{i}" for i in range(len(names)) if f"r{i}" in report["overall"]]
+    cells = [["Completion rate", "All", *(names[int(r[1:])] for r in ranks)]]
+
+    def append(name, row):
+        values = []
+        for column in ("all", *ranks):
+            cell = row.get(column)
+            values.append(f"{cell['survival']:.1%} {cell['passed']}/{cell['episodes']}" if cell else "-")
+        cells.append([name, *values])
+
+    append("Overall", report["overall"])
+    for source, row in sorted(report["by_source"].items()):
+        append(source.upper() if source.startswith("th") else source, row)
+    for kind, label in (("wave", "Stage waves"), ("nonspell", "Nonspells"), ("spell", "Spells"), ("other", "Other")):
+        if kind in report["by_segment"]:
+            append(label, report["by_segment"][kind])
+    for cid, row in report["focus_cards"].items():
+        append(f"Focus {cid}", row)
+    widths = [max(map(len, col)) for col in zip(*cells)]
+    lines = []
+    for label, *values in cells:
+        numbers = "  ".join(value.rjust(width) for value, width in zip(values, widths[1:]))
+        lines.append(f"  {label:<{widths[0]}}  {numbers}")
+    return "\n".join(lines)
+
+
+def eval_block(update: int, res: dict, is_best: bool, elapsed: float, *, label: str = "eval") -> str:
     o = res["overall"]
-    head = f"── 评测 @ u{update} · {int(o.get('episodes', 0))} 局 · 耗时 {fmt_duration(elapsed)} "
-    head += ("★ 新 best " if is_best else "")
-    head = head.ljust(72, "─")
-    summary = (f"  撑过 {o['survival'] * 100:.1f}% · 跟点 {o['in_r_frac'] * 100:.1f}% · "
-               f"到达 {o['reach_frames_median']:.0f} 帧 · 方向 {o['dir_changes_per_s']:.1f}/s"
-               + (f"（点内 {o['dir_changes_in_r_per_s']:.1f} / 点外 {o['dir_changes_out_r_per_s']:.1f}）"
+    head = f"[{label}] Update {update} | Episodes {int(o.get('episodes', 0))} | Elapsed {fmt_duration(elapsed)}"
+    if is_best:
+        head += " | Best checkpoint updated"
+    summary = (f"  Completion rate {o['survival']:.1%} | Time in target area {o['in_r_frac']:.1%} | "
+               f"Median frames to target {o['reach_frames_median']:.0f} | Direction changes {o['dir_changes_per_s']:.1f}/s"
+               + (f" (inside {o['dir_changes_in_r_per_s']:.1f}, outside {o['dir_changes_out_r_per_s']:.1f})"
                   if "dir_changes_in_r_per_s" in o else "")
-               + (f" · 按键 {o['key_presses_per_s']:.1f}/s" if "key_presses_per_s" in o else "")
-               + f" · shift {o['shift_toggles_per_s']:.1f}/s · 贴边 {o['edge_frac'] * 100:.1f}%"
-               + (f"\n  神穿：擦弹 {o['graze_per_s']:.2f}/s · 离弹 <4px {o['close4_frac'] * 100:.1f}% · <12px {o['close12_frac'] * 100:.1f}%"
+               + (f" | Key presses {o['key_presses_per_s']:.1f}/s" if "key_presses_per_s" in o else "")
+               + f" | Slow-mode toggles {o['shift_toggles_per_s']:.1f}/s | Time near boundary {o['edge_frac']:.1%}"
+               + (f"\n  Grazes {o['graze_per_s']:.2f}/s | Time within 4 px of projectile edge {o['close4_frac']:.1%}"
+                  f" | Within 12 px {o['close12_frac']:.1%}"
                   if "graze_per_s" in o else "")
-               + (f"\n  人手：移动段 ≤2 帧 {o['seg_le2_frac'] * 100:.1f}% · ≤3 帧 {o['seg_le3_frac'] * 100:.1f}%"
-                  f" · 运动层做主 {o['motor_override_frac'] * 100:.1f}% 的帧"
+               + (f"\n  Movement segments <=2 frames {o['seg_le2_frac']:.1%} | <=3 frames {o['seg_le3_frac']:.1%}"
+                  f" | Motor-layer override rate {o['motor_override_frac']:.1%}"
                   if "seg_le2_frac" in o else ""))
+    if "completion" in res:
+        return "\n".join([head, summary, completion_table(res["completion"])])
     rows = []
     names = [f"{card} {rank}" for card, per in res.get("cards", {}).items() for rank in per]
     w = max((len(n) for n in names), default=0)
     for card, per in res.get("cards", {}).items():
         for rank, v in per.items():
-            rows.append(f"    {f'{card} {rank}':<{w}}   撑过 {v['survival'] * 100:3.0f}% · "
-                        f"跟点 {v['in_r_frac'] * 100:3.0f}% · 均活 {v['frames_mean']:5.0f} 帧 · "
-                        f"方向 {v['dir_changes_per_s']:4.1f}/s · shift {v['shift_toggles_per_s']:4.1f}/s")
+            rows.append(f"    {f'{card} {rank}':<{w}}   Completion rate {v['survival']:>4.0%} | "
+                        f"Time in target area {v['in_r_frac']:>4.0%} | Mean survival {v['frames_mean']:5.0f} frames | "
+                        f"Direction changes {v['dir_changes_per_s']:4.1f}/s | Slow-mode toggles {v['shift_toggles_per_s']:4.1f}/s")
     return "\n".join([head, summary, *rows])
 
 
 def ckpt_line(update: int, names: list[str]) -> str:
-    return f"  ✔ checkpoint u{update} → {', '.join(names)}"
+    return f"[checkpoint] Update {update} | Saved {', '.join(names)}"
 
 
 def finish_line(update: int, env_steps: int, elapsed: float, best: tuple | None, stopped_early: bool) -> str:
-    b = f" · best 撑过 {best[0] * 100:.1f}% / 跟点 {best[1] * 100:.1f}%" if best is not None else ""
-    how = "提前停止" if stopped_early else "训练结束"
-    return f"{'═' * 72}\n{how} @ u{update} · {fmt_count(env_steps)} 帧 · 用时 {fmt_duration(elapsed)}{b}"
+    b = f" | Best completion rate {best[0]:.1%} | Time in target area {best[1]:.1%}" if best is not None else ""
+    how = "Stopped early" if stopped_early else "Finished"
+    return f"[train] {how} | Update {update} | Simulated frames {fmt_count(env_steps)} | Elapsed {fmt_duration(elapsed)}{b}"

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Run one Magnus training job; all positional options are passed to stgtrain.train.
-# The run directory is packed and uploaded on exit even if training fails or the Job is
-# terminated, so checkpoints written so far are never lost with the workspace.
+# EXIT delivery is best effort. The recovery entry also publishes each completed checkpoint.
 #
 # After a successful run, the routine probes run on this Job's GPU against checkpoints/best.pt
 # (640 episodes each, about 1.5 min on an A100) and land in <run>/probe/ inside the bundle.
@@ -11,6 +10,14 @@ source "$(dirname "$0")/bootstrap.sh"
 source "$(dirname "$0")/lib.sh"
 
 out_dir="runs/job-${MAGNUS_JOB_ID:-local}"
+trainer=(python -u -m stgtrain.train)
+if [[ -n "${CLINAMEN_RECOVERY_KEY_FILE:-}" ]]; then
+    # Keep a previous attempt intact if the scheduler happens to reuse its workspace.
+    mkdir -p runs
+    attempt_dir=$(mktemp -d runs/.recovery-attempt.XXXXXXXX)
+    out_dir="$attempt_dir/job-${MAGNUS_JOB_ID:?}"
+    trainer=(python -u "$(dirname "$0")/recover_train.py")
+fi
 mkdir -p "$out_dir"
 MAGNUS_PIDS=()
 
@@ -19,15 +26,46 @@ on_exit() {
     set +e
     trap - EXIT TERM INT
     magnus_stop_runs
-    magnus_pack_upload "$out_dir" || echo '结果包上传失败' >&2
+    if [[ -z "${CLINAMEN_RECOVERY_KEY_FILE:-}" ]] || compgen -G "$out_dir/*/checkpoints/latest.pt" >/dev/null || [[ -f "$out_dir/preflight.log" ]]; then
+        if ! magnus_pack_upload "$out_dir"; then
+            echo '[artifacts] Upload failed' >&2
+            if [[ -n "${CLINAMEN_RECOVERY_KEY_FILE:-}" ]]; then rc=1; fi
+        fi
+    fi
     exit "$rc"
 }
 trap on_exit EXIT
-trap 'echo "收到 SIGTERM，停止训练并打包已有结果" >&2; exit 0' TERM INT
+trap 'echo "[train] Termination requested; archiving available results." >&2; if [[ -n "${CLINAMEN_RECOVERY_KEY_FILE:-}" ]]; then exit 143; else exit 0; fi' TERM INT
+
+# Run a fresh-process gate on the actual configuration, including on a B2 retry.
+# Diagnostics stay outside the recoverable run directory, never in a checkpoint.
+if [[ -f "${1:-}" ]]; then
+    control_mode=$(python - "$1" <<'PYMODE'
+import sys, tomllib
+with open(sys.argv[1], "rb") as f:
+    print(tomllib.load(f).get("control", {}).get("mode", "frame"))
+PYMODE
+)
+    if [[ "$control_mode" == hold6 || "$control_mode" == intent4 || "$control_mode" == intent6 ]]; then
+        (
+            set -o pipefail
+            {
+                echo "[preflight] $control_mode numerical checks"
+                python -u -m stgtrain.gpucheck "$1" || exit $?
+                echo "[preflight] $control_mode production shape"
+                python -u "$(dirname "$0")/preflight.py" "$1" "$out_dir/preflight.json" || exit $?
+                echo "[preflight] PASS; entering training"
+            } 2>&1 | tee "$out_dir/preflight.log"
+        ) &
+        MAGNUS_PIDS=("$!")
+        wait "${MAGNUS_PIDS[0]}"
+        MAGNUS_PIDS=()
+    fi
+fi
 
 (
     set -o pipefail
-    python -u -m stgtrain.train "$@" --runs-dir "$out_dir" --no-pack 2>&1 | tee "$out_dir/console.log"
+    "${trainer[@]}" "$@" --runs-dir "$out_dir" --no-pack 2>&1 | tee "$out_dir/console.log"
 ) &
 MAGNUS_PIDS=("$!")
 wait "${MAGNUS_PIDS[0]}"
@@ -41,9 +79,9 @@ if [[ -n "${PROBES-$DEFAULT_PROBES}" && -n "$run_dir" && -f "$run_dir/checkpoint
     for probe in "${probes[@]}"; do
         name=${probe%%|*}
         read -ra flags <<<"${probe#*|}"
-        echo "探针 $name：${flags[*]}"
+        echo "[probe] $name | Arguments ${flags[*]}"
         python -u -m stgtrain.eval_ckpt "$run_dir/checkpoints/best.pt" --device "${PROBE_DEVICE:-cuda}" "${flags[@]}" \
             --out "$run_dir/probe/$name.json" > "$run_dir/probe/$name.log" 2>&1 \
-            && grep -m1 "撑过" "$run_dir/probe/$name.log" || echo "探针 $name 失败（见 probe/$name.log），不影响训练结果"
+            && grep -m1 '^  Completion rate ' "$run_dir/probe/$name.log" || echo "[probe] $name failed. See probe/$name.log"
     done
 fi

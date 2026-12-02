@@ -90,7 +90,7 @@ TH18清单的references示例（将来源路径替换为本机实际目录，目
 
 ```json
 {
-  "transcribe/th18": "/path/to/stg-rl-train/transcribe/th18",
+  "transcribe/th18": "/path/to/Clinamen/transcribe/th18",
   "engine/docs/ecl-lang.md": "/path/to/stg-engine/docs/ecl-lang.md",
   "engine/docs/ecl-lang": "/path/to/stg-engine/docs/ecl-lang",
   "engine/docs/xform-ops.md": "/path/to/stg-engine/docs/xform-ops.md",

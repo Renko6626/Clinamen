@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import stg_rl
 import torch
+from stgagent import consts as C
 from torch import Tensor
 
 from . import actions
@@ -44,6 +45,16 @@ class RawObs:
     lasers: Tensor | None = None       # [n, LASERS_CAP, LASER_COLS]，列见 LASER_COLS；v7 特征化用
     lasers_mask: Tensor | None = None  # 活激光（预警 / 生效 / 收缩三态都算，收缩态由特征化器自己挑掉）
     laser_start_len: Tensor | None = None  # [n, LASERS_CAP]；v8用，设定棒长，与lasers严格同行
+    target_valid: Tensor | None = None  # [n] 布尔；启用五维 cond 时由意图给出
+
+
+@dataclass
+class TickObs:
+    """Interior world tick: only fields needed by built-in rewards and episode statistics."""
+    player_xy: Tensor
+    player_hit_r: Tensor
+    target_xy: Tensor
+    near_edge: Tensor
 
 
 @dataclass
@@ -61,6 +72,12 @@ class StepInfo:
     request_buttons: Tensor | None = None       # 奖励专用：本步原始请求，按本局镜像转换到按钮坐标系
     prev_request_buttons: Tensor | None = None  # 奖励专用：上一步请求按钮，首局为0
     request_dir_hold: Tensor | None = None      # 奖励专用：改变请求前，上段请求方向持续的帧数
+    window_action: Tensor | None = None         # window policy action id, all phases
+    window_phase: Tensor | None = None          # physical tick within a decision
+    executed_action: Tensor | None = None       # actual physical action id, before mirroring
+    repeated_tap_start: Tensor | None = None    # second adjacent same-direction tap starts
+    shift_hold: Tensor | None = None           # 本次执行切换前，低速位持续的世界帧数
+    request_shift_hold: Tensor | None = None   # 本次请求切换前，低速位持续的世界帧数
 
 
 # 激光行（stg_rl 0.3.0 起 Tier 0 的 lasers 表，引擎按「离自机最近」排好、至多 LASERS_CAP 条）解码后的列。
@@ -179,9 +196,11 @@ class MotorLayer:
     """
 
     BLOCK = 64     # 一次预抽多少步
+    MAX_EVAL_DRAW_VALUES = 4_000_000  # int64 表至多约 32 MB
     STREAM_HOLD, STREAM_DELAY, STREAM_SLOW_HOLD, STREAM_SLOW_DELAY = 0, 1, 2, 3
 
-    def __init__(self, cfg: dict, n: int, device: torch.device, seed: int, env_ids: Tensor | None = None):
+    def __init__(self, cfg: dict, n: int, device: torch.device, seed: int, env_ids: Tensor | None = None, *, eval_pool: bool = False,
+                 eval_replicas: int | None = None):
         m = cfg["motor"]
         self.n, self.device = int(n), device
         self.hold_lo, self.hold_hi = int(m["hold"][0]), int(m["hold"][1])
@@ -190,11 +209,31 @@ class MotorLayer:
         self.seed = (int(seed) * 40503 + 7919) & _M32
         # env 编号进随机数的键。批量评测把多组并成一批时，每组各传自己的 0..k-1，结果就与逐组单跑逐位相同。
         self.env_ids = (torch.arange(self.n, device=device) if env_ids is None else env_ids.to(device)).to(torch.int64)
+        self.eval_pool = eval_pool
+        self.masked = cfg.get("control", {}).get("mode", "frame") != "frame"
+        self._eval_table = None
+        if eval_pool and eval_replicas is not None:
+            frame_skip = int(cfg["env"]["frame_skip"])
+            horizon = (int(cfg["env"]["max_frames"]) + frame_skip - 1) // frame_skip
+            streams = [(self.STREAM_HOLD, self.hold_lo, self.hold_hi),
+                       (self.STREAM_DELAY, self.delay_lo, self.delay_hi)]
+            if self.slow:
+                streams += [(self.STREAM_SLOW_HOLD, self.hold_lo, self.hold_hi),
+                            (self.STREAM_SLOW_DELAY, self.delay_lo, self.delay_hi)]
+            if eval_replicas * horizon * len(streams) <= self.MAX_EVAL_DRAW_VALUES:
+                replicas = torch.arange(eval_replicas, device=self.device)
+                self._eval_table = torch.stack([
+                    counter_draw(self.seed, replicas, 0, horizon, stream, lo, hi)
+                    for stream, lo, hi in streams
+                ], dim=-1)
         self.reset_all()
 
     def reset_all(self) -> None:
         self.t = 0                       # 已走过的步数 = 随机数的计数器；reset_all 归零 ⇒ 同种子的评测可复现
         self._block0 = -1
+        if self.eval_pool or self.masked:
+            self.age = torch.zeros(self.n, dtype=torch.int64, device=self.device)
+            self.active = torch.ones(self.n, dtype=torch.bool, device=self.device)
         # 每路通道一份 [need, pend, wait]：need = 本段最短长度（新局 0 = 第一下不受限）、pend = 待生效的取值（−1 = 无）
         zeros = lambda: torch.zeros(self.n, dtype=torch.int64, device=self.device)   # noqa: E731
         self.dir_state = [zeros(), zeros() - 1, zeros()]
@@ -211,9 +250,41 @@ class MotorLayer:
             st[1] = torch.where(mask, torch.full_like(st[1], -1), st[1])
             st[2] = torch.where(mask, torch.zeros_like(st[2]), st[2])
 
-    def _draws(self) -> tuple[Tensor, ...]:
+    def reset_eval_slots(self, slots: Tensor, replica_ids: Tensor, active: Tensor) -> None:
+        self.env_ids[slots] = replica_ids
+        self.age[slots] = 0
+        self.active[slots] = active
+        mask = torch.zeros(self.n, dtype=torch.bool, device=self.device)
+        mask[slots] = True
+        self.reset(mask)
+
+    def _draws(self, active: Tensor | None = None) -> tuple[Tensor, ...]:
         """本步的 (hold, delay, slow_hold, slow_delay) 抽样。整块预抽，每步只取一行视图。
         四路各用各的 stream ⇒ 开不开低速那一路，方向这一路抽到的值都不变（N3 关掉 slow 就逐位退回 N2）。"""
+        if self.eval_pool or self.masked:
+            advance = self.active if active is None else self.active & active
+            if self._eval_table is not None:
+                # A completed row can sit at exactly horizon while others
+                # consume the remaining ticks of their decision.
+                age = self.age if active is None else self.age.clamp_max(self._eval_table.shape[0] - 1)
+                draws = self._eval_table[age, self.env_ids].unbind(-1)
+                self.age += advance
+                return draws
+            # 与旧分组评测的第一局逐位使用同一 (seed, replica, local step, stream)。
+            key = (int(self.seed) & _M32) + self.env_ids * _RNG_C_ENV + self.age * _RNG_C_STEP
+
+            def draw(stream, lo, hi):
+                if hi <= lo:
+                    return torch.full_like(self.age, lo)
+                return lo + _mix32((key + stream * _RNG_C_STREAM) & _M32) % (hi - lo + 1)
+
+            draws = [draw(self.STREAM_HOLD, self.hold_lo, self.hold_hi),
+                     draw(self.STREAM_DELAY, self.delay_lo, self.delay_hi)]
+            if self.slow:
+                draws += [draw(self.STREAM_SLOW_HOLD, self.hold_lo, self.hold_hi),
+                          draw(self.STREAM_SLOW_DELAY, self.delay_lo, self.delay_hi)]
+            self.age += advance
+            return tuple(draws)
         b0 = self.t - self.t % self.BLOCK
         if b0 != self._block0:
             d = lambda stream, lo, hi: counter_draw(self.seed, self.env_ids, b0, self.BLOCK, stream, lo, hi)  # noqa: E731
@@ -237,19 +308,114 @@ class MotorLayer:
         st[1] = torch.where(diff & ~go, want, torch.full_like(pend, -1))  # 想回当前取值 = 撤销；放行了也清掉
         return torch.where(go, want, cur)
 
-    def apply(self, want: Tensor, prev_exec: Tensor, held: Tensor, slow_held: Tensor | None = None) -> Tensor:
+    def apply(self, want: Tensor, prev_exec: Tensor, held: Tensor, slow_held: Tensor | None = None,
+              active: Tensor | None = None) -> Tensor:
         """`want` = 策略选的动作 id；`prev_exec` = 上一步实际执行的；`held` / `slow_held` = 当前方向 / 低速位已执行帧数。
         返回本步实际执行的动作 id。"""
         want = want.to(torch.int64)
-        draws = self._draws()
+        draws = self._draws(active)
         self.t += 1
+        if active is not None:
+            old_dir, old_slow = self.dir_state[:], self.slow_state[:]
         exec_dir = self._channel(self.dir_state, want // 2, prev_exec // 2, held, draws[0], draws[1])
         slow = want % 2
         if self.slow:
             if slow_held is None:
                 raise ValueError("motor.slow = true 需要 slow_held")
             slow = self._channel(self.slow_state, slow, prev_exec % 2, slow_held, draws[2], draws[3])
-        return exec_dir * 2 + slow
+        executed = exec_dir * 2 + slow
+        if active is not None:
+            self.dir_state = [torch.where(active, cur, old) for cur, old in zip(self.dir_state, old_dir)]
+            self.slow_state = [torch.where(active, cur, old) for cur, old in zip(self.slow_state, old_slow)]
+            executed = torch.where(active, executed, prev_exec)
+        return executed
+
+
+class IntentMotorLayer(MotorLayer):
+    """长/短按窗口的方向执行器；Shift 保持旧运动闸及其随机流。
+
+    tap_left 表示尚未执行的短按帧数（-1 为长按，0 为已完成）。
+    延迟期间不消耗短按长度；相邻同向短按冲突时先执行一帧松手。
+    """
+
+    STREAM_INTENT_DELAY, STREAM_TAP_LENGTH = 4, 5
+
+    def __init__(self, cfg: dict, *args, **kwargs):
+        m = cfg["motor"]
+        self.delay_threshold = round(float(m.get("intent_delay_p_one", .5)) * (1 << 32))
+        p1, p2, p3 = m.get("tap_duration_probs", [.25, .5, .25])
+        self.tap_threshold_1 = round(p1 * (1 << 32))
+        self.tap_threshold_2 = (1 << 32) if p3 == 0 else round((p1 + p2) * (1 << 32))
+        super().__init__(cfg, *args, **kwargs)
+
+    def reset_all(self) -> None:
+        super().reset_all()
+        self.target = torch.zeros(self.n, dtype=torch.int64, device=self.device)
+        self.remaining_delay = torch.zeros_like(self.target)
+        self.tap_left = torch.full_like(self.target, -1)
+        self.last_tap_direction = torch.zeros_like(self.target)
+        self.repeat_pending = torch.zeros_like(self.target, dtype=torch.bool)
+        self.repeated_tap_start = torch.zeros_like(self.repeat_pending)
+
+    def reset(self, mask: Tensor) -> None:
+        super().reset(mask)
+        self.target = torch.where(mask, 0, self.target)
+        self.remaining_delay = torch.where(mask, 0, self.remaining_delay)
+        self.tap_left = torch.where(mask, -1, self.tap_left)
+        self.last_tap_direction = torch.where(mask, 0, self.last_tap_direction)
+        self.repeat_pending = self.repeat_pending & ~mask
+
+    def _intent_draws(self) -> tuple[Tensor, Tensor]:
+        key = self.seed + self.env_ids * _RNG_C_ENV + self.age * _RNG_C_STEP
+        delay = (_mix32((key + self.STREAM_INTENT_DELAY * _RNG_C_STREAM) & _M32) <
+                 self.delay_threshold).to(torch.int64)
+        length_draw = _mix32((key + self.STREAM_TAP_LENGTH * _RNG_C_STREAM) & _M32)
+        # 在 2^32 个等概率整数上切分概率区间，默认三段恰好有 1/4、1/2、1/4。
+        length = 1 + (length_draw >= self.tap_threshold_1).to(torch.int64) + (length_draw >= self.tap_threshold_2).to(torch.int64)
+        return delay, length
+
+    def apply(self, want: Tensor, prev_exec: Tensor, held: Tensor, slow_held: Tensor | None = None,
+              active: Tensor | None = None, *, window_action: Tensor, window_phase: int) -> Tensor:
+        want = want.to(torch.int64)
+        active = self.active if active is None else self.active & active
+        target, wait, tap_left = self.target, self.remaining_delay, self.tap_left
+        repeat_pending = self.repeat_pending
+        cur = prev_exec // 2
+        # 完成短按即自动释放，不能因下一次换键延迟额外延长旧脉冲。
+        released = tap_left == 0
+        direction = torch.where(released, 0, cur)
+        if window_phase == 0:
+            delay, length = self._intent_draws()
+            tap = window_action >= actions.NUM_ACTIONS
+            target = torch.where(tap, window_action - (actions.NUM_ACTIONS - 2), window_action) // 2
+            repeat_pending = tap & (target == self.last_tap_direction)
+            self.last_tap_direction = torch.where(active, torch.where(tap, target, 0), self.last_tap_direction)
+            wait = torch.where(target != direction, delay, 0)
+            # 旧短按在窗口边界刚结束，若同向再次按下，须留出松手帧。
+            gap = released & (cur != 0) & (target == cur)
+            wait = torch.where(gap, 1, wait)
+            tap_left = torch.where(tap, length, -1)
+        # 未生效的换向沿用旧方向；生效后才开始计算实际短按长度。
+        waiting = wait > 0
+        direction = torch.where(waiting, direction, target)
+        direction = torch.where(tap_left == 0, 0, direction)
+        self.repeated_tap_start = active & repeat_pending & ~waiting & (cur == 0) & (direction != 0)
+        self.repeat_pending = torch.where(active, repeat_pending & ~self.repeated_tap_start, self.repeat_pending)
+        tap_left = torch.where(~waiting & (tap_left > 0), tap_left - 1, tap_left)
+        self.target = torch.where(active, target, self.target)
+        self.remaining_delay = torch.where(active, (wait - 1).clamp_min(0), self.remaining_delay)
+        self.tap_left = torch.where(active, tap_left, self.tap_left)
+
+        draws = self._draws(active)
+        self.t += 1
+        slow = want % 2
+        if self.slow:
+            if slow_held is None:
+                raise ValueError("motor.slow = true 需要 slow_held")
+            old_slow = self.slow_state[:]
+            slow = self._channel(self.slow_state, slow, prev_exec % 2, slow_held, draws[2], draws[3])
+            self.slow_state = [torch.where(active, new, old) for new, old in zip(self.slow_state, old_slow)]
+        return torch.where(active, direction * 2 + slow, prev_exec)
 
 
 class MultiVecEnv:
@@ -275,18 +441,25 @@ class MultiVecEnv:
         ]
         self.buf: dict[str, Tensor] = {}
 
-    def _gather(self) -> None:
+    @property
+    def supports_compact_ticks(self) -> bool:
+        return all(hasattr(env, "step_masked_summary") for env in self.envs)
+
+    def _gather(self, *, compact: bool = False) -> None:
         bs = self.bufs
-        out = {key: torch.cat([b[key] for b in bs]) for key in ("done", "events", "ep_frames", "player", "enemies",
-                                                                "enemies_count", "lasers", "lasers_count")}
-        counts = [int(b["bullets_offsets"][self.k]) for b in bs]
-        out["bullets"] = torch.cat([b["bullets"][:m] for b, m in zip(bs, counts)])
-        base, offs = 0, []
-        for b, m in zip(bs, counts):
-            offs.append(b["bullets_offsets"][:self.k] + base)
-            base += m
-        offs.append(torch.tensor([base], dtype=bs[0]["bullets_offsets"].dtype))
-        out["bullets_offsets"] = torch.cat(offs)
+        keys = ("done", "events", "ep_frames", "player", "bullets_total", "bullets_dropped")
+        if not compact:
+            keys += ("enemies", "enemies_count", "lasers", "lasers_count")
+        out = {key: torch.cat([b[key] for b in bs]) for key in keys}
+        if not compact:
+            counts = [int(b["bullets_offsets"][self.k]) for b in bs]
+            out["bullets"] = torch.cat([b["bullets"][:m] for b, m in zip(bs, counts)])
+            base, offs = 0, []
+            for b, m in zip(bs, counts):
+                offs.append(b["bullets_offsets"][:self.k] + base)
+                base += m
+            offs.append(torch.tensor([base], dtype=bs[0]["bullets_offsets"].dtype))
+            out["bullets_offsets"] = torch.cat(offs)
         # start_index：各组自己的都是 0，这里改记「第几组」，逐局统计按它归组
         out["start_index"] = torch.arange(self.g, dtype=bs[0]["start_index"].dtype).repeat_interleave(self.k)
         self.buf.clear()
@@ -301,6 +474,19 @@ class MultiVecEnv:
         for i, env in enumerate(self.envs):
             env.step(buttons[i * self.k:(i + 1) * self.k].contiguous())
         self._gather()
+
+    def step_masked(self, buttons: Tensor, active: Tensor) -> None:
+        for i, env in enumerate(self.envs):
+            rows = slice(i * self.k, (i + 1) * self.k)
+            env.step_masked(buttons[rows].contiguous(), active[rows].contiguous())
+        self._gather()
+
+    def step_masked_summary(self, buttons: Tensor, active: Tensor, near_edge: Tensor, *, fused_norm: bool) -> None:
+        for i, env in enumerate(self.envs):
+            rows = slice(i * self.k, (i + 1) * self.k)
+            env.step_masked_summary(buttons[rows].contiguous(), active[rows].contiguous(), near_edge[rows],
+                                    fused_norm=fused_norm)
+        self._gather(compact=True)
 
     def set_start_weights(self, w: list[float]) -> None:
         raise RuntimeError("批量评测的每组只有一个起点，没有权重可调")
@@ -322,6 +508,8 @@ class StackedIntent:
         return self._cat("target")
 
     def __getattr__(self, name: str):
+        if name == "target_valid":
+            return self._cat(name)
         # mode / track / track_world 只有部分意图有：有就转发，没有就照常 AttributeError（envwrap 用 hasattr / getattr 探测）
         parts = self.__dict__.get("parts")
         if not parts or not hasattr(parts[0], name):
@@ -329,9 +517,10 @@ class StackedIntent:
         if name == "mode":
             return self._cat("mode")
         if name in ("track", "track_world", "track_bullets"):
-            def call(*args):
+            def call(*args, **kwargs):
                 for i, p in enumerate(parts):
-                    getattr(p, name)(*(a[i * self.k:(i + 1) * self.k] for a in args))
+                    rows = slice(i * self.k, (i + 1) * self.k)
+                    getattr(p, name)(*(a[rows] for a in args), **{k: v[rows] for k, v in kwargs.items()})
             return call
         raise AttributeError(name)
 
@@ -355,16 +544,27 @@ class EnvWrapper:
     def __init__(self, cfg: dict, images: dict, starts: list, device: torch.device, seed: int,
                  num_envs: int | None = None, mirror: bool | None = None,
                  groups: list[tuple[dict, "stg_rl.Start"]] | None = None,
-                 start_intent_mixes: list[dict[str, float]] | None = None):
-        """`groups` 非空 = 批量评测：每个 (images, start) 一组、每组 `num_envs` 个 env，并成一批（见 `MultiVecEnv`）。
+                 start_intent_mixes: list[dict[str, float]] | None = None,
+                 native_groups: bool = False, eval_pool: bool = False, eval_replicas: int | None = None):
+        """`groups` 非空 = 批量评测：每个 (images, start) 一组、每组 `num_envs` 个 env，并成一批（默认 MultiVecEnv，native_groups=True 时使用单个固定起点 VecEnv）。
         此时 `images` / `starts` 不用；意图与运动层的随机数按组各自为政，与逐组单跑逐位相同。"""
         e = cfg["env"]
         k = int(num_envs if num_envs is not None else e["num_envs"])
+        self.eval_pool = eval_pool
+        self.eval_replicas = eval_replicas
+        if eval_replicas is not None and eval_replicas < 1:
+            raise ValueError("eval_replicas must be positive")
+        if eval_pool and (groups or cfg["intent"]["name"] != "follow_player_v1"
+                          or int(e["warmup_max"]) != 0
+                          or bool(e["mirror"] if mirror is None else mirror)
+                          or any(float(v) != 0 for v in e["hit_extra"])):
+            raise ValueError("eval_pool requires follow_player_v1, warmup=0, no mirror or hit_extra, and no groups")
         self.n = k * len(groups) if groups else k
         self.cap = int(e["bullets_cap"])
         self.frame_skip = int(e["frame_skip"])
         self.device = device
         self.card_mix_enabled = bool(cfg["intent"].get("card_mix_enabled", False))
+        self.use_target_valid = cfg.get("featurize", {}).get("target_valid", False)
         if self.card_mix_enabled:
             if groups or cfg["intent"]["name"] != "mixed_v1":
                 raise ValueError("card_mix_enabled 只用于 mixed_v1 训练环境")
@@ -374,18 +574,28 @@ class EnvWrapper:
                 raise RuntimeError("card_mix_enabled requires stg_rl current_start_indices() API (>= 0.4.1)")
         threads = max(1, min(int(e["threads"]) or usable_cpus(), k))
         make_intent = lambda: INTENTS.get(cfg["intent"]["name"])(cfg, k, device, seed)   # noqa: E731
-        if groups:
-            self.env = MultiVecEnv(cfg, groups, k, seed, threads=min(threads, 8))
+        if groups and not native_groups:
+            self.env = MultiVecEnv(cfg, groups, k, seed,
+                                   threads=threads if cfg.get("eval", {}).get("env_threads", 0) else min(threads, 8))
             self.buf = self.env.buf
             self.intent = StackedIntent(make_intent, len(groups), k)
         else:
             self.buf = stg_rl.alloc_buffers(self.n, self.cap, backend="torch", pin=device.type == "cuda")
+            fixed = {}
+            if groups:
+                images = {name: image for group_images, _ in groups for name, image in group_images.items()}
+                starts = [start for _, start in groups]
+                threads = max(1, min(int(e["threads"]) or usable_cpus(), self.n))
+                fixed["fixed_start_indices"] = [i for i in range(len(groups)) for _ in range(k)]
             self.env = stg_rl.VecEnv(
                 self.n, threads, images, starts, frame_skip=self.frame_skip, max_frames=int(e["max_frames"]),
                 warmup_max=int(e["warmup_max"]), bullets_cap=self.cap, seed=int(seed), buffers=self.buf,
-                force_enemy_invulnerable=e.get("force_enemy_invulnerable"),
+                force_enemy_invulnerable=e.get("force_enemy_invulnerable"), **fixed,
             )
-            self.intent = make_intent()
+            if groups and cfg["intent"]["name"] == "follow_player_v1":
+                self.intent = INTENTS.get("follow_player_v1")(cfg, self.n, device, seed)
+            else:
+                self.intent = StackedIntent(make_intent, len(groups), k) if groups else make_intent()
         if self.card_mix_enabled:
             self.intent.set_start_mixes(start_intent_mixes)
         self._group_k = k if groups else None
@@ -393,6 +603,10 @@ class EnvWrapper:
         self._mirror_gen = torch.Generator(device=device)
         self._mirror_gen.manual_seed((int(seed) * 2654435761 + 97) % (2**63))
         self.mirrored = torch.zeros(self.n, dtype=torch.bool, device=device)
+        self._mirror_sign = torch.ones(self.n, dtype=torch.float32, device=device)
+        self._mirror_block = 64
+        self._mirror_pos = self._mirror_block
+        self._mirror_buf: Tensor | None = None
         self.prev_buttons = torch.zeros(self.n, dtype=torch.int64, device=device)
         self.prev_action = torch.zeros(self.n, dtype=torch.int64, device=device)
         self._buttons = actions.buttons_table(device)
@@ -403,11 +617,17 @@ class EnvWrapper:
         self.dir_hold = torch.full((self.n,), DIR_HOLD_NEVER, dtype=torch.int64, device=device)
         self.slow_held = torch.full((self.n,), DIR_HOLD_NEVER, dtype=torch.int64, device=device)
         self.request_reward = cfg["reward"].get("action_source", "executed") == "request"
+        self.track_quick_shift = "quick_shift" in cfg["reward"]["terms"]
         if self.request_reward:
             self.prev_request_buttons = torch.zeros_like(self.prev_buttons)
             self.request_dir_hold = torch.full_like(self.dir_hold, DIR_HOLD_NEVER)
+            if self.track_quick_shift:
+                self.request_shift_hold = torch.full_like(self.dir_hold, DIR_HOLD_NEVER)
         env_ids = torch.arange(self.n, device=device) % self._group_k if self._group_k else None
-        self.motor = MotorLayer(cfg, self.n, device, seed, env_ids=env_ids) if cfg["motor"]["enabled"] else None
+        self.intent_motor_mode = cfg.get("control", {}).get("mode") in actions.INTENT_MODES
+        motor_cls = IntentMotorLayer if self.intent_motor_mode else MotorLayer
+        self.motor = motor_cls(cfg, self.n, device, seed, env_ids=env_ids,
+                                eval_pool=eval_pool, eval_replicas=eval_replicas) if cfg["motor"]["enabled"] else None
         # 判定点随机增大（实验 S）：每局每 env 一个 m ~ U[lo, hi] px，对模型不可见；引擎按放大的判定真判死。
         # 只在 CPU 上抽、只在有 env 结束的那步重抽并下发，不碰 GPU 同步。
         lo, hi = (float(v) for v in e["hit_extra"])
@@ -419,6 +639,41 @@ class EnvWrapper:
             self._hit_gen = torch.Generator().manual_seed((int(seed) * 1000003 + 71) % (2**63))
             self.hit_extra = torch.zeros(self.n)
 
+        self._near_edge: Tensor | None = None
+        self._step_graphs = (device.type == "cuda") and bool(cfg.get("ppo", {}).get("rollout_cudagraphs", True))
+        self._pre_graph = None
+        self._post_tick_graph = None
+        self._post_state_graph = None
+
+    def _next_mirror_flips(self) -> Tensor:
+        if not self.mirror_enabled:
+            return self.mirrored
+        if self._mirror_pos >= self._mirror_block or self._mirror_buf is None:
+            self._mirror_buf = torch.rand(self._mirror_block, self.n, generator=self._mirror_gen, device=self.device) < 0.5
+            self._mirror_pos = 0
+        k = self._mirror_pos
+        self._mirror_pos = k + 1
+        return self._mirror_buf[k]
+
+    @property
+    def supports_compact_ticks(self) -> bool:
+        """Only known player-only intents can consume summary ticks."""
+        from .intent import LowerHalfUniform, MixedIntent
+        from .intent_follow import FollowPlayer, FixedPoint
+        from .intent_gentle import FollowNear, FollowSlow, FollowGentle
+
+        # A subclass can change step/decode semantics; opt in by overriding this property.
+        if type(self) is not EnvWrapper:
+            return False
+        supported = (LowerHalfUniform, MixedIntent, FollowPlayer, FixedPoint, FollowNear, FollowSlow, FollowGentle)
+        parts = self.intent.parts if type(self.intent) is StackedIntent else (self.intent,)
+        if not all(type(part) in supported and not hasattr(part, "track_bullets")
+                   and not hasattr(part, "track_world") for part in parts):
+            return False
+        if isinstance(self.env, MultiVecEnv):
+            return self.env.supports_compact_ticks
+        return hasattr(self.env, "step_masked_summary")
+
     def _dev(self, t: Tensor) -> Tensor:
         # CUDA：从 pinned 缓冲异步拷贝。安全性来自下一次 step 之前 `buttons.to("cpu")` 的阻塞同步——
         # 在那之前 env 不会再写缓冲。CPU：必须 clone，否则 RawObs 与下一步被覆写的缓冲共享内存。
@@ -427,8 +682,9 @@ class EnvWrapper:
     def _draw_mirror(self, mask: Tensor) -> None:
         if not self.mirror_enabled:
             return
-        flips = torch.rand(self.n, generator=self._mirror_gen, device=self.device) < 0.5
+        flips = self._next_mirror_flips()
         self.mirrored = torch.where(mask, flips, self.mirrored)
+        self._mirror_sign = torch.where(self.mirrored, -1.0, 1.0)
 
     def set_start_weights(self, w: list[float]) -> None:
         """课程学习：改起点采样权重（下一次 reset 生效，即各 env 下一局才换分布）。"""
@@ -439,9 +695,11 @@ class EnvWrapper:
             return
         u = torch.rand(self.n, generator=self._hit_gen)
         self.hit_extra = torch.where(mask, self._hit_lo + (self._hit_hi - self._hit_lo) * u, self.hit_extra)
-        self.env.set_hit_radius_extra(self.hit_extra.tolist())
+        self.env.set_hit_radius_extra(self.hit_extra)
 
     def reset(self) -> RawObs:
+        if self.eval_pool:
+            raise RuntimeError("eval_pool must be initialized using reset_eval_slots")
         self.env.reset()
         self._draw_hit(torch.ones(self.n, dtype=torch.bool))
         if self.card_mix_enabled:
@@ -455,8 +713,41 @@ class EnvWrapper:
         if self.request_reward:
             self.prev_request_buttons = torch.zeros_like(self.prev_buttons)
             self.request_dir_hold = torch.full_like(self.dir_hold, DIR_HOLD_NEVER)
+            if self.track_quick_shift:
+                self.request_shift_hold = torch.full_like(self.dir_hold, DIR_HOLD_NEVER)
         if self.motor is not None:
             self.motor.reset_all()
+        return self._decode()
+
+    def reset_eval_slots(self, slots: list[int], start_indices: list[int], replica_ids: list[int]) -> RawObs:
+        """换入新任务（或停驻槽），原样保留未换槽上一帧观测。"""
+        if not self.eval_pool:
+            raise RuntimeError("reset_eval_slots requires eval_pool=True")
+        if self.eval_replicas is not None and any(r >= self.eval_replicas for r in replica_ids):
+            raise ValueError("replica_id outside eval_replicas")
+        # 上一次 step 的 pinned H2D 可能尚未结束，此处将直接覆写原生缓冲。
+        if self.device.type == "cuda":
+            torch.cuda.current_stream(self.device).synchronize()
+        self.env.reset_eval_slots(slots, start_indices, replica_ids)
+        ids = torch.as_tensor(slots, dtype=torch.int64, device=self.device)
+        mask = torch.zeros(self.n, dtype=torch.bool, device=self.device)
+        mask[ids] = True
+        self.prev_buttons = torch.where(mask, 0, self.prev_buttons)
+        self.prev_action = torch.where(mask, 0, self.prev_action)
+        self.dir_hold = torch.where(mask, DIR_HOLD_NEVER, self.dir_hold)
+        self.slow_held = torch.where(mask, DIR_HOLD_NEVER, self.slow_held)
+        if self.request_reward:
+            self.prev_request_buttons = torch.where(mask, 0, self.prev_request_buttons)
+            self.request_dir_hold = torch.where(mask, DIR_HOLD_NEVER, self.request_dir_hold)
+            if self.track_quick_shift:
+                self.request_shift_hold = torch.where(mask, DIR_HOLD_NEVER, self.request_shift_hold)
+        if self.motor is not None:
+            replicas = torch.as_tensor(replica_ids, dtype=torch.int64, device=self.device)
+            active = torch.as_tensor(start_indices, device=self.device) >= 0
+            self.motor.reset_eval_slots(ids, replicas, active)
+        self.intent.reset(mask)
+        # 原生仅重写所选槽，CSR 压实后的未选槽各行仍逐字节一致。
+        # follow_player 无历史依赖；解码的敌人、激光列宽固定，按新计数截断再补零。
         return self._decode()
 
     def _sync_intent_starts(self) -> None:
@@ -464,35 +755,338 @@ class EnvWrapper:
         indices = torch.as_tensor(self.env.current_start_indices(), dtype=torch.int64, device=self.device)
         self.intent.use_start_indices(indices)
 
-    def step(self, action_ids: Tensor, timer=None) -> tuple[RawObs, StepInfo]:
+    def _can_use_pre_graph(self, active: Tensor | None) -> bool:
+        return (self._step_graphs and active is not None and self.motor is not None
+                and type(self.motor) is MotorLayer and not self.eval_pool
+                and self.request_reward and self.motor.slow)
+
+    def _can_use_post_graph(self, active: Tensor | None) -> bool:
+        from .intent import MixedIntent
+        return (self._step_graphs and active is not None and type(self.intent) is MixedIntent
+                and not self.card_mix_enabled and self.motor is not None
+                and type(self.motor) is MotorLayer and self.request_reward)
+
+    def _get_pre_graph(self):
+        if self._pre_graph is not None:
+            return self._pre_graph
+        from .rollout_graph import FastCudaGraph
+
+        mirror_tbl = self._mirror
+        buttons_tbl = self._buttons
+        motor = self.motor
+        seed = int(motor.seed) & _M32
+        env_ids = motor.env_ids
+        motor_active = motor.active
+        hold_lo, hold_span = motor.hold_lo, motor.hold_hi - motor.hold_lo + 1
+        delay_lo, delay_span = motor.delay_lo, motor.delay_hi - motor.delay_lo + 1
+        frame_skip = self.frame_skip
+        track_qs = self.track_quick_shift
+
+        def _draw(key: Tensor, stream: int, lo: int, span: int) -> Tensor:
+            if span <= 1:
+                return torch.full_like(key, lo)
+            return lo + _mix32((key + stream * _RNG_C_STREAM) & _M32) % span
+
+        def _fn(want, active, mirrored, prev_action, dir_hold, slow_held,
+                prev_req_btn, req_dir_hold, req_shift_hold,
+                d_need, d_pend, d_wait, s_need, s_pend, s_wait, age):
+            want64 = want.to(torch.int64)
+            req_ids = torch.where(mirrored, mirror_tbl[want64], want64)
+            req_btn = buttons_tbl[req_ids]
+            prev_req_snap = prev_req_btn.clone()
+            req_hold = (req_dir_hold + 1).clamp_max(DIR_HOLD_NEVER)
+            req_chg = actions.direction_changed(prev_req_btn, req_btn)
+            new_req_dir_hold = torch.where(active, torch.where(req_chg, torch.zeros_like(req_hold), req_hold), req_dir_hold)
+            if track_qs:
+                req_sh_out = torch.where(active, req_shift_hold, DIR_HOLD_NEVER)
+                req_sh_chg = ((prev_req_btn ^ req_btn) & C.BTN_SLOW) != 0
+                new_req_sh = torch.where(
+                    active,
+                    torch.where(req_sh_chg, frame_skip, (req_shift_hold + frame_skip).clamp_max(DIR_HOLD_NEVER)),
+                    req_shift_hold,
+                )
+            else:
+                req_sh_out = req_shift_hold
+                new_req_sh = req_shift_hold
+
+            advance = motor_active & active
+            key = seed + env_ids * _RNG_C_ENV + age * _RNG_C_STEP
+            h_draw = _draw(key, MotorLayer.STREAM_HOLD, hold_lo, hold_span)
+            d_draw = _draw(key, MotorLayer.STREAM_DELAY, delay_lo, delay_span)
+            sh_draw = _draw(key, MotorLayer.STREAM_SLOW_HOLD, hold_lo, hold_span)
+            sd_draw = _draw(key, MotorLayer.STREAM_SLOW_DELAY, delay_lo, delay_span)
+            new_age = age + advance
+
+            d_st = [d_need, d_pend, d_wait]
+            s_st = [s_need, s_pend, s_wait]
+            exec_dir = MotorLayer._channel(d_st, want64 // 2, prev_action // 2, dir_hold + 1, h_draw, d_draw)
+            exec_slow = MotorLayer._channel(s_st, want64 % 2, prev_action % 2, slow_held, sh_draw, sd_draw)
+            executed = torch.where(active, exec_dir * 2 + exec_slow, prev_action)
+            new_dn = torch.where(active, d_st[0], d_need)
+            new_dp = torch.where(active, d_st[1], d_pend)
+            new_dw = torch.where(active, d_st[2], d_wait)
+            new_sn = torch.where(active, s_st[0], s_need)
+            new_sp = torch.where(active, s_st[1], s_pend)
+            new_sw = torch.where(active, s_st[2], s_wait)
+
+            action_out = executed.to(want.dtype)
+            overridden = action_out != want
+            slow_chg = (action_out % 2) != (prev_action % 2)
+            new_slow_held = torch.where(
+                active,
+                torch.where(slow_chg, torch.ones_like(slow_held), (slow_held + 1).clamp_max(DIR_HOLD_NEVER)),
+                slow_held,
+            )
+            ids = torch.where(mirrored, mirror_tbl[action_out], action_out)
+            buttons = buttons_tbl[ids]
+            return (action_out, overridden, buttons, req_btn, prev_req_snap, req_hold, req_sh_out,
+                    new_req_dir_hold, new_req_sh, new_slow_held,
+                    new_dn, new_dp, new_dw, new_sn, new_sp, new_sw, new_age)
+
+        self._pre_graph = FastCudaGraph(_fn, warmup=3, clone_outputs=tuple(range(7)))
+        return self._pre_graph
+
+    def _get_post_graph(self, *, with_tick: bool):
+        cached = self._post_tick_graph if with_tick else self._post_state_graph
+        if cached is not None:
+            return cached
+        from .rollout_graph import FastCudaGraph
+        from .intent import MixedIntent
+
+        frame_skip = self.frame_skip
+        mirror_enabled = self.mirror_enabled
+        track_qs = self.track_quick_shift
+        never_val = MixedIntent.NEVER
+        px_off = _off("player", "x")
+        py_off = _off("player", "y")
+        hr_off = _off("player", "hit_radius")
+
+        def _fn(raw_done, raw_events, raw_ep_frames, raw_start_index, raw_player,
+                active, buttons, req_buttons, req_hold, action_ids,
+                m_flips, i_mode, i_xy1, i_cd1, i_xy2, i_cd2,
+                prev_buttons, dir_hold, slow_held, prev_action,
+                prev_req_buttons, req_dir_hold, req_shift_hold, mirrored,
+                intent_mode, intent_target, intent_cd,
+                d_need, d_pend, d_wait, s_need, s_pend, s_wait):
+            done = torch.where(active, raw_done.to(torch.int64), 0)
+            events = raw_events.to(torch.int64)
+            ep_frames = raw_ep_frames.to(torch.int64)
+            start_index = raw_start_index.to(torch.int64)
+            ended = done != 0
+
+            prev_btn_snap = prev_buttons.clone()
+            dir_chg = actions.direction_changed(prev_buttons, buttons)
+            hold_now = dir_hold + 1
+            dh_mid = torch.where(active, torch.where(dir_chg, torch.zeros_like(hold_now), hold_now), dir_hold)
+            mode_snap = intent_mode.clone()
+
+            # MixedIntent.reset(ended)
+            new_mode = torch.where(ended, i_mode, intent_mode)
+            cd1 = torch.where(new_mode == 0, i_cd1, never_val)
+            t1 = torch.where(ended[:, None], i_xy1, intent_target)
+            c1 = torch.where(ended, cd1, intent_cd)
+
+            # _draw_mirror(ended)
+            if mirror_enabled:
+                new_mirrored = torch.where(ended, m_flips, mirrored)
+                new_sign = torch.where(new_mirrored, -1.0, 1.0)
+            else:
+                new_mirrored = mirrored
+                new_sign = torch.ones_like(m_flips, dtype=torch.float32)
+
+            # MixedIntent.advance(frame_skip, active & ~ended)
+            adv_mask = active & ~ended
+            c2 = c1 - frame_skip * adv_mask.to(torch.int64)
+            refreshed = adv_mask & (c2 <= 0)
+            cd2 = torch.where(new_mode == 0, i_cd2, never_val)
+            new_target = torch.where(refreshed[:, None], i_xy2, t1)
+            new_cd = torch.where(refreshed, cd2, c2)
+
+            # Post-step state updates & motor reset
+            new_prev_req = torch.where(active, torch.where(ended, torch.zeros_like(req_buttons), req_buttons), prev_req_buttons)
+            new_req_dh = torch.where(ended, DIR_HOLD_NEVER, req_dir_hold)
+            new_req_sh = torch.where(ended, DIR_HOLD_NEVER, req_shift_hold) if track_qs else req_shift_hold
+            new_prev_btn = torch.where(active, torch.where(ended, torch.zeros_like(buttons), buttons), prev_buttons)
+            new_dh = torch.where(ended, DIR_HOLD_NEVER, dh_mid)
+            new_sh = torch.where(ended, DIR_HOLD_NEVER, slow_held)
+            new_prev_act = torch.where(active, torch.where(ended, torch.zeros_like(action_ids), action_ids.to(torch.int64)), prev_action)
+            zero_i = torch.zeros_like(d_need)
+            neg1_i = torch.full_like(d_pend, -1)
+            new_dn = torch.where(ended, zero_i, d_need)
+            new_dp = torch.where(ended, neg1_i, d_pend)
+            new_dw = torch.where(ended, zero_i, d_wait)
+            new_sn = torch.where(ended, zero_i, s_need)
+            new_sp = torch.where(ended, neg1_i, s_pend)
+            new_sw = torch.where(ended, zero_i, s_wait)
+
+            if with_tick:
+                px, py = _fx(raw_player, px_off), _fx(raw_player, py_off)
+                hit_r = _fx(raw_player, hr_off)
+                player_raw = torch.stack([px, py], dim=-1)
+                new_target = torch.where((new_mode == 2)[:, None], player_raw, new_target)
+                target_out = torch.stack([new_target[:, 0] * new_sign, new_target[:, 1]], dim=-1)
+                player_out = torch.stack([px * new_sign, py], dim=-1)
+                return (done, events, ep_frames, start_index, refreshed, prev_btn_snap, hold_now, mode_snap,
+                        player_out, hit_r, target_out,
+                        new_prev_req, new_req_dh, new_req_sh, new_prev_btn, new_dh, new_sh, new_prev_act,
+                        new_mirrored, new_sign, new_mode, new_target, new_cd,
+                        new_dn, new_dp, new_dw, new_sn, new_sp, new_sw)
+            return (done, events, ep_frames, start_index, refreshed, prev_btn_snap, hold_now, mode_snap,
+                    new_prev_req, new_req_dh, new_req_sh, new_prev_btn, new_dh, new_sh, new_prev_act,
+                    new_mirrored, new_sign, new_mode, new_target, new_cd,
+                    new_dn, new_dp, new_dw, new_sn, new_sp, new_sw)
+
+        graph = FastCudaGraph(_fn, warmup=3, clone_outputs=tuple(range(11 if with_tick else 8)))
+        if with_tick:
+            self._post_tick_graph = graph
+        else:
+            self._post_state_graph = graph
+        return graph
+
+    def step(self, action_ids: Tensor, timer=None, *, active: Tensor | None = None,
+             compact: bool = False, window_action: Tensor | None = None,
+             window_phase: int | None = None) -> tuple[RawObs | TickObs, StepInfo]:
+        if compact and (active is None or not self.supports_compact_ticks):
+            raise ValueError("compact ticks require a mask, native summary support and a player-only built-in intent")
+        if compact and self._near_edge is None:
+            self._near_edge = torch.empty(self.n, dtype=torch.float32, pin_memory=self.device.type == "cuda")
         # 运动层：物理执行、RawObs和操作统计按实际动作；request模式的动作奖励单独读下面的请求快照。
         # dir_hold 在变向那步清零、之后每步 +1，所以「当前方向已执行帧数」= dir_hold + 1。
         want = action_ids
+        # Inactive rows retain the fresh reset observation and all motor state.
+        def keep(new, old):
+            return new if active is None else torch.where(active, new, old)
+
         request_buttons = prev_request_buttons = request_hold = None
-        if self.request_reward:
-            request_ids = torch.where(self.mirrored, self._mirror[want], want)
-            request_buttons = self._buttons[request_ids]
-            prev_request_buttons = self.prev_request_buttons
-            request_hold = (self.request_dir_hold + 1).clamp_max(DIR_HOLD_NEVER)
-            request_changed = actions.direction_changed(prev_request_buttons, request_buttons)
-            self.request_dir_hold = torch.where(request_changed, torch.zeros_like(request_hold), request_hold)
-        if self.motor is not None:
-            action_ids = self.motor.apply(want, self.prev_action, self.dir_hold + 1, self.slow_held).to(want.dtype)
-        overridden = action_ids != want          # 方向或低速位，任一路被运动层否决都算
-        # 低速位已执行帧数：换了 → 1，否则 +1（与 dir_held = dir_hold + 1 同口径）；不管开没开运动层都记
-        slow_chg = (action_ids % 2) != (self.prev_action % 2)
-        self.slow_held = torch.where(slow_chg, torch.ones_like(self.slow_held),
-                                     (self.slow_held + 1).clamp_max(DIR_HOLD_NEVER))
-        ids = torch.where(self.mirrored, self._mirror[action_ids], action_ids)
-        buttons = self._buttons[ids]
+        request_shift_hold = shift_hold = None
+        repeated_tap_start = None
+        if self._can_use_pre_graph(active):
+            rsh_in = self.request_shift_hold if self.track_quick_shift else self.request_dir_hold
+            (action_ids, overridden, buttons, request_buttons, prev_request_buttons, request_hold, rsh_out,
+             new_req_dh, new_req_sh, new_slow_held,
+             new_dn, new_dp, new_dw, new_sn, new_sp, new_sw, new_age) = self._get_pre_graph()(
+                want, active, self.mirrored, self.prev_action, self.dir_hold, self.slow_held,
+                self.prev_request_buttons, self.request_dir_hold, rsh_in,
+                self.motor.dir_state[0], self.motor.dir_state[1], self.motor.dir_state[2],
+                self.motor.slow_state[0], self.motor.slow_state[1], self.motor.slow_state[2],
+                self.motor.age,
+            )
+            request_shift_hold = rsh_out if self.track_quick_shift else None
+            dsts = [self.request_dir_hold, self.slow_held,
+                    self.motor.dir_state[0], self.motor.dir_state[1], self.motor.dir_state[2],
+                    self.motor.slow_state[0], self.motor.slow_state[1], self.motor.slow_state[2],
+                    self.motor.age]
+            srcs = [new_req_dh, new_slow_held, new_dn, new_dp, new_dw, new_sn, new_sp, new_sw, new_age]
+            if self.track_quick_shift:
+                dsts.append(self.request_shift_hold)
+                srcs.append(new_req_sh)
+            torch._foreach_copy_(dsts, srcs)
+            self.motor.t += 1
+        else:
+            if self.request_reward:
+                request_ids = torch.where(self.mirrored, self._mirror[want], want)
+                request_buttons = self._buttons[request_ids]
+                prev_request_buttons = self.prev_request_buttons
+                request_hold = (self.request_dir_hold + 1).clamp_max(DIR_HOLD_NEVER)
+                request_changed = actions.direction_changed(prev_request_buttons, request_buttons)
+                self.request_dir_hold = keep(torch.where(request_changed, torch.zeros_like(request_hold), request_hold),
+                                             self.request_dir_hold)
+                if self.track_quick_shift:
+                    request_shift_hold = keep(self.request_shift_hold, DIR_HOLD_NEVER)
+                    request_shift_changed = ((prev_request_buttons ^ request_buttons) & C.BTN_SLOW) != 0
+                    self.request_shift_hold = keep(torch.where(request_shift_changed, self.frame_skip,
+                        (self.request_shift_hold + self.frame_skip).clamp_max(DIR_HOLD_NEVER)), self.request_shift_hold)
+            if isinstance(self.motor, IntentMotorLayer):
+                if window_action is None or window_phase is None:
+                    raise ValueError("intent motor requires the original window action and phase")
+                action_ids = self.motor.apply(want, self.prev_action, self.dir_hold + 1, self.slow_held, active,
+                                              window_action=window_action, window_phase=window_phase).to(want.dtype)
+                repeated_tap_start = self.motor.repeated_tap_start
+            elif self.motor is not None:
+                action_ids = self.motor.apply(want, self.prev_action, self.dir_hold + 1, self.slow_held, active).to(want.dtype)
+            elif self.intent_motor_mode:
+                repeated_tap_start = torch.zeros_like(want, dtype=torch.bool)
+            overridden = action_ids != want          # 方向或低速位，任一路被运动层否决都算
+            # 低速位已执行帧数：换了 → 1，否则 +1（与 dir_held = dir_hold + 1 同口径）；不管开没开运动层都记
+            slow_chg = (action_ids % 2) != (self.prev_action % 2)
+            if self.track_quick_shift and not self.request_reward:
+                shift_hold = self.slow_held if self.frame_skip == 1 else \
+                    (self.slow_held * self.frame_skip).clamp_max(DIR_HOLD_NEVER)
+                shift_hold = keep(shift_hold, DIR_HOLD_NEVER)
+            self.slow_held = keep(torch.where(slow_chg, torch.ones_like(self.slow_held),
+                                         (self.slow_held + 1).clamp_max(DIR_HOLD_NEVER)), self.slow_held)
+            ids = torch.where(self.mirrored, self._mirror[action_ids], action_ids)
+            buttons = self._buttons[ids]
         with _phase(timer, "env_step"):
-            self.env.step(buttons.to("cpu"))
+            if compact:
+                # Match the two-element norm's accumulation order on the observation device.
+                self.env.step_masked_summary(buttons.to("cpu"), active.to("cpu").contiguous(), self._near_edge,
+                                             fused_norm=self.device.type == "cpu")
+            elif active is None:
+                self.env.step(buttons.to("cpu"))
+            else:
+                self.env.step_masked(buttons.to("cpu"), active.to("cpu").contiguous())
         with _phase(timer, "h2d"):
             # 子阶段计时（2026-09-24）：「h2d」名不副实，拷贝之外还有解码、敌人速度匹配与意图状态，分开量
             with _phase(timer, "h2d_copy"):
-                raw = self._copy_in(timer)
+                raw = self._copy_summary(timer) if compact else self._copy_in(timer)
+            if self._can_use_post_graph(active):
+                with _phase(timer, "h2d_state"):
+                    m_flips = self._next_mirror_flips()
+                    i_mode = self.intent._sample_modes()
+                    i_xy1, i_cd1 = self.intent._sample()
+                    i_xy2, i_cd2 = self.intent._sample()
+                    rsh_in = self.request_shift_hold if self.track_quick_shift else self.request_dir_hold
+                    post_out = self._get_post_graph(with_tick=compact)(
+                        raw["done"], raw["events"], raw["ep_frames"], raw["start_index"], raw["player"],
+                        active, buttons, request_buttons, request_hold, action_ids,
+                        m_flips, i_mode, i_xy1, i_cd1, i_xy2, i_cd2,
+                        self.prev_buttons, self.dir_hold, self.slow_held, self.prev_action,
+                        self.prev_request_buttons, self.request_dir_hold, rsh_in, self.mirrored,
+                        self.intent.mode, self.intent.target, self.intent.countdown,
+                        self.motor.dir_state[0], self.motor.dir_state[1], self.motor.dir_state[2],
+                        self.motor.slow_state[0], self.motor.slow_state[1], self.motor.slow_state[2],
+                    )
+                    if compact:
+                        (done, events, ep_frames, start_index, refreshed, prev_btn_snap, hold_now, mode_snap,
+                         player_out, hit_r, target_out,
+                         new_prev_req, new_req_dh, new_req_sh, new_prev_btn, new_dh, new_sh, new_prev_act,
+                         new_mirrored, new_sign, new_mode, new_target, new_cd,
+                         new_dn, new_dp, new_dw, new_sn, new_sp, new_sw) = post_out
+                    else:
+                        (done, events, ep_frames, start_index, refreshed, prev_btn_snap, hold_now, mode_snap,
+                         new_prev_req, new_req_dh, new_req_sh, new_prev_btn, new_dh, new_sh, new_prev_act,
+                         new_mirrored, new_sign, new_mode, new_target, new_cd,
+                         new_dn, new_dp, new_dw, new_sn, new_sp, new_sw) = post_out
+                    dsts = [self.prev_request_buttons, self.request_dir_hold, self.prev_buttons,
+                            self.dir_hold, self.slow_held, self.prev_action, self.mirrored, self._mirror_sign,
+                            self.intent.mode, self.intent.target, self.intent.countdown,
+                            self.motor.dir_state[0], self.motor.dir_state[1], self.motor.dir_state[2],
+                            self.motor.slow_state[0], self.motor.slow_state[1], self.motor.slow_state[2]]
+                    srcs = [new_prev_req, new_req_dh, new_prev_btn,
+                            new_dh, new_sh, new_prev_act, new_mirrored, new_sign,
+                            new_mode, new_target, new_cd,
+                            new_dn, new_dp, new_dw, new_sn, new_sp, new_sw]
+                    if self.track_quick_shift:
+                        dsts.append(self.request_shift_hold)
+                        srcs.append(new_req_sh)
+                    torch._foreach_copy_(dsts, srcs)
+                    if self.hit_extra is not None:
+                        self._draw_hit(self.buf["done"][:self.n] != 0)
+                    info = StepInfo(done=done, events=events, ep_frames=ep_frames, refreshed=refreshed,
+                                    buttons=buttons, prev_buttons=prev_btn_snap,
+                                    dir_hold=hold_now, overridden=overridden,
+                                    start_index=start_index, intent_mode=mode_snap,
+                                    request_buttons=request_buttons, prev_request_buttons=prev_request_buttons,
+                                    request_dir_hold=request_hold, executed_action=action_ids,
+                                    repeated_tap_start=repeated_tap_start, shift_hold=shift_hold,
+                                    request_shift_hold=request_shift_hold)
+                obs = TickObs(player_out, hit_r, target_out, raw["near_edge"]) if compact else self._decode(raw, timer, active=active)
+                return obs, info
             with _phase(timer, "h2d_state"):
                 done = raw["done"].to(torch.int64)
+                if active is not None:
+                    done = torch.where(active, done, 0)
                 events = raw["events"].to(torch.int64)
                 ep_frames = raw["ep_frames"].to(torch.int64)
                 ended = done != 0
@@ -502,9 +1096,8 @@ class EnvWrapper:
                 # 方向保持步数：本步决策相对上一步换没换方向；换了就读出上一段保持了多久，然后清零。
                 # reward 的 quick_change 与 episodes 的连击统计都吃这一份，避免两处各算一遍算岔。
                 dir_chg = actions.direction_changed(self.prev_buttons, buttons)
-                self.dir_hold = self.dir_hold + 1
-                hold_now = self.dir_hold.clone()
-                self.dir_hold = torch.where(dir_chg, torch.zeros_like(self.dir_hold), self.dir_hold)
+                hold_now = self.dir_hold + 1
+                self.dir_hold = keep(torch.where(dir_chg, torch.zeros_like(hold_now), hold_now), self.dir_hold)
                 mode = getattr(self.intent, "mode", None)
                 mode = mode.clone() if mode is not None else None
                 if self.card_mix_enabled and bool(self.buf["done"].any()):
@@ -512,28 +1105,63 @@ class EnvWrapper:
                 self.intent.reset(ended)
                 self._draw_mirror(ended)
                 if self.hit_extra is not None:   # 读 CPU 缓冲的 done，不触发 GPU 同步
-                    self._draw_hit(self.buf["done"][:self.n].to(torch.int64) != 0)
-                refreshed = self.intent.advance(self.frame_skip, ~ended)
+                    self._draw_hit(self.buf["done"][:self.n] != 0)
+                refreshed = self.intent.advance(self.frame_skip, ~ended if active is None else active & ~ended)
                 info = StepInfo(done=done, events=events, ep_frames=ep_frames, refreshed=refreshed,
                                 buttons=buttons, prev_buttons=self.prev_buttons,
                                 dir_hold=hold_now, overridden=overridden,
                                 start_index=raw["start_index"].to(torch.int64),
                                 intent_mode=mode, request_buttons=request_buttons,
-                                prev_request_buttons=prev_request_buttons, request_dir_hold=request_hold)
+                                prev_request_buttons=prev_request_buttons, request_dir_hold=request_hold,
+                                executed_action=action_ids if active is not None else None,
+                                repeated_tap_start=repeated_tap_start, shift_hold=shift_hold,
+                                request_shift_hold=request_shift_hold)
                 if self.request_reward:
                     # StepInfo保留旧局快照；这里只替换状态，不能原地清空终止帧的数据。
-                    self.prev_request_buttons = torch.where(ended, torch.zeros_like(request_buttons), request_buttons)
+                    self.prev_request_buttons = keep(torch.where(ended, torch.zeros_like(request_buttons), request_buttons),
+                                                     self.prev_request_buttons)
                     self.request_dir_hold = torch.where(ended, torch.full_like(request_hold, DIR_HOLD_NEVER),
                                                         self.request_dir_hold)
-                self.prev_buttons = torch.where(ended, torch.zeros_like(buttons), buttons)
+                    if self.track_quick_shift:
+                        self.request_shift_hold = torch.where(ended, DIR_HOLD_NEVER, self.request_shift_hold)
+                self.prev_buttons = keep(torch.where(ended, torch.zeros_like(buttons), buttons), self.prev_buttons)
                 self.dir_hold = torch.where(ended, torch.full_like(self.dir_hold, DIR_HOLD_NEVER), self.dir_hold)
                 self.slow_held = torch.where(ended, torch.full_like(self.slow_held, DIR_HOLD_NEVER), self.slow_held)
                 # 智能体坐标系的动作 id：镜像只在新局重抽，而新局这里清零，所以不会与镜像标志错位
-                self.prev_action = torch.where(ended, torch.zeros_like(action_ids), action_ids.to(torch.int64))
+                self.prev_action = keep(torch.where(ended, torch.zeros_like(action_ids), action_ids.to(torch.int64)),
+                                        self.prev_action)
                 if self.motor is not None:
                     self.motor.reset(ended)
-            obs = self._decode(raw, timer)
+            obs = self._decode_tick(raw, timer) if compact else self._decode(raw, timer, active=active)
         return obs, info
+
+    def _copy_summary(self, timer=None) -> dict[str, Tensor]:
+        b = self.buf
+        if timer is not None:
+            # Summary counts are current, unlike heavy table offsets/counts.
+            # enemy width is therefore timed/sampled only at full observations.
+            dropped = b["bullets_dropped"]
+            counts = b["bullets_total"] - dropped
+            maybe_record(timer, "bullet_rows", int(counts.sum()))
+            maybe_record(timer, "bullets_env_max", int(counts.max()))
+            maybe_record(timer, "bullets_dropped", int(dropped.sum()))
+            maybe_record(timer, "bullets_drop_envs", int((dropped > 0).sum()))
+        raw = {k: self._dev(b[k]) for k in ("done", "events", "ep_frames", "start_index", "player")}
+        raw["near_edge"] = self._dev(self._near_edge)
+        return raw
+
+    def _decode_tick(self, raw: dict[str, Tensor], timer=None) -> TickObs:
+        with _phase(timer, "h2d_finish"):
+            player = raw["player"]
+            px, py = _fx(player, _off("player", "x")), _fx(player, _off("player", "y"))
+            hit_r = _fx(player, _off("player", "hit_radius"))
+            if hasattr(self.intent, "track"):
+                self.intent.track(torch.stack([px, py], dim=-1))
+            target = self.intent.target.clone()
+            sign = torch.where(self.mirrored, -1.0, 1.0)
+            target[:, 0] *= sign
+            px = px * sign
+        return TickObs(torch.stack([px, py], dim=-1), hit_r, target, raw["near_edge"])
 
     def _copy_in(self, timer=None) -> dict[str, Tensor]:
         """本步要用的缓冲一次性搬上设备。计数全取自 CPU 缓冲，不触发 GPU 同步。"""
@@ -550,15 +1178,18 @@ class EnvWrapper:
                 maybe_record(timer, "bullets_dropped", int(dropped.sum()))
                 maybe_record(timer, "bullets_drop_envs", int((dropped > 0).sum()))
         lmax = int(b["lasers_count"].max())
-        raw = {k: self._dev(b[k]) for k in ("done", "events", "ep_frames", "start_index", "player", "enemies",
-                                             "enemies_count", "lasers", "lasers_count")}
+        copy_keys = ("done", "events", "ep_frames", "start_index", "player", "enemies", "enemies_count")
+        if lmax > 0:
+            copy_keys += ("lasers", "lasers_count")
+        raw = {k: self._dev(b[k]) for k in copy_keys}
         raw["bullets"] = self._dev(b["bullets"][:m])
         raw["bullets_offsets"] = self._dev(b["bullets_offsets"])
         raw["m"], raw["emax"], raw["lmax"] = m, emax, lmax
         return raw
 
-    def _decode_enemies(self, en: Tensor, ecount: Tensor, emax: int, timer=None) -> tuple[Tensor, Tensor]:
-        """敌人字节表 → (未镜像的 [n, ENEMIES_CAP, 6], 掩码)。
+    def _decode_enemies(self, en: Tensor, ecount: Tensor, emax: int, timer=None,
+                        sign: Tensor | None = None) -> tuple[Tensor, Tensor]:
+        """敌人字节表 → ([n, ENEMIES_CAP, 6], 掩码)；提供 `sign` 时仅在有效宽 `:ew` 上做镜像。
 
         速度由引擎给出（本帧实际位移，瞬移不计入）——直接读 Tier 0 的 `vx`/`vy` 字段，不再靠训练侧差分。
         只在前 `enemy_width(emax)` 列上算：实测所有 env 里最多也就五六十只敌人，而表按 256 列摆。
@@ -574,6 +1205,9 @@ class EnvWrapper:
             emask_w = live & ((eflags & ENEMY_FLAG_COLLIDABLE) != 0)
             ex, ey = _fx(en, _off("enemies", "x")), _fx(en, _off("enemies", "y"))
             evx, evy = _fx(en, _off("enemies", "vx")), _fx(en, _off("enemies", "vy"))
+            if sign is not None:
+                ex = ex * sign[:, None]
+                evx = evx * sign[:, None]
             rows = torch.stack([
                 ex, ey, _fx(en, _off("enemies", "hit_w")),
                 ((eflags & ENEMY_FLAG_BOSS) != 0).to(torch.float32), evx, evy,
@@ -584,9 +1218,13 @@ class EnvWrapper:
             emask[:, :ew] = emask_w
         return enemies, emask
 
-    def _decode_lasers(self, lz: Tensor, lcount: Tensor, lmax: int, timer=None) -> tuple[Tensor, Tensor, Tensor]:
-        """激光字节表 → (未镜像的12列、掩码、设定棒长)。陈旧行清零。"""
+    def _decode_lasers(self, lz: Tensor | None, lcount: Tensor | None, lmax: int, timer=None) -> tuple[Tensor, Tensor, Tensor]:
+        """激光字节表 → (未镜像的12列、掩码、设定棒长)。陈旧行清零；`lmax == 0` 直接跳过解码。"""
         with _phase(timer, "h2d_lasers"):
+            if lmax == 0:
+                return (torch.zeros(self.n, stg_rl.LASERS_CAP, len(LASER_COLS), device=self.device),
+                        torch.zeros(self.n, stg_rl.LASERS_CAP, dtype=torch.bool, device=self.device),
+                        torch.zeros(self.n, stg_rl.LASERS_CAP, device=self.device))
             lw = laser_width(lmax)
             lz = lz[:, :lw]
             live = self._arange_l[None, :lw] < lcount.to(torch.int64)[:, None]
@@ -604,9 +1242,12 @@ class EnvWrapper:
             start_len[:, :lw] = f("start_len") * live
         return lasers, lmask, start_len
 
-    def _decode(self, raw: dict | None = None, timer=None) -> RawObs:
+    def _decode(self, raw: dict | None = None, timer=None, *, active: Tensor | None = None) -> RawObs:
         raw = self._copy_in() if raw is None else raw
         n, cap, dev = self.n, self.cap, self.device
+        needs_raw_bullets = hasattr(self.intent, "track_bullets")
+        needs_raw_enemies = hasattr(self.intent, "track_world")
+        sign = torch.where(self.mirrored, -1.0, 1.0)
         with _phase(timer, "h2d_bullets"):
             player = raw["player"]
             px, py = _fx(player, _off("player", "x")), _fx(player, _off("player", "y"))
@@ -620,37 +1261,62 @@ class EnvWrapper:
             counts = offs[1:] - offs[:-1]
             env_idx = torch.repeat_interleave(self._arange_n, counts, output_size=m)
             slot = torch.arange(m, device=dev) - offs[:-1][env_idx]
-            feats = torch.stack([_fx(rows, _off("bullets", f)) for f in ("x", "y", "vx", "vy", "radius")], dim=-1)
+            bx = _fx(rows, _off("bullets", "x"))
+            by = _fx(rows, _off("bullets", "y"))
+            bvx = _fx(rows, _off("bullets", "vx"))
+            bvy = _fx(rows, _off("bullets", "vy"))
+            br = _fx(rows, _off("bullets", "radius"))
+            if sign is not None and not needs_raw_bullets and m > 0:
+                s_row = sign[env_idx]
+                bx = bx * s_row
+                bvx = bvx * s_row
+            feats = torch.stack([bx, by, bvx, bvy, br], dim=-1)
             collidable = (rows[:, _off("bullets", "flags")] & BULLET_FLAG_COLLIDABLE) != 0
             bullets = torch.zeros(n, cap, 5, device=dev)
             bmask = torch.zeros(n, cap, dtype=torch.bool, device=dev)
             bullets[env_idx, slot] = feats
             bmask[env_idx, slot] = collidable
 
-        enemies, emask = self._decode_enemies(raw["enemies"], raw["enemies_count"], raw["emax"], timer)
-        lasers, lmask, start_len = self._decode_lasers(raw["lasers"], raw["lasers_count"], raw["lmax"], timer)
+        enemies, emask = self._decode_enemies(
+            raw["enemies"], raw["enemies_count"], raw["emax"], timer,
+            sign=None if needs_raw_enemies else sign,
+        )
+        lasers, lmask, start_len = self._decode_lasers(
+            raw.get("lasers"), raw.get("lasers_count"), raw["lmax"], timer,
+        )
         with _phase(timer, "h2d_finish"):
             if hasattr(self.intent, "track"):   # 自由躲弹诊断：目标点锁自机（未镜像坐标）
                 self.intent.track(torch.stack([px, py], dim=-1))
-            if hasattr(self.intent, "track_bullets"):   # 按弹幕压力切换指令的意图（未镜像坐标；只算有判定的弹）
-                self.intent.track_bullets(torch.stack([px, py], dim=-1), bullets, bmask)
-            if hasattr(self.intent, "track_world"):   # 跟随场上实体的意图（如 boss 正下方），同样用未镜像坐标
+            if needs_raw_bullets:   # 按弹幕压力切换指令的意图（未镜像坐标；只算有判定的弹）
+                extra = {} if active is None else {"active": active}
+                self.intent.track_bullets(torch.stack([px, py], dim=-1), bullets, bmask, **extra)
+            if needs_raw_enemies:   # 跟随场上实体的意图（如 boss 正下方），同样用未镜像坐标
                 self.intent.track_world(torch.stack([px, py], dim=-1), enemies[..., 0:2],
                                         enemies[..., 3] != 0, emask)
             target = self.intent.target.clone()
-            sign = torch.where(self.mirrored, -1.0, 1.0)
-            px = px * sign
-            bullets[..., 0] *= sign[:, None]
-            bullets[..., 2] *= sign[:, None]
-            enemies[..., 0] *= sign[:, None]
-            enemies[..., 4] *= sign[:, None]   # 敌人速度 x 分量随镜像取反
-            mirror_lasers_(lasers, self.mirrored[:, None] & lmask)
-            target[:, 0] *= sign
+            if sign is not None:
+                px = px * sign
+                if needs_raw_bullets:
+                    bullets[..., 0] *= sign[:, None]
+                    bullets[..., 2] *= sign[:, None]
+                if needs_raw_enemies:
+                    enemies[..., 0] *= sign[:, None]
+                    enemies[..., 4] *= sign[:, None]   # 敌人速度 x 分量随镜像取反
+                if raw["lmax"] > 0:
+                    lw = laser_width(raw["lmax"])
+                    mirror_lasers_(lasers[:, :lw], self.mirrored[:, None] & lmask[:, :lw])
+                target[:, 0] *= sign
+            target_valid = None
+            if self.use_target_valid:
+                target_valid = getattr(self.intent, "target_valid", None)
+                if target_valid is None:  # 普通跟点和固定锚点始终有指令。
+                    target_valid = torch.ones_like(self.mirrored)
         return RawObs(
             player_xy=torch.stack([px, py], dim=-1), player_hit_r=hit_r, player_speed=speed, player_focus=focus,
             bullets=bullets, bullets_mask=bmask, enemies=enemies, enemies_mask=emask, target_xy=target,
             prev_action=self.prev_action.clone(), dir_held=(self.dir_hold + 1).clone(),
             slow_held=self.slow_held.clone(), lasers=lasers, lasers_mask=lmask, laser_start_len=start_len,
+            target_valid=target_valid,
         )
 
 

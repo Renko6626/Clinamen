@@ -73,7 +73,7 @@ quick_frames = 3       # 连击判据：上一个方向保持 ≤ 这么多步�
 death = 10.0
 follow_shaping = 1.0
 hold = 0.01
-segment_survived = 0.0
+segment_survived = 10.0
 key_press = 0.0
 quick_change = 0.0
 shift_toggle = 0.0
@@ -104,6 +104,9 @@ seed = 12345
 intent = "lower_half_uniform_v1"   # 评测意图钉死，与训练意图解耦（空串 = 跟训练一致）
 motor = "train"                    # 评测沿用 [motor]（主判据）；"off" = 评测时关掉运动层
 batched = true                     # 局数相同的评测组并成一批同步推进（约快一个数量级）；false = 逐组单跑
+focus_cards = []                   # 仅展示所列卡号，不改变抽样、局数或选优
+pool_size = 0                      # 大于 0 时使用可补充新局的模拟槽池
+precision = "auto"                 # 支持原生 BF16 的 CUDA 设备用 BF16，其余用 FP32
 
 [log]
 tensorboard = true

@@ -31,7 +31,10 @@ from . import actions
 from .cards import allowed_ranks, configured_cards
 from .checkpoint import load_checkpoint
 from .config import deep_merge, from_dict
+from .actions import decision_frames
+from .decision import run_window
 from .envwrap import EnvWrapper, _fx, _i32, _off, _u16
+from .evaluate import InferencePolicy, eval_cfg, evaluation_precision
 from .ppo import PPO
 from .train import build_components, pick_device
 
@@ -125,32 +128,47 @@ def gif_durations(n: int, frames_per_image: int) -> list[int]:
 def record(cfg: dict, ppo, featurizer, image, card: str, rank: int, episodes: int, indices: list[int],
            device, max_frames: int | None) -> list[Episode]:
     """与 evaluate.run_group 同一组 VecEnv；按顺序记录指定 env 的第一局，每步记「当前状态 + 本步按键」。"""
-    cfg = deep_merge(cfg, {"intent": {"card_mix_enabled": False}})
+    cfg = eval_cfg(cfg)
     envw = EnvWrapper(cfg, {card: image}, [stg_rl.Start(card, 0, rank)], device,
                       seed=int(cfg["eval"]["seed"]), num_envs=episodes, mirror=False)
     hold_r = float(cfg["reward"]["hold_radius"])
     eps = {i: Episode(card, rank, i, hold_r, envw.frame_skip) for i in indices}
     live = set(indices)
     obs = envw.reset()
+    policy = InferencePolicy(ppo, episodes, device, evaluation_precision(cfg, device))
     sprites = P.appearance_sprites()
-    step_cap = int(cfg["env"]["max_frames"]) // envw.frame_skip + 2
-    if max_frames:
-        step_cap = min(step_cap, max_frames // envw.frame_skip)
-    for step in range(step_cap):
-        action = ppo.act(featurizer(obs), True)
-        buttons = envw._buttons[action].cpu()
-        frame_no = step * envw.frame_skip
+    mode = cfg.get("control", {}).get("mode", "frame")
+    ticks = decision_frames(mode)
+    step_cap = int(cfg["env"]["max_frames"]) // (envw.frame_skip * ticks) + 2
+    frame_no = 0
+    pending = {}
+
+    def before_step(prev, mask):
+        pending.clear()
         for i in live:
             t = envw.intent.target[i].tolist()
-            eps[i].frames.append(RecFrame(frame_no, decode_env(envw.buf, i, sprites), (t[0], t[1]), int(buttons[i])))
-        obs, info = envw.step(action)
-        done = info.done.cpu()
-        for i in list(live):
+            pending[i] = RecFrame(frame_no, decode_env(envw.buf, i, sprites), (t[0], t[1]))
+
+    def on_step(prev, nxt, info, mask):
+        nonlocal frame_no
+        buttons, done = info.buttons.cpu(), info.done.cpu()
+        for i, f in pending.items():
+            f.buttons = int(buttons[i])
+            eps[i].frames.append(f)
             if int(done[i]) != 0:
                 eps[i].done = int(done[i])
                 live.discard(i)
-        if not live:
+        frame_no += envw.frame_skip
+        return torch.zeros_like(info.done, dtype=torch.float32)
+
+    for _ in range(step_cap):
+        if not live or (max_frames and frame_no + envw.frame_skip > max_frames):
             break
+        action = policy.act(featurizer(obs), greedy=True)
+        limit = ticks if not max_frames else min(ticks, (max_frames - frame_no) // envw.frame_skip)
+        obs, done, _ = run_window(envw, obs, action, mode, before_step=before_step,
+                                  on_step=on_step, max_ticks=limit)
+        policy.reset_done(done)
     return [eps[i] for i in indices]
 
 
@@ -236,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rank", type=int, default=2)
     ap.add_argument("--intent", default=None, help="覆盖意图生成器（如 under_boss_v1 = 目标点锁 boss 正下方）")
     ap.add_argument("--episodes", default="0", help="评测组里第几局，逗号分隔（默认 0）")
-    ap.add_argument("--every", type=int, default=2, help="每几个决策步出一帧 GIF（默认 2 = 30 fps）")
+    ap.add_argument("--every", type=int, default=2, help="每几个环境步出一帧 GIF（默认 2 = 30 fps）")
     ap.add_argument("--max-frames", type=int, default=None, help="最多录多少游戏帧（默认录到局结束）")
     ap.add_argument("--jobs", type=int, default=8, help="并行出图进程数")
     ap.add_argument("--out", default=None, help="输出目录（默认 runs/<run>/replay）")
@@ -250,6 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     over = {"run": {"device": a.device}, "intent": {"card_mix_enabled": False}}
     if a.intent:
         over["intent"]["name"] = a.intent
+        over["eval"] = {"intent": a.intent}
     cfg = from_dict(deep_merge(ck["cfg"], over))
     device = pick_device(cfg["run"]["device"])
     torch.set_num_threads(int(cfg["run"]["torch_threads"]))

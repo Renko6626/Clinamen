@@ -83,6 +83,38 @@ def test_mirror_and_empty_mask():
     assert not out["lasers_mask"].any() and (out["lasers"] == 0).all()
 
 
+def test_reserve_one_boss_among_24_nearest_enemies():
+    cfg = small_cfg(featurize={"name": "danger_topk_v8", "k_enemies": 24, "frame": "static", "dt": False})
+    o = obs()
+    o.enemies = torch.zeros(1, 30, 6)
+    o.enemies[0, :, 0] = o.player_xy[0, 0] + torch.arange(30)
+    o.enemies[0, :, 1] = o.player_xy[0, 1]
+    o.enemies_mask = torch.ones(1, 30, dtype=torch.bool)
+    o.enemies[0, [25, 27, 29], 3] = 1
+    o.enemies_mask[0, 25] = False
+    o.enemies[0, 29, 2] = 3  # 29 号的边缘比 27 号更近
+
+    def selected(featurizer):
+        out = featurizer(o)
+        rows = out["enemies"][0, out["enemies_mask"][0]]
+        return (rows[:, 0] * 192).round().int().tolist()
+
+    make = FEATURIZERS.get("danger_topk_v8")
+    assert selected(make(cfg)) == list(range(24))
+    cfg["featurize"]["reserve_boss_slot"] = True
+    f = make(cfg)
+    assert selected(f) == [*range(23), 29]
+    o.enemies[0, 2, 3] = 1
+    assert selected(f) == list(range(24))
+    o.enemies_mask[0, [2, 27, 29]] = False
+    assert selected(f) == [0, 1, *range(3, 25)]  # 只有无效行还带 Boss 标记
+    o.enemies_mask[0, 2] = True
+    o.enemies_mask[0, 3:] = False
+    assert selected(f) == [0, 1, 2]
+    o.enemies_mask.zero_()
+    assert selected(f) == []
+
+
 def test_start_len_is_required_and_aligned():
     o, f = obs(), feats()
     o.laser_start_len = None

@@ -1,6 +1,6 @@
 # Magnus备用训练入口
 
-本阶段优先Vast.ai；Magnus保留已有备用路线，不更换软件栈。完整限制与提交参数见[迁移说明](../docs/magnus-migration.md)，资源操作约定见[项目规则](../AGENTS.md)。
+Hard GRU 的 B2 作业使用[抢占恢复流程](../docs/magnus-migration.md#b2-抢占恢复)准备输入、定期托管及回收 checkpoint。完整限制与提交参数见[迁移说明](../docs/magnus-migration.md)，资源操作约定见[项目规则](../AGENTS.md)。
 
 | 文件 | 用途 |
 | --- | --- |

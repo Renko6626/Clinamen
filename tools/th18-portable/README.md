@@ -1,5 +1,27 @@
 # TH18 自包含启动包
 
+## MQ-Global u5500
+
+`dist/th18-ai-mq-global-u5500.zip` 使用继承课程的 MQ-Global u5500。游戏快照最多保留 2048 行子弹。共享模型适配层给 graph 8 提交 1024 行，超量时按中心距选择并保留入选子弹的原始顺序。AUTO 未启用鼠标引导时，目标点随自机移动，对应评测的 `follow_player_v1`；方向和低速键都使用保持 2–6 帧、延迟 0–2 帧的运动层。操作见包内 `使用说明.txt`。Windows 游戏内行为仍待实测。
+
+先用新版共享协议重新构建 x86 `stg_ai.dll`，再编译指定模型文件名的启动器并打包。以 Clinamen 根目录为当前目录：
+
+```bash
+mkdir -p /tmp/th18-u5500
+make -C ../renkolab/mods/_shared/stg-ai/native all TARGET=/tmp/th18-u5500/stg_ai.dll
+make -C tools/th18-portable check all OUT=/tmp/th18-u5500/TH18-AI.exe MODEL_FILE=mq-global-u5500.onnx
+python3 tools/th18-portable/build_global.py \
+  --base dist/th18-ai-probe-20261022-r5.zip \
+  --launcher /tmp/th18-u5500/TH18-AI.exe \
+  --dll /tmp/th18-u5500/stg_ai.dll \
+  --source ../renkolab --protocol-source ../stg-agent-proto \
+  --export-source src/stgtrain/export_onnx.py \
+  --model dist/mq-global-u5500.onnx --manifest dist/mq-global-u5500.manifest.json \
+  --output dist/th18-ai-mq-global-u5500.zip
+```
+
+## 原有 r5 诊断包
+
 沿用现有 thcrap x86 和共享 AI 插件，提供原生启动器及离线打包；游戏文件须自行准备。当前 `th18-ai-probe-20261022-r5.zip` 的世界快照和ONNX原始子弹表均为2048行，不在适配层排序，只保留图内TopK；同一checkpoint重导出为graph7，无需重训。保留激光状态、解冻首帧、子弹入口、Boss优先追敌和诊断探针。本批修复尚未 Windows 实机验收。
 
 r5诊断包使用 `build_probe.py`，显式传入新DLL、graph7模型／manifest、两仓源码和导出器路径。包内模型使用启动器原有文件名，manifest和`provenance.json`记录真实graph7、2048输入及checkpoint哈希；启动器无需替换。普通旧包的构建命令保留在下文作为历史入口，不能用于覆盖当前r5。

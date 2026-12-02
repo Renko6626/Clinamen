@@ -37,3 +37,23 @@ def test_key_changes_and_direction():
     assert presses.tolist() == [2, 0, 0]
     assert toggled.tolist() == [True, True, False]
     assert A.direction_changed(prev, cur).tolist() == [True, False, False]
+
+
+def test_taps_release_only_direction_and_leave_all_hold_commands_available():
+    ids = torch.arange(A.TAP_ACTIONS)
+    for phase in range(4):
+        keys = A.window_request("tap4", ids, phase)
+        assert torch.equal(keys[:18], ids[:18])
+        source = torch.arange(2, 18)
+        assert torch.equal(keys[18:], source if phase == 0 else source % 2)
+        assert torch.equal(A.window_request("hold4", source, phase), source)
+
+
+def test_intent_window_action_shape_and_versions():
+    ids = torch.arange(A.TAP_ACTIONS)
+    for mode, ticks, version in (("intent4", 4, 4), ("intent6", 6, 5)):
+        assert A.decision_frames(mode) == ticks
+        assert A.policy_table_version({"control": {"mode": mode}}) == version
+        for phase in range(ticks):
+            torch.testing.assert_close(A.window_request(mode, ids, phase),
+                                       A.window_request("tap4", ids, phase))

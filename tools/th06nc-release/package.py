@@ -31,11 +31,46 @@ def main():
     }
     for name in ("README.txt", "th06nc_autoplay.ini"):
         value = (templates / name).read_text(encoding="utf-8")
+        if name == "README.txt" and manifest["graph_version"] in (9, 10, 11, 12):
+            quick = manifest.get("quick_frames")
+            gv = manifest["graph_version"]
+            if gv in (11, 12):
+                model_name = f"hold6-q{quick}" if quick is not None else "hold6"
+                guide_note = "，支持目标指引" if manifest.get("intent") == "mixed_v1" else ""
+                if gv == 12:
+                    guide_note = "，显式目标指引"
+                value = value.replace(
+                    "3. 模型",
+                    f"3. 模型（10 Hz {model_name} u{manifest['update']}，MQ4-GRU{guide_note}）",
+                ).replace(
+                    "随包配置按训练设定限制方向键和低速键的切换频率。",
+                    "每六个游戏逻辑帧进行一次模型决策，保留 GRU 状态；采用 18 动作无短按模式与方向/Shift 独立保持及延迟运动闸（本模型始终启用这两路运动闸）。AUTO 自由躲弹，BYPASS 优先追敌并带高弹密自动转自由，按住鼠标左键可实时指引目标点。",
+                )
+                if gv == 12:
+                    value = value.replace(
+                        "，按住鼠标左键可实时指引目标点。",
+                        "。按住鼠标左键时，即使指向自机当前位置，也会传入有效目标；松开后恢复当前模式的指引。",
+                    )
+            else:
+                hz = 15 if gv == 9 else 10
+                mode = "intent4" if gv == 9 else "intent6"
+                ticks_zh = "四" if gv == 9 else "六"
+                model_name = f"{mode}-q{quick}" if quick is not None else mode
+                value = value.replace(
+                    "3. 模型",
+                    f"3. 模型（{hz} Hz {model_name} u{manifest['update']}，MQ4-GRU）",
+                ).replace(
+                    "随包配置按训练设定限制方向键和低速键的切换频率。",
+                    f"每{ticks_zh}个游戏逻辑帧进行一次模型决策，保留 GRU 状态；方向键使用长短按运动闸，Shift 保留独立保持及延迟限制（本模型始终启用这两路运动闸）。",
+                )
         files[name] = value.replace("\n", "\r\n").encode("utf-8-sig")
     if sha(files["model.onnx"]) != manifest["sha256"]["onnx"]:
         raise ValueError("Model SHA256 differs from manifest")
-    if manifest["graph_version"] != 7:
-        raise ValueError("This release requires graph7")
+    release_dates = {7: (2026, 10, 28), 8: (2026, 11, 22), 9: (2026, 11, 27), 10: (2026, 11, 27),
+                     11: (2026, 11, 28), 12: (2026, 11, 30)}
+    graph_version = manifest["graph_version"]
+    if graph_version not in release_dates:
+        raise ValueError(f"Unsupported TH06NC graph version: {graph_version}")
     for name in ("VCRUNTIME140_1.dll", "onnxruntime.dll"):
         data = files[name]
         pe = struct.unpack_from("<I", data, 0x3C)[0]
@@ -45,7 +80,7 @@ def main():
     # Refuse to overwrite an earlier release accidentally.
     with zipfile.ZipFile(args.output, "x", zipfile.ZIP_DEFLATED) as archive:
         for name, data in sorted(files.items()):
-            info = zipfile.ZipInfo(name, (2026, 10, 28, 0, 0, 0))
+            info = zipfile.ZipInfo(name, (*release_dates[graph_version], 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data, compresslevel=9)

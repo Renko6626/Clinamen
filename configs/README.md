@@ -1,44 +1,29 @@
 # 训练配置
 
-当前保留以下训练与性能短测配置，运行路径相对仓库根目录解析。
+本页按用途定位训练与评测配置模板；当前研究重点见[下一步](../docs/next-steps.md)，每次正式训练实际采用的快照、权重与结果见[产物索引](../docs/training-archive.md)。
 
-| 配置 | 用途 |
+| 用途 | 配置与使用条件 |
 | --- | --- |
-| [base.toml](base.toml) | TH06通用训练示例；不是本轮全卡池预训练方案 |
-| [smoke.toml](smoke.toml) | 测试夹具上的轻量CPU冒烟 |
-| [probe.toml](probe.toml) | 新机器巡检负载，由 `run.sh --probe` 使用 |
-| [exp-full-pretrain.toml](exp-full-pretrain.toml) | 2026-11-13确认：扩大卡池、从零初始化、4000次更新、学习率3e-4 |
-| [exp-th16-mq4-u500.toml](exp-th16-mq4-u500.toml) | 2026-11-15用户将TH16-only测试改为u500，已完成并停GPU；110起点、从零MQ4。必须使用[专用入口](../tools/train_th16_probe.py)保留混合训练前500更新的4000退火分母，6张诊断卡留在训练中。见[实验记录](../docs/experiments.md#th16-only-mq4-u500测试2026-11-15) |
-| [exp-full-pretrain-mq4-free.toml](exp-full-pretrain-mq4-free.toml) | 2026-11-17用户授权无位置任务实验：原MQ4从零4000更新，训练／评测均自由档，跟点塑形与驻点奖励为零；保留原按键／变向／低速切换／贴边惩罚及运动闸。已完整u4000并取回停GPU，现代34.57%→38.77%；见[最终结果](../docs/experiments.md#无位置任务正式完成与同量对照2026-11-17) |
-| [exp-full-pretrain-mq4-player.toml](exp-full-pretrain-mq4-player.toml) | 2026-11-16用户授权：保留MQ4，19维自机／条件映射为一个额外token，与64弹＋8激光共同交流并供四查询读取；从零4000更新已完成，结果取回且GPU已停；现代GPU同量34.57%→33.89%，未显示整体收益，其他训练配置不变。见[设计与验证](../docs/experiments.md#mq4加入自机token2026-11-16) |
-| [exp-full-pretrain-mq4.toml](exp-full-pretrain-mq4.toml) | 2026-11-15确认结构并完成本地准备：K64单层、4查询统一读取弹／激光、1层摘要交互，替换威胁mean/max/单查询汇总；目标4000更新，现代诊断每500更新；[结构与检查](../docs/superpowers/specs/2026-11-15-multi-query-readout-design.md)。用户随后明确跳过短测，4000更新正式训练已完整完成，结果取回且GPU已停 |
-| [exp-full-pretrain-k128.toml](exp-full-pretrain-k128.toml) | 已提前结束的历史配置：原计划4000更新，日志到u2373、最新权重u2250；单层K128、num_minibatches32，现代诊断与旧TH06分开保存；见[本轮负结果](../docs/experiments.md#k128单层扩视野实验2026-11-15提前结束)，不作为待运行任务 |
-| [exp-full-pretrain-sa2.toml](exp-full-pretrain-sa2.toml) | 2026-11-14用户选定：两层联合注意力＋64弹，从零4000更新；仅joint_sa_layers从1改为2，CPU及80更新同机GPU短测完成；方案／对照／成本见[SA2评估](../docs/experiments.md#sa264弹从零4000更新2026-11-15已完成)，2026-11-15正式4000更新已完成，结果已取回且GPU已停；见[完成记录](../docs/experiments.md#sa264弹从零4000更新2026-11-15已完成) |
-| [exp-request-light-shift-k8.toml](exp-request-light-shift-k8.toml) | 当前发布模型B/Shift K8的历史训练口径 |
-| [exp-density-cnn.toml](exp-density-cnn.toml) | P2 CNN候选模型与本轮Vast测速的结构基线 |
-| [exp-density-none.toml](exp-density-none.toml) | P2无CNN对照 |
-
-另有性能探针专用[perf-k128.toml](perf-k128.toml)和[perf-k256.toml](perf-k256.toml)：单层、4096环境×64步、num_minibatches=32、30更新，使用`tools/vast_token_profile.py`，不作为正式训练方案。实测与运行命令见[GPU短测](../docs/perf-baseline.md#k128k256单层gpu短测2026-11-15)。
-
-后面三份保留作模型参考，包含当时的卡池、学习率和轮数，不直接代表新一轮训练方案。全量预训练配置已合并本机 `runs/modern-drafts/data.toml`，本地需要该临时目录；上传包使用解引用复制后的单一cards目录，686张材料、668训练卡。只运行旧CNN配置不会使用全部668张训练卡。
-
-K128历史运行入口（现代诊断与旧留出分别保存；本轮已结束，命令仅供复现，不是续训授权）：
-
-```bash
-.venv/bin/python tools/train_with_diagnostics.py --diagnostic-splits eval/modern-diagnostic.toml configs/exp-full-pretrain-k128.toml sa1-k128-zero --no-pack
-```
-
-MQ4正式训练入口（2026-11-15用户明确跳过短测后已完成；下列为历史入口，不重复启动）：
-
-```bash
-.venv/bin/python tools/train_with_diagnostics.py --diagnostic-splits eval/modern-diagnostic.toml configs/exp-full-pretrain-mq4.toml mq4-zero --no-pack
-```
-
-MQ4保持原训练留出划分，现代16卡仍在训练中；不把modern-diagnostic.toml填入env.eval_splits。不使用旧v3 checkpoint续训或迁移权重。
-
-本阶段环境起点为5090／约48vCPU、4096环境、30线程、64步、bf16，4096不是已验证的最优值；见[性能基线](../docs/perf-baseline.md)。线程可用 `scripts/run-exp.sh <配置> <名称> --threads N` 显式覆盖。
-
-其余39份历史研究配置已移至[archive](archive/README.md)，用途及结论见[旧实验记录](../docs/experiments.md#历史实验)。
+| `4096×20, λ=0.95` 大轮次 | [u4000 首段](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u4000.toml) · [u6000 续训](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u6000.toml)：2.0s BPTT 窗口 + 4096 环境 + `gae_lambda=0.95`、`mb=16`、`epochs=4`、`curriculum.interval=10`（32 CPU / `threads=30`；u4000 全池 83.72%，正续训至 u6000）。 |
+| 2.0s BPTT 单变量对照（方案 A） | [hold6 targetvalid + LN + e2048-s20 u2000](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-e2048-s20-u2000.toml)：相对有效位 u2000 基线仅改 `num_envs=2048, num_steps=20`（保持同世界帧、同 minibatch 5,120 决策、`gae_lambda=0.95`、`lr_schedule_updates=4000`）。 |
+| 2.0s 窗口 + `gae_lambda=0.98` 对照 | [hold6 targetvalid + LN + s20-lam98 u2000](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam98-u2000.toml)：在有效位臂（`target_valid=true`, `readout_null=true`, `gru_layer_norm=true`, `quick_shift=0`）上将窗口扩大至 `4096×20`（2.0s）、`gae_lambda=0.98`、`num_minibatches=16`、`update_epochs=3`、`curriculum.interval=10`、`lr_schedule_updates=3000`（已完成，不续训）。 |
+| 目标有效位 + GRU LayerNorm | [u2000 消融](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-u2000.toml) · [u6000 续训](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-u6000.toml)：显式第 5 维 `target_valid`、GRU 门内 LayerNorm、`readout_null=true`、`quick_shift=0`。 |
+| 1024 弹全局 GRU 对照 | [Global + GRU u4000](exp-killable-hard-global-gru128-hold6-q12-mixed-null-ln-quickshift-u4000.toml)，与下列 CNN 臂同时训练；用 32 个全局查询及两层融合替换密度 CNN。 |
+| Shift 快速反切与 GRU 归一化 | [hold6 mixed null + LN + quick_shift u4000](exp-killable-hard-gru128-hold6-q12-mixed-null-ln-quickshift-u4000.toml)，在 null-only 基线上合并测试 GRU LayerNorm、12 帧内反切奖励和新训练配比（free 60%、anchor 15%、follow 25%）。 |
+| 稀疏残弹跟点实验 | [hold6 mixed null-only u4000](exp-killable-hard-gru128-hold6-q12-mixed-null-u4000.toml)，在混合 B1 对照上单独启用 readout null key。[探针与评测口径](../docs/next-steps.md) |
+| 10 Hz 无点按激进降抖双臂（`hold6`） | [纯 free](exp-killable-hard-gru128-hold6-q12-free-u4000.toml) · [混合 B1](exp-killable-hard-gru128-hold6-q12-mixed-u4000.toml)：18 动作 6 帧保持（无点按）、旧运动闸、`quick_frames=12`、`key_press=-0.003`、`quick_change=-0.01`、24 CPU 配额（`threads=22`）、u4000。[研究计划](../docs/next-steps.md#正在进行10-hz-无点按-hold6--激进-quick_change-双臂-u4000-对照) |
+| 10 Hz `intent6` 混合意图试跑（B1） | [10 Hz intent6 混合意图 u4000](exp-killable-hard-gru128-intent6-mixed-u4000.toml)：已于 u2500 终止存档；`mixed_v1`（`free=0.60 / anchor=0.25 / follow=0.15`、`interval=[360,720]`）+ `reward.mask_free_position_terms = true`。 |
+| 新运动闸频率实验 | [15 Hz](exp-killable-hard-gru128-intent4.toml) 与 [10 Hz](exp-killable-hard-gru128-intent6.toml) 各从零按 u6000 安排学习率，同一 34 动作表、每环境每更新最多 60 世界帧。[参数与评测](../docs/next-steps.md#新运动闸的-15-hz-与-10-hz-实验) |
+| 标准火力 Hard 可击破训练 | 旧闸基线为 [15 Hz 可点按模板](exp-killable-hard-gru128-tap4.toml)，对照用 [15 Hz 仅保持](exp-killable-hard-gru128-hold4.toml)和[历史 60 Hz](exp-killable-hard-gru128.toml)。[训练与分档评测协议](../docs/next-steps.md#15-hz-保持与点按) |
+| 路线记忆对照（躲弹） | [56＋8 前馈对照](exp-full-pretrain-mq4-56.toml) · [GRU-128](exp-full-pretrain-mq4-gru128.toml) |
+| 日常开发 | [TH06 通用示例](base.toml) · [CPU 冒烟](smoke.toml) · [新机器巡检](probe.toml) |
+| 五作混合训练 | [单层 K64](exp-full-pretrain.toml) · [两层 SA2](exp-full-pretrain-sa2.toml) · [提前结束的 K128](exp-full-pretrain-k128.toml) |
+| MQ4 及其对照 | [原 MQ4](exp-full-pretrain-mq4.toml) · [自机 token](exp-full-pretrain-mq4-player.toml) · [无位置任务](exp-full-pretrain-mq4-free.toml) |
+| TH16 专训 | [u500 配置](exp-th16-mq4-u500.toml)须用[专用入口](../tools/train_th16_probe.py)，保持与混合训练前 500 次更新相同的学习率轨迹。 |
+| 逐弹全局输入 | [1024 模板](exp-full-pretrain-mq-global.toml) · [512 模板](perf-mq-global-512.toml)。现行模板近场为 56 弹＋8 激光，正式训练采用高速快照。[实际提交配置](../runs/mq-global-u4000-magnus/results/submitted.toml) |
+| 全局模型成本探针 | [512](perf-mq-global-512-mb32.toml) · [1024](perf-mq-global-1024-mb32.toml)。4096×64 rollout，8192 minibatch；最早短测的近场为 64 弹＋8 激光。[短测条件与结果](../docs/experiments/mq-global.md#成本短测) |
+| 近场容量成本探针 | [K128](perf-k128.toml) · [K256](perf-k256.toml)。单层、4096×64 rollout、32 个 minibatch、30 更新，使用 [GPU 探针](../tools/vast_token_profile.py)。 |
+| 早期模型参考 | [B/Shift K8](exp-request-light-shift-k8.toml) · [P2 CNN](exp-density-cnn.toml) · [P2 无 CNN](exp-density-none.toml) · [历代配置归档](archive/README.md) |
 
 ## 自机射击配置
 
@@ -52,8 +37,48 @@ bash run.sh configs/base.toml parallel-shot --shot-profile configs/shots/paralle
 
 相对路径以启动命令的工作目录为基准，与 `cards_dir` 和 `eval_splits` 一致。配置快照和 checkpoint 保存文件路径，续训、独立评估和回放都按该路径加载配置。复现时需保留同一份 JSON 文件。省略 `shot_profile` 或设为空字符串会使用引擎默认射击。
 
+## Checkpoint 评测
+
+当前 Hard GRU 模板在 A100 上使用 4,096 槽和 BF16，每 500 次更新按全池成绩选优（`quick_checkpoints = false`）。离线 `--quick` 仍可选择已配置的小集合。设为 `true` 后，训练用短集并按 `full_every` 插入全评。
+
+`[eval].device` 取 `train`、`cpu` 或 `cuda`。训练中途的 GPU 评测由训练进程内的推理模型执行，`cpu_workers = 1`。`pool_size` 控制持续补充首局任务的模拟槽数；0 保留原批次模式，启用池时不再按固定卡档批次等待整批结束，要求 `greedy = true`、`batched = true`、`intent = "follow_player_v1"`、`warmup_max = 0`。`native_groups` 让单个原生 VecEnv 同时执行所有组；`compact_finished` 在原批次模式的贪心、自由走位评测中缩小已结束首局之后的策略前向批量。新配置的 `precision = "auto"` 在支持原生 BF16 的 CUDA 设备上选 BF16，在 CPU 和其余设备上选 FP32。指定 `fp32`、`bf16` 可固定精度，`train` 跟随 `ppo.amp`。早期 checkpoint 缺少精度字段时按原有 FP32 复现，输出 JSON 的 `runtime.policy_precision` 记录实际取值。精度只作用于策略前向，动作分数转回 FP32 后再选动作，运动、奖励与统计沿用原精度。做逐局或跨 checkpoint 对照时应固定这一项，独立 CLI 可用 `--precision` 覆盖。环境模拟仍在 CPU 执行。`env_threads` 控制原生模拟线程，`torch_threads` 控制 CPU 推理线程。`log_progress` 报告已完成组合数和每秒有效首局帧数。
+
+终端与每份评测 JSON 的 `completion` 都按实际完成的首局汇总。表中每格给出通过率和「通过局数/评测局数」，通过沿用 `done=2` 的存活完成口径。总计、各作品、段类型均按局数加权，难度列只显示本次实测的档位。道中编队、非符、正式符卡分行，耐久符并入符卡，中 Boss 按该段类型归类。缺少分类依据的段归入 Other。JSON 的 `completion.by_source_segment` 还可交叉查看某一作品内各段类型的分档成绩，完整逐卡指标保存在 `cards`。
+
+在 `[eval]` 里设置 `focus_cards = ["th18_s1_w02", "th06_s7_b18"]`，或独立评测时传 `--focus-cards th18_s1_w02,th06_s7_b18`，即可逐段查看各难度通过率。关注名单只控制报告。某卡档在本次评测范围外时，终端显示 `-`，JSON 中没有该档的样本。训练的 `metrics.jsonl` 和启用的 TensorBoard 也记录相应分组的通过率。
+
+独立评测时可从指定模板只载入 `[eval]`，其余模型和环境配置来自 checkpoint。下例用相同模型权重在 CPU 上评测明确列出的两张卡、Hard 与 Lunatic 两档，各档 8 个首局；只编译这些卡，不会加载其他评测卡的脚本。种子与配置中的协议一致，也可用 `--eval-seed` 显式覆盖。
+
+```bash
+.venv/bin/python -m stgtrain.eval_ckpt "$CHECKPOINT" \
+  --eval-config configs/exp-killable-hard-gru128.toml --device cpu --precision fp32 \
+  --card-ids th06_s1_w01,th14_s1_w03 --ranks 2,3 --episodes 8 \
+  --cpu-workers 4 --pool-size 0 --groups-per-batch 1 \
+  --env-threads 1 --eval-torch-threads 1 --records --out subset.json
+```
+
+`--card-ids` 从 checkpoint 的有效卡池中选择，不受原 eval split 限制；缺失、停用、过滤掉的卡或不支持的档均明确报错。未指定 `--ranks` 时，每张卡取自身支持难度与模板 `all_card_ranks` 的交集；模板未设置难度时用 Hard。输出 JSON 记录实际卡档、种子、引擎版本、墙钟时间和有效首局帧率。也可使用 `--quick` 选择配置中的短评测、`--splits` 选择文件中的评测组，或 `--all-cards` 选择全池（仅保留已支持的档）。多 CPU 进程动态分配卡档批次，每进程默认单线程推理、单线程模拟，只有一个批次时直接在本进程评测，多个批次的进程数上限是实际批次数；按本机可用资源设置参数即可。`--pool-size` 大于 0 时须使用单进程（`--cpu-workers 1`）；如只指定多进程 CPU 而 checkpoint 中继承了池宽，则自动关闭池，显式指定的池宽与多进程冲突时报错；未显式指定的批组宽亦恢复为单卡档分配。GPU 评测使用 `--device cuda --cpu-workers 1`。组内各局种子与局数独立于槽数和批容量。
+
 ## 敌方无敌开关
 
 训练配置的 `[env]` 可设置 `force_enemy_invulnerable = true`，为本次运行强制开启敌方无敌。设为 `false` 则显式关闭强制无敌，敌人的受击规则按卡片脚本执行。省略时，每张卡各自采用 `meta.toml` 的 `force_enemy_invulnerable_by_default`，没有此元数据的卡直接按脚本执行。
 
 已设置的开关随配置快照和 checkpoint 保存，训练、评估和回放共用此设置。
+
+## 复现五作混合训练
+
+本地五作卡池引用 `runs/modern-drafts/data.toml`；上传时解引用复制到单一 cards 目录。686 份材料形成 668 个训练起点。现代 16 卡用作诊断，其中的 Hard 卡参与训练，须保留原留出划分。早期 CNN 模板自带当时的卡池。
+
+K128历史运行入口（现代诊断与旧留出分别保存；本轮已结束，命令仅供复现，不是续训授权）：
+
+```bash
+.venv/bin/python tools/train_with_diagnostics.py --diagnostic-splits eval/modern-diagnostic.toml configs/exp-full-pretrain-k128.toml sa1-k128-zero --no-pack
+```
+
+MQ4正式训练入口（2026-11-15用户明确跳过短测后已完成；下列为历史入口，不重复启动）：
+
+```bash
+.venv/bin/python tools/train_with_diagnostics.py --diagnostic-splits eval/modern-diagnostic.toml configs/exp-full-pretrain-mq4.toml mq4-zero --no-pack
+```
+
+以上为历史命令。旧 5090 使用的 4096 环境、30 线程和 64 步 rollout 属于已测配置；各设备条件见[性能记录](../docs/perf-baseline.md)。线程可用 `scripts/run-exp.sh <配置> <名称> --threads N` 覆盖。

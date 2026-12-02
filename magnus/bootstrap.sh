@@ -27,6 +27,9 @@ python -m pip install \
     'nvidia-ml-py==13.610.43' \
     'tensorboard==2.21.0' \
     'magnus-sdk==0.8.2'
+if [[ -n "${CLINAMEN_RECOVERY_KEY_FILE:-}" ]]; then
+    python -m pip install 'cryptography==46.0.3'
+fi
 
 python - <<'PY'
 import importlib.metadata as meta

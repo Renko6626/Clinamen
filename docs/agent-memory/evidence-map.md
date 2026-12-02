@@ -1,6 +1,6 @@
 # 证据位置
 
-先找已有资料，再做必要核验。进度、实验数值和具体调查放在原报告，记忆只保留入口。
+最后核对：2026-11-24（实验记录入口）。进度、实验数值和具体调查放在原报告，记忆只保留入口。
 
 ## 原作行为与 Ghidra
 
@@ -34,7 +34,7 @@ renkolab 根目录为 `/data/sunyunbo/www/renkolab`。处理原生行为前读�
 
 - 原生抽取错误：[TH18 子弹链首节点](../practice-cards/2026-10-22-th18-bullet-head-fix.md)、[TH06NC Boss 标志与三作追敌](../practice-cards/2026-10-22-enemy-follow.md)、[TH18 几何深审](../practice-cards/2026-10-22-th18-geometry-audit.md)、[2048 容量与 graph7 接入](../practice-cards/2026-10-22-capacity2048.md)。
 - 模型与部署：[激光 token／联合注意力设计](../superpowers/specs/2026-10-01-laser-token-joint-attention-design.md)、[TH06NC 精简包](../practice-cards/2026-10-28-th06nc-clean-package.md)、[TH18 打包工具](../../tools/th18-portable/README.md)。
-- 实验统一入口：[实验记录](../experiments.md)、[练习卡研究索引](../practice-cards/README.md)、[性能记录](../perf-baseline.md)。TH16旧发布模型试测与击杀/运动对照已收敛到[历史结果](../experiments.md#旧发布模型的现代作试测)。
+- 实验统一入口：[实验记录](../experiments.md)、[练习卡研究索引](../practice-cards/README.md)、[性能记录](../perf-baseline.md)。TH16旧发布模型试测与击杀/运动对照已收敛到[历史结果](../experiments/th06.md#旧发布模型的现代作试测)。
 
 
 ## 历史工具与证据边界

@@ -23,6 +23,43 @@ def test_repo_configs_load():
     assert smoke["run"]["device"] == "cpu" and not smoke["ppo"]["compile"] and not smoke["ppo"]["cudagraphs"]
 
 
+def test_full_pool_evaluation_is_independent_of_strict_training_starts(tmp_path):
+    split = tmp_path / "holdout.toml"
+    split.write_text('[[eval]]\ncard = "example_ring"\nranks = [2]\nepisodes = 32\n')
+    cfg = small_cfg(env={"eval_splits": str(split), "ranks": [2, 3], "strict_ranks": True},
+                    eval={"all_card_ranks": [2, 3, 4], "episodes": 8})
+    _, starts, specs, _, _ = build_components(cfg, torch.device("cpu"))
+    assert [(s.image, s.rank) for s in starts] == [("example_calm", 2)]
+    assert [(s.card, s.ranks, s.episodes) for s in specs] == [
+        ("example_calm", (2,), 8), ("example_ring", (2, 3, 4), 8)]
+    cfg["env"]["ranks"] = [3]
+    with pytest.raises(ValueError, match="起点"):
+        build_components(cfg, torch.device("cpu"))
+
+
+def test_checkpoint_suite_reuses_full_evaluation(tmp_path, monkeypatch):
+    import stgtrain.train as trainer
+
+    cfg = small_cfg(run={"total_updates": 2, "eval_every": 1, "ckpt_every": 1},
+                    eval={"all_card_ranks": [2], "episodes": 2, "quick_cards": ["example_calm"],
+                          "full_every": 2, "max_frames": 12, "warmup_max": 0})
+    original = trainer.evaluate
+    calls = []
+
+    def record(*args, **kwargs):
+        calls.append([spec.card for spec in args[4]])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(trainer, "evaluate", record)
+    out = make_run_dir(tmp_path, "quick-full")
+    train(cfg, out, pack_result=False)
+    assert calls == [["example_calm"], ["example_calm", "example_ring"]]
+    quick = json.loads((out / "eval/2.json").read_text())
+    full = json.loads((out / "eval/2-full.json").read_text())
+    assert quick["overall"] == full["cards"]["example_calm"]["r2"]
+    assert quick["suite"] == "quick" and full["overall"]["episodes"] == 4
+
+
 def test_shot_profile_round_trip_applies_to_compiled_cards(tmp_path, monkeypatch):
     card = tmp_path / "cards" / "target"
     card.mkdir(parents=True)
@@ -58,7 +95,8 @@ def test_laser_experiment_config_builds():
 
 
 def test_train_end_to_end_then_resume(tmp_path):
-    cfg = small_cfg(run={"total_updates": 2, "ckpt_every": 2, "eval_every": 2}, log={"tensorboard": True})
+    cfg = small_cfg(run={"total_updates": 2, "lr_schedule_updates": 4, "ckpt_every": 2, "eval_every": 2},
+                    log={"tensorboard": True}, ppo={"anneal_lr": True})
     run_dir = make_run_dir(tmp_path, "smoke")
     train(cfg, run_dir, pack_result=True)
     for rel in ("config.toml", "env.json", "metrics.jsonl", "perf.jsonl", "checkpoints/latest.pt",
@@ -71,6 +109,12 @@ def test_train_end_to_end_then_resume(tmp_path):
     env = json.loads((run_dir / "env.json").read_text(encoding="utf-8"))
     assert env["action_table_version"] == 1 and "perf_summary" in env and env["stg_rl"]["engine_ver"]
 
+    # 旧格式没有课程 extra，仍能从 latest 继续。
+    latest = run_dir / "checkpoints/latest.pt"
+    old = load_checkpoint(latest)
+    old["extra"].pop("curriculum")
+    torch.save(old, latest)
+
     # 模拟「update 3 写了日志但 latest.pt 还是 update 2」的崩溃残留，续训须把其后行截掉
     with open(run_dir / "metrics.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({"update": 3, "env_steps": 1, "wall": 0, "ppo/pg_loss": 999}) + "\n")
@@ -80,6 +124,8 @@ def test_train_end_to_end_then_resume(tmp_path):
     assert ck["update"] == 3 and ck["cfg"]["run"]["total_updates"] == 3
     rows = read_jsonl(run_dir / "metrics.jsonl")
     assert [r["update"] for r in rows if "ppo/pg_loss" in r] == [1, 2, 3]
+    base_lr = cfg["ppo"]["learning_rate"]
+    assert [r["ppo/lr"] for r in rows if "ppo/lr" in r] == pytest.approx([base_lr, .75 * base_lr, .5 * base_lr])
     assert all(r.get("ppo/pg_loss") != 999 for r in rows)
 
     # TensorBoard：purge_step 不能删掉 checkpoint 那一 update 的点（x 轴 = post-increment env_steps）
@@ -98,6 +144,62 @@ def test_train_end_to_end_then_resume(tmp_path):
         main(["--resume", str(run_dir), "--total-updates", "3", "--no-pack"])
     with pytest.raises(ValueError, match="须 ≥ 1"):
         main(["--resume", str(run_dir), "--total-updates", "0", "--no-pack"])
+
+
+def test_resume_curriculum_and_checkpoint_callback(tmp_path, monkeypatch):
+    from stgtrain.curriculum import Curriculum
+    from stgtrain.envwrap import EnvWrapper
+
+    cfg = small_cfg(run={"total_updates": 3, "ckpt_every": 2, "eval_every": 3},
+                    env={"ranks": [2, 3]}, eval={"max_frames": 12, "warmup_max": 0},
+                    curriculum={"interval": 2, "min_episodes": 1, "ema_decay": 0.5})
+    run_dir = make_run_dir(tmp_path, "curriculum")
+    original_observe = Curriculum.observe
+
+    def observe(curriculum, _records):
+        original_observe(curriculum, [{"start": 0, "done": 1}, {"start": 1, "done": 2}])
+
+    monkeypatch.setattr(Curriculum, "observe", observe)
+    set_weights = EnvWrapper.set_start_weights
+    applied = []
+
+    def remember(env, weights):
+        applied.append(list(weights))
+        set_weights(env, weights)
+
+    monkeypatch.setattr(EnvWrapper, "set_start_weights", remember)
+    callbacks = []
+
+    def publish(directory, update):
+        assert directory == run_dir
+        ck = load_checkpoint(directory / "checkpoints/latest.pt")
+        assert ck["update"] == update
+        if update % 2 == 0:
+            assert load_checkpoint(directory / f"checkpoints/u{update}.pt")["update"] == update
+        assert any(row["update"] == update for row in read_jsonl(directory / "metrics.jsonl"))
+        callbacks.append(update)
+
+    train(cfg, run_dir, pack_result=False, on_checkpoint=publish)
+    assert callbacks == [2, 3]
+    ck = load_checkpoint(run_dir / "checkpoints/latest.pt")
+    state = ck["extra"]["curriculum"]
+    assert state["seen"][:2] == [3, 3]
+    assert state["applied_weights"] == applied[-1]
+    assert load_checkpoint(run_dir / "checkpoints/best.pt")["extra"]["curriculum"] == state
+    assert state["fail"] != load_checkpoint(run_dir / "checkpoints/u2.pt")["extra"]["curriculum"]["fail"]
+    with (run_dir / "curriculum.jsonl").open("a") as f:
+        f.write('{"update": 4, "stale": true}\n')
+
+    applied.clear()
+    assert main(["--resume", str(run_dir), "--total-updates", "4", "--no-pack"],
+                on_checkpoint=publish) == 0
+    assert applied[0] == state["applied_weights"]
+    assert callbacks == [2, 3, 4]
+    ck = load_checkpoint(run_dir / "checkpoints/latest.pt")
+    assert ck["extra"]["curriculum"]["seen"][:2] == [4, 4]
+    rows = read_jsonl(run_dir / "curriculum.jsonl")
+    assert [row["update"] for row in rows] == [2, 4]
+    assert all("stale" not in row for row in rows)
 
 
 def test_bench_cli(tmp_path):

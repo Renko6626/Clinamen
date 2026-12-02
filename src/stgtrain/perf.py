@@ -35,6 +35,10 @@ class PerfWriter:
             self._f.write(json.dumps(row, ensure_ascii=False) + "\n")
             self._f.flush()
 
+    def pause_writes(self):
+        """Hold while copying the run directory so the sampler cannot append a partial record."""
+        return self._lock
+
     def close(self) -> None:
         with self._lock:
             self._f.close()
@@ -196,8 +200,9 @@ def summarize(phase_rows: list[dict], load_summary: dict, env_steps_per_iter: in
     n = len(phase_rows)
     total = sum(r["total_s"] for r in phase_rows) / n
     frac = {p: sum(r.get(f"{p}_s", 0.0) for r in phase_rows) / n / total for p in PHASES}
+    frames = sum(r.get("world_frames", env_steps_per_iter) for r in phase_rows) / n
     return {
-        "iter_s": total, "sps": env_steps_per_iter / total, "phase_frac": frac,
+        "iter_s": total, "sps": frames / total, "phase_frac": frac,
         "gpu_waits_cpu": frac["env_step"],
         "cpu_waits_gpu": frac["featurize"] + frac["policy"] + frac["reward"] + frac["update"],
         **load_summary,

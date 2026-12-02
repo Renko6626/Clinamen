@@ -48,7 +48,7 @@ class Steps:
         self.extra: dict = {}
 
     def run(self, name: str, fn):
-        print(f"\n===== {name} =====", flush=True)
+        print(f"\n[probe] Running {name}", flush=True)
         t0 = time.perf_counter()
         try:
             res = fn()
@@ -60,7 +60,7 @@ class Steps:
             self.rows[name] = {"ok": False, "seconds": round(time.perf_counter() - t0, 1),
                                "error": f"{type(e).__name__}: {e}"}
             (self.out / f"{name}.error.txt").write_text(traceback.format_exc(), encoding="utf-8")
-            print(f"✘ {name} 失败：{e}（详情 {name}.error.txt），继续下一步", flush=True)
+            print(f"[probe] {name} failed: {e}. Continuing. See {name}.error.txt", flush=True)
         self.save()
         return res
 
@@ -77,7 +77,7 @@ def collect_sysinfo(out: Path) -> dict:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
             (d / fname).write_text(p.stdout + p.stderr, encoding="utf-8")
         except (OSError, subprocess.TimeoutExpired) as e:
-            (d / fname).write_text(f"不可用：{e}\n", encoding="utf-8")
+            (d / fname).write_text(f"Unavailable: {e}\n", encoding="utf-8")
     info = machine_info()
     info["cuda_available"] = torch.cuda.is_available()
     info["gpu_diagnosis"] = gpu_diagnosis(d / "nvidia-smi.txt", info)
@@ -90,7 +90,7 @@ def collect_sysinfo(out: Path) -> dict:
 def gpu_diagnosis(nvsmi: Path, info: dict, proc: Path = Path("/proc/driver/nvidia/version")) -> str:
     """区分「没有 N 卡」「有卡但 torch 用不了 CUDA（多半驱动太旧）」「CUDA 可用」——否则探测会静默退化成纯 CPU。"""
     if info["cuda_available"]:
-        return f"CUDA 可用：{', '.join(info['gpus'])}（驱动 {info['driver']}，torch 编译 CUDA {info['cuda']}）"
+        return f"CUDA is available on {', '.join(info['gpus'])} (driver {info['driver']}, PyTorch CUDA {info['cuda']})"
     drv = info.get("driver")
     if not drv and proc.exists():
         m = re.search(r"Kernel Module\s+(?:for \S+\s+)?([\d.]+)", proc.read_text(encoding="utf-8", errors="replace"))
@@ -99,22 +99,24 @@ def gpu_diagnosis(nvsmi: Path, info: dict, proc: Path = Path("/proc/driver/nvidi
     if not drv and "Driver Version:" in text:
         drv = text.split("Driver Version:")[1].split()[0]
     if not drv:
-        return "没有检测到 NVIDIA 驱动，按纯 CPU 跑。"
+        return "No NVIDIA driver detected. Running on CPU."
     need = MIN_DRIVER.get((info.get("cuda") or "").split(".")[0], "?")
-    perm = "；nvidia-smi 列不出设备，也可能是 /dev/nvidia* 没有权限" if "No devices were found" in text else ""
-    return (f"⚠ 有 NVIDIA 驱动（{drv}）但 torch 用不了 CUDA，本次按纯 CPU 跑。torch {info['torch']} 用 CUDA "
-            f"{info['cuda']} 编译，Linux 驱动需 ≥ {need}——多半是驱动太旧{perm}。")
+    perm = (" nvidia-smi found no devices. Check permissions on /dev/nvidia*."
+            if "No devices were found" in text else "")
+    return (f"PyTorch cannot use CUDA with the detected NVIDIA driver ({drv}). Running on CPU. "
+            f"PyTorch {info['torch']} was built with CUDA {info['cuda']}, which requires a Linux driver >= {need}."
+            f"{perm}")
 
 
 def run_gpucheck(out: Path, config: Path, timeout_min: float) -> str:
     if not torch.cuda.is_available():
-        return "skip（没有 CUDA）"
+        return "skipped (CUDA unavailable)"
     log = out / "gpucheck.log"
     with log.open("w", encoding="utf-8") as f:
         p = subprocess.run([sys.executable, "-m", "stgtrain.gpucheck", str(config)], cwd=REPO_ROOT,
                            stdout=f, stderr=subprocess.STDOUT, timeout=timeout_min * 60)
     if p.returncode != 0:
-        raise RuntimeError(f"gpucheck 退出码 {p.returncode}（见 gpucheck.log）")
+        raise RuntimeError(f"gpucheck exited with status {p.returncode}. See gpucheck.log")
     return "PASS"
 
 
@@ -165,28 +167,28 @@ def run_train_step(out: Path, cfg: dict, minutes: float, recommended: dict | Non
 
 
 def write_summary(out: Path, steps: Steps) -> None:
-    lines = [f"# 探测结果 {out.name}", ""]
+    lines = [f"# Probe results for {out.name}", ""]
     diag = steps.rows.get("sysinfo", {}).get("result", {}).get("gpu_diagnosis")
     if diag:
-        lines += [f"**GPU：** {diag}", ""]
+        lines += [f"**GPU** — {diag}", ""]
     inst = out / "install.json"
     if inst.exists():
-        lines += ["## 安装", "", "```json", inst.read_text(encoding="utf-8").strip(), "```", ""]
+        lines += ["## Dependency setup", "", "```json", inst.read_text(encoding="utf-8").strip(), "```", ""]
     net = out / "net.txt"
     if net.exists():
-        lines += ["## 网络", "", "```", net.read_text(encoding="utf-8").strip(), "```", ""]
-    lines += ["## 步骤", "", "| 步骤 | 结果 | 秒 | 备注 |", "|---|---|---|---|"]
+        lines += ["## Network", "", "```", net.read_text(encoding="utf-8").strip(), "```", ""]
+    lines += ["## Steps", "", "| Step | Status | Seconds | Details |", "|---|---|---|---|"]
     for name, r in steps.rows.items():
         note = r.get("error") or (json.dumps(r["result"], ensure_ascii=False) if "result" in r else "")
-        lines.append(f"| {name} | {'✔' if r['ok'] else '✘'} | {r['seconds']} | {note[:300]} |")
+        lines.append(f"| {name} | {'Passed' if r['ok'] else 'Failed'} | {r['seconds']} | {note[:300]} |")
     tr = steps.rows.get("train", {}).get("result")
     if tr:
-        lines += ["", "## 训练负载", "",
-                  f"- num_envs {tr['num_envs']} · threads {tr['threads']} · SPS {tr['sps']}",
-                  f"- 分阶段占比：{json.dumps(tr['phase_frac'], ensure_ascii=False)}",
-                  f"- 平均负载：{json.dumps(tr['load'], ensure_ascii=False)}",
-                  "- 图：`train/plots/load.png`（CPU / GPU / 显存 / 功耗随时间）、`train/plots/*.png`（训练指标）",
-                  "- 原始数据：`train/perf.jsonl`（每秒一行负载 + 分阶段计时）、`train/metrics.jsonl`、`bench/bench.json`"]
+        lines += ["", "## Training workload", "",
+                  f"- {tr['num_envs']} environments, {tr['threads']} threads, {tr['sps']} frames/s",
+                  f"- Time by phase {json.dumps(tr['phase_frac'], ensure_ascii=False)}",
+                  f"- Mean load {json.dumps(tr['load'], ensure_ascii=False)}",
+                  "- `train/plots/load.png` shows CPU load, GPU load, VRAM, and power over time. Other plots show training metrics.",
+                  "- `train/perf.jsonl` contains per-second load samples and phase timings. See also `train/metrics.jsonl` and `bench/bench.json`."]
     (out / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -204,10 +206,10 @@ def pack(out: Path) -> Path:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m stgtrain.probe")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--minutes", type=float, default=20.0, help="总时长预算（分钟，不含安装）")
+    ap.add_argument("--minutes", type=float, default=20.0, help="Time budget in minutes, excluding setup")
     ap.add_argument("--config", type=Path, default=REPO_ROOT / "configs" / "probe.toml")
     ap.add_argument("--min-train-minutes", type=float, default=3.0)
-    ap.add_argument("--no-adapt", action="store_true", help="不按有无 CUDA 改 bench 网格 / compile（测试用）")
+    ap.add_argument("--no-adapt", action="store_true", help="Keep the configured benchmark and compilation settings for testing")
     ap.add_argument("--skip-gpucheck", action="store_true")
     a = ap.parse_args(argv)
     out = a.out
@@ -233,8 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     write_summary(out, steps)
     dst = pack(out)
     ok = all(r["ok"] for r in steps.rows.values())
-    print(f"\n{'全部步骤通过' if ok else '有步骤失败（见 SUMMARY.md）'}。结果包：{dst}")
-    print("把这个文件发回来即可。")
+    print(f"\n[probe] {'All steps passed' if ok else 'Some steps failed. See SUMMARY.md.'} | Results archive {dst}")
     return 0 if ok else 1
 
 

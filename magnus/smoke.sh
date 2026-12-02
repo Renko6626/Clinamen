@@ -18,5 +18,5 @@ import magnus
 
 secret = magnus.custody_file(sys.argv[1], expire_minutes=240)
 Path(os.environ["MAGNUS_RESULT"]).write_text(secret + "\n", encoding="utf-8")
-print("结果包已交给 Magnus File Custody；secret 见 Job Result", flush=True)
+print("[artifacts] Uploaded results to Magnus File Custody. See Job Result for the secret.", flush=True)
 PY

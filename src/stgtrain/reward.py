@@ -7,10 +7,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import torch
+from stgagent import consts as C
 from torch import Tensor
 
 from . import actions
-from .envwrap import RawObs, StepInfo
+from .envwrap import DIR_HOLD_NEVER, RawObs, StepInfo, TickObs
 from .registry import REWARD_TERMS
 
 FIELD_HALF_W, FIELD_H, DIST_NORM = 192.0, 448.0, 448.0
@@ -18,14 +19,16 @@ FIELD_HALF_W, FIELD_H, DIST_NORM = 192.0, 448.0, 448.0
 
 @dataclass
 class RewardContext:
-    prev: RawObs
-    cur: RawObs
+    prev: RawObs | TickObs
+    cur: RawObs | TickObs
     info: StepInfo
     gamma: float
     hold_radius: float
     quick_frames: int
     edge_margin: float
     action_source: str = "executed"
+    mask_free_position_terms: bool = False
+    free_intent: bool = False
 
     def action_info(self) -> tuple[Tensor, Tensor, Tensor | None]:
         if self.action_source == "request":
@@ -38,6 +41,16 @@ class RewardContext:
     @property
     def alive(self) -> Tensor:
         return (self.info.done == 0).to(torch.float32)
+
+    @property
+    def position_active(self) -> Tensor:
+        if not self.mask_free_position_terms:
+            return self.alive
+        if self.free_intent:
+            return torch.zeros_like(self.info.done, dtype=torch.float32)
+        if self.info.intent_mode is not None:
+            return ((self.info.done == 0) & (self.info.intent_mode != 2)).to(torch.float32)
+        return self.alive
 
     def dist_prev(self) -> Tensor:
         return (self.prev.player_xy - self.prev.target_xy).norm(dim=-1)
@@ -55,14 +68,18 @@ def death(ctx: RewardContext) -> Tensor:
 @REWARD_TERMS.register("follow_shaping")
 def follow_shaping(ctx: RewardContext) -> Tensor:
     """γ·Φ(s') − Φ(s)，Φ = −d/448。终局步记 0：cur 已是新局，且令终态 Φ=0 会让「远离时死亡」白赚。"""
+    if ctx.mask_free_position_terms and ctx.free_intent:
+        return torch.zeros_like(ctx.info.done, dtype=torch.float32)
     phi_prev = -ctx.dist_prev() / DIST_NORM
     phi_next = -ctx.dist_next() / DIST_NORM
-    return (ctx.gamma * phi_next - phi_prev) * ctx.alive
+    return (ctx.gamma * phi_next - phi_prev) * ctx.position_active
 
 
 @REWARD_TERMS.register("hold")
 def hold(ctx: RewardContext) -> Tensor:
-    return (ctx.dist_next() < ctx.hold_radius).to(torch.float32) * ctx.alive
+    if ctx.mask_free_position_terms and ctx.free_intent:
+        return torch.zeros_like(ctx.info.done, dtype=torch.float32)
+    return (ctx.dist_next() < ctx.hold_radius).to(torch.float32) * ctx.position_active
 
 
 @REWARD_TERMS.register("segment_survived")
@@ -97,6 +114,17 @@ def shift_toggle(ctx: RewardContext) -> Tensor:
     return actions.key_changes(prev, cur)[1].to(torch.float32)
 
 
+@REWARD_TERMS.register("quick_shift")
+def quick_shift(ctx: RewardContext) -> Tensor:
+    """低速位两次切换之间不超过 quick_frames 世界帧；首切不罚。"""
+    held = ctx.info.request_shift_hold if ctx.action_source == "request" else ctx.info.shift_hold
+    if held is None:
+        return torch.zeros_like(ctx.alive)
+    prev, cur, _ = ctx.action_info()
+    changed = ((prev ^ cur) & C.BTN_SLOW) != 0
+    return (changed & (held < DIR_HOLD_NEVER) & (held <= ctx.quick_frames)).to(torch.float32)
+
+
 @REWARD_TERMS.register("edge_hug")
 def edge_hug(ctx: RewardContext) -> Tensor:
     m = ctx.edge_margin
@@ -119,10 +147,19 @@ class RewardFn:
         self.quick_frames = int(cfg["reward"]["quick_frames"])
         self.edge_margin = float(cfg["reward"]["edge_margin"])
         self.action_source = cfg["reward"].get("action_source", "executed")
+        self.mask_free_position_terms = bool(cfg["reward"].get("mask_free_position_terms", False))
+        self.free_intent = cfg["intent"]["name"] == "follow_player_v1"
 
-    def __call__(self, prev: RawObs, cur: RawObs, info: StepInfo) -> tuple[Tensor, dict[str, Tensor]]:
+    @property
+    def supports_compact_ticks(self) -> bool:
+        # Match functions, not registry names: custom terms may read entity tables.
+        builtins = (death, follow_shaping, hold, segment_survived, key_press,
+                    quick_change, shift_toggle, quick_shift, edge_hug)
+        return all(any(fn is builtin for builtin in builtins) for fn in self.fns.values())
+
+    def __call__(self, prev: RawObs | TickObs, cur: RawObs | TickObs, info: StepInfo) -> tuple[Tensor, dict[str, Tensor]]:
         ctx = RewardContext(prev, cur, info, self.gamma, self.hold_radius, self.quick_frames, self.edge_margin,
-                            self.action_source)
+                            self.action_source, self.mask_free_position_terms, self.free_intent)
         raw = {name: fn(ctx) for name, fn in self.fns.items()}
         total = torch.zeros_like(info.done, dtype=torch.float32)
         for name, value in raw.items():

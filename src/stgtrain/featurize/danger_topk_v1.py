@@ -43,15 +43,22 @@ class DangerTopKV1:
         self.horizon = float(f["horizon"])
         self.d_max = float(f["d_max"])
         self.hold_r = float(cfg["reward"]["hold_radius"])
+        self.use_target_valid = f.get("target_valid", False)
+        if self.use_target_valid:
+            self.F_COND = 5
+        self.omit_density = False
         self.density_enabled = not (cfg["model"]["name"] == "set_attn_v3"
                                    and cfg["model"].get("density_enabled", True) is False)
 
     def spec(self) -> dict[str, tuple[int, ...]]:
-        return {
+        spec = {
             "bullets": (self.kb, self.F_BULLET), "bullets_mask": (self.kb,),
             "enemies": (self.ke, self.F_ENEMY), "enemies_mask": (self.ke,),
             "density": (2, GRID_H, GRID_W), "player": (self.F_PLAYER,), "cond": (self.F_COND,),
         }
+        if self.omit_density:
+            spec.pop("density")
+        return spec
 
     def player_velocity(self, obs: RawObs) -> Tensor:
         d = obs.target_xy - obs.player_xy
@@ -92,9 +99,10 @@ class DangerTopKV1:
                 ed.unsqueeze(-1), et.unsqueeze(-1), _gather(obs.enemies[..., 3:4], eidx),
             ], dim=-1) * esel.unsqueeze(-1)
 
-        with maybe_phase(timer, "feat_density"):
-            density = self._density(obs, pb, n, dev) if self.density_enabled else torch.zeros(
-                n, 2, GRID_H, GRID_W, device=dev)
+        if not self.omit_density:
+            with maybe_phase(timer, "feat_density"):
+                density = self._density(obs, pb, n, dev) if self.density_enabled else torch.zeros(
+                    n, 2, GRID_H, GRID_W, device=dev)
 
         with maybe_phase(timer, "feat_player_cond"):
             player = torch.stack([obs.player_xy[:, 0] / 192.0, obs.player_xy[:, 1] / 192.0,
@@ -102,8 +110,15 @@ class DangerTopKV1:
             d = obs.target_xy - obs.player_xy
             dn = d.norm(dim=-1)
             cond = torch.stack([d[:, 0] / 192.0, d[:, 1] / 192.0, dn / 448.0, (dn < self.hold_r).to(torch.float32)], dim=-1)
+            if self.use_target_valid:
+                if obs.target_valid is None:
+                    raise ValueError("featurize.target_valid requires RawObs.target_valid")
+                valid = obs.target_valid[:, None]
+                cond = torch.cat([torch.where(valid, cond, 0.0), valid.to(cond.dtype)], dim=-1)
         out = {"bullets": bullets, "bullets_mask": bsel, "enemies": enemies, "enemies_mask": esel,
-               "density": density, "player": player, "cond": cond}
+               "player": player, "cond": cond}
+        if not self.omit_density:
+            out["density"] = density
         out.update(self.extra_bullet_features(obs, pb, idx, bsel))
         return out
 

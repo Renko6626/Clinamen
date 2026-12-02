@@ -9,6 +9,8 @@ from .registry import INTENTS
 
 @INTENTS.register("lower_half_uniform_v1")
 class LowerHalfUniform:
+    BLOCK = 64
+
     def __init__(self, cfg: dict, num_envs: int, device: torch.device, seed: int):
         c = cfg["intent"]
         m = float(c["margin"])
@@ -20,16 +22,24 @@ class LowerHalfUniform:
         self.gen.manual_seed(int(seed) % (2**63))
         self.target = torch.zeros(self.n, 2, device=device)
         self.countdown = torch.zeros(self.n, dtype=torch.int64, device=device)
+        self._sample_pos = self.BLOCK
+        self._xy_buf: Tensor | None = None
+        self._cd_buf: Tensor | None = None
         self.reset_all()
 
     def _sample(self) -> tuple[Tensor, Tensor]:
-        # 每次都为全部 env 抽样再按掩码取用：随机数消耗与掩码无关，保证可复现。
-        u = torch.rand(self.n, 2, generator=self.gen, device=self.device)
-        xy = torch.stack(
-            [self.x_lo + u[:, 0] * (self.x_hi - self.x_lo), self.y_lo + u[:, 1] * (self.y_hi - self.y_lo)], dim=-1
-        )
-        cd = torch.randint(self.lo, self.hi + 1, (self.n,), generator=self.gen, device=self.device)
-        return xy, cd
+        # 分块预抽 64 步，避免每世界帧都发射独立 RNG 与拼接算子；随机数消耗仍与掩码无关，保持可复现。
+        if self._sample_pos >= self.BLOCK or self._xy_buf is None or self._cd_buf is None:
+            u = torch.rand(self.BLOCK, self.n, 2, generator=self.gen, device=self.device)
+            u[..., 0].mul_(self.x_hi - self.x_lo).add_(self.x_lo)
+            u[..., 1].mul_(self.y_hi - self.y_lo).add_(self.y_lo)
+            self._xy_buf = u
+            self._cd_buf = torch.randint(self.lo, self.hi + 1, (self.BLOCK, self.n),
+                                         generator=self.gen, device=self.device)
+            self._sample_pos = 0
+        k = self._sample_pos
+        self._sample_pos = k + 1
+        return self._xy_buf[k], self._cd_buf[k]
 
     def reset_all(self) -> None:
         self.target, self.countdown = self._sample()
@@ -69,13 +79,28 @@ class MixedIntent(LowerHalfUniform):
         if p.min() < 0 or p.sum() <= 0:
             raise ValueError(f"intent.mix 须非负且和 > 0，得 {mix}")
         self.p = (p / p.sum()).to(device)
+        self.cdf = self.p.cumsum(0).to(torch.float32)
         self.env_p: Tensor | None = None
+        self.env_cdf: Tensor | None = None
         self.mode = torch.zeros(int(num_envs), dtype=torch.int64, device=device)
+        self._mode_pos = self.BLOCK
+        self._mode_u_buf: Tensor | None = None
         super().__init__(cfg, num_envs, device, seed)
 
     def _sample_modes(self) -> Tensor:
-        p = self.p.expand(self.n, -1) if self.env_p is None else self.env_p
-        return torch.multinomial(p, 1, replacement=True, generator=self.gen).squeeze(-1)
+        # 逆 CDF 采样 + 分块预抽，替代每帧 float64 torch.multinomial 的高启动开销，分布严格一致。
+        if self._mode_pos >= self.BLOCK or self._mode_u_buf is None:
+            self._mode_u_buf = torch.rand(self.BLOCK, self.n, generator=self.gen, device=self.device)
+            self._mode_pos = 0
+        u = self._mode_u_buf[self._mode_pos]
+        self._mode_pos += 1
+        if self.env_cdf is None:
+            return (u >= self.cdf[0]).to(torch.int64) + (u >= self.cdf[1]).to(torch.int64)
+        return (u >= self.env_cdf[:, 0]).to(torch.int64) + (u >= self.env_cdf[:, 1]).to(torch.int64)
+
+    @property
+    def target_valid(self) -> Tensor:
+        return self.mode != 2
 
     def set_start_mixes(self, mixes: list[dict[str, float]]) -> None:
         """训练专用起点表，不进入目标点、观测或 reward。"""
@@ -84,9 +109,11 @@ class MixedIntent(LowerHalfUniform):
         rows = [Card(str(i), Path(), {"laser_intent_mix": mix}).laser_intent_mix for i, mix in enumerate(mixes)]
         table = torch.tensor([[row[k] for k in self.MODES] for row in rows], dtype=torch.float64, device=self.device)
         self.start_p = table / table.sum(dim=1, keepdim=True)
+        self.start_cdf = self.start_p.cumsum(dim=1).to(torch.float32)
 
     def use_start_indices(self, indices: Tensor) -> None:
         self.env_p = self.start_p[indices]
+        self.env_cdf = self.start_cdf[indices]
 
     def _refresh(self, mask: Tensor) -> None:
         """只换目标点，**不换模式**——跟点档的定期刷新走这条；锚点/自由档拿 NEVER 倒计时。"""

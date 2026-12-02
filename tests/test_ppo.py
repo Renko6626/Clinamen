@@ -81,6 +81,72 @@ def test_rollout_and_train_step_on_cpu():
         assert torch.equal(a.data, b.data)
 
 
+def _recurrent_setup(**ppo):
+    cfg = small_cfg(
+        env={"max_frames": 5, "warmup_max": 0},
+        featurize={"name": "danger_topk_v8", "frame": "static", "dt": False, "k_lasers": 8},
+        model={"name": "set_attn_mq_gru", "joint_sa_layers": 1},
+        ppo={"num_steps": 8, "num_minibatches": 4, "update_epochs": 2, **ppo},
+    )
+    images = compile_cards(discover(FIXTURES / "cards"))
+    envw = EnvWrapper(cfg, images, [stg_rl.Start("example_ring", 0, 2)], CPU, seed=4)
+    feat = FEATURIZERS.get("danger_topk_v8")(cfg)
+    ppo = PPO(cfg, lambda: MODELS.get("set_attn_mq_gru")(cfg, feat.spec()), CPU)
+    rf = RewardFn(cfg)
+    tr = EpisodeTracker(envw.n, CPU, list(rf.terms), 24.0, 16.0, 1, 300)
+    return envw, feat, ppo, rf, tr
+
+
+def test_recurrent_rollout_matches_sequence_across_rollouts_and_resets():
+    torch.manual_seed(0)
+    envw, feat, ppo, rf, tr = _recurrent_setup()
+    model = ppo.agent_inference.model
+    obs, first, bootstrap = ppo.rollout(envw, feat, rf, tr, None, envw.reset())
+    _, second, _ = ppo.rollout(envw, feat, rf, tr, None, obs)
+
+    assert first["episode_starts"][0].all()
+    assert first["episode_starts"][1:].any()
+    assert torch.equal(second["episode_starts"][0], first["dones"][-1] != 0)
+    assert (~second["episode_starts"][0]).any()
+    for batch in (first, second):
+        assert batch.batch_size == (8, envw.n)
+        assert batch["initial_state"].shape == (envw.n, 128)
+        assert batch["initial_state"].dtype == torch.float32 and not batch["initial_state"].requires_grad
+        assert torch.equal(batch["episode_starts"][1:], batch["dones"][:-1] != 0)
+        logits, values, h = model.forward_sequence(batch["feats"], batch["initial_state"], batch["episode_starts"])
+        logprobs = torch.distributions.Categorical(logits=logits).log_prob(batch["actions"])
+        torch.testing.assert_close(batch["logprobs"], logprobs, atol=1e-5, rtol=1e-5)
+        torch.testing.assert_close(batch["vals"], values, atol=1e-5, rtol=1e-5)
+        if batch is first:
+            continuing = ~second["episode_starts"][0]
+            torch.testing.assert_close(second["initial_state"][continuing], h[continuing], atol=1e-5, rtol=1e-5)
+    torch.testing.assert_close(second["vals"][0], bootstrap)
+
+    _, reset, _ = ppo.rollout(envw, feat, rf, tr, None, envw.reset())
+    assert reset["episode_starts"][0].all()
+    assert not reset["initial_state"].any()
+
+
+def test_recurrent_minibatches_match_rollout_and_update_gru():
+    torch.manual_seed(0)
+    envw, feat, ppo, rf, tr = _recurrent_setup(anneal_lr=False)
+    _, batch, nv = ppo.rollout(envw, feat, rf, tr, None, envw.reset())
+    weight = ppo.agent.model.gru.weight_hh
+    before = weight.detach().clone()
+    lr = ppo.optimizer.param_groups[0]["lr"]
+    original_lr = lr.item()
+    lr.zero_()
+    stats = ppo.train_step(batch.clone(), nv, 1, 2)
+    assert abs(stats["old_approx_kl"]) < 1e-5
+    assert stats["clipfrac"] == 0.0
+    assert torch.equal(weight, before)
+
+    lr.fill_(original_lr)
+    stats = ppo.train_step(batch, nv, 2, 2)
+    assert 0.0 < stats["gn"] < float("inf")
+    assert not torch.equal(weight, before)
+
+
 def test_density_disabled_rollout_does_not_cache_grid_and_can_update():
     cfg = small_cfg(env={"cards_dir": str(FIXTURES / "laser_cards")},
                     featurize={"name": "danger_topk_v8", "frame": "static", "dt": False, "k_lasers": 8},

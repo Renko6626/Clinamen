@@ -37,6 +37,22 @@ class Curriculum:
             raise ValueError("curriculum.laser_indices 超出起点范围")
         self.fail = np.full(self.n, 0.5, dtype=np.float64)
         self.seen = np.zeros(self.n, dtype=np.int64)
+        self.applied_weights = [1.0] * self.n
+
+    def state_dict(self, starts: list[str]) -> dict:
+        return {"starts": list(starts), "fail": self.fail.tolist(), "seen": self.seen.tolist(),
+                "applied_weights": list(self.applied_weights)}
+
+    def load_state_dict(self, state: dict, starts: list[str]) -> None:
+        if state["starts"] != starts:
+            raise ValueError("checkpoint 的课程起点身份或顺序与当前卡池不一致")
+        fail = np.asarray(state["fail"], dtype=np.float64)
+        seen = np.asarray(state["seen"], dtype=np.int64)
+        weights = np.asarray(state["applied_weights"], dtype=np.float64)
+        if any(a.shape != (self.n,) for a in (fail, seen, weights)):
+            raise ValueError("checkpoint 的课程状态长度与起点数不一致")
+        self.fail, self.seen = fail, seen
+        self.applied_weights = weights.tolist()
 
     def observe(self, records: list[dict]) -> None:
         """吃一轮 rollout 结束的局；`record["start"]` 是起点下标，`done == 1` 为死亡。"""

@@ -17,7 +17,7 @@ while [[ $# -gt 0 ]]; do
     if [[ $1 == -- ]]; then shift; MAGNUS_TRAIN_ARGS=("$@"); break; fi
     specs+=("$1"); shift
 done
-(( ${#specs[@]} > 0 )) || { echo '用法：bash magnus/train-multi.sh 配置:名字[:种子] … [-- 训练器参数]' >&2; exit 2; }
+(( ${#specs[@]} > 0 )) || { echo 'Usage: bash magnus/train-multi.sh CONFIG:NAME[:SEED] ... [-- TRAINER_ARGS]' >&2; exit 2; }
 
 out_dir="runs/multi-${MAGNUS_JOB_ID:-local}"
 threads=${THREADS:-$(magnus_threads_for "${#specs[@]}")}
@@ -29,15 +29,15 @@ on_exit() {
     trap - EXIT TERM INT
     magnus_stop_runs
     if [[ -d $out_dir ]]; then
-        magnus_pack_upload "$out_dir" || echo '结果包上传失败' >&2
+        magnus_pack_upload "$out_dir" || echo '[artifacts] Upload failed' >&2
     fi
     exit "$rc"
 }
 trap on_exit EXIT
-trap 'echo "收到 SIGTERM，停止训练并打包已有结果" >&2; exit 0' TERM INT
+trap 'echo "[train] Termination requested. Stopping training and archiving available results." >&2; exit 0' TERM INT
 
 magnus_launch_runs "$out_dir" "$threads" "${specs[@]}"
 failed=0
 magnus_wait_runs || failed=$?
 MAGNUS_PIDS=()
-(( failed == 0 )) || { echo "$failed 条训练失败" >&2; exit 1; }
+(( failed == 0 )) || { echo "[train] Failed runs: $failed" >&2; exit 1; }

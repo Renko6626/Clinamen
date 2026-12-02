@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-from .actions import ACTION_TABLE_VERSION
+from .actions import policy_table_version
 
 FORMAT = 1
 
@@ -15,7 +15,7 @@ def save_checkpoint(path, *, ppo, update: int, env_steps: int, cfg: dict, extra:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "format": FORMAT, "action_table_version": ACTION_TABLE_VERSION,
+        "format": FORMAT, "action_table_version": policy_table_version(cfg),
         "update": int(update), "env_steps": int(env_steps), "cfg": cfg,
         "model_name": cfg["model"]["name"], "featurizer_name": cfg["featurize"]["name"],
         "state": ppo.state_dict(),
@@ -32,8 +32,12 @@ def load_checkpoint(path, map_location="cpu") -> dict:
     ck = torch.load(path, map_location=map_location, weights_only=False)
     if ck.get("format") != FORMAT:
         raise ValueError(f"checkpoint 格式 {ck.get('format')} ≠ {FORMAT}")
-    if ck.get("action_table_version") != ACTION_TABLE_VERSION:
-        raise ValueError(f"checkpoint 的动作表版本 {ck.get('action_table_version')} ≠ 当前 {ACTION_TABLE_VERSION}")
+    expected = policy_table_version(ck.get("cfg", {}))
+    if ck.get("action_table_version") != expected:
+        raise ValueError(f"checkpoint 的动作表版本 {ck.get('action_table_version')} 与配置要求的 {expected} 不符")
+    # Checkpoints saved before configurable evaluation precision used FP32.
+    if "cfg" in ck:
+        ck["cfg"].setdefault("eval", {}).setdefault("precision", "fp32")
     return ck
 
 
