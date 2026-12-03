@@ -1,0 +1,14 @@
+verified = true
+title = "Stage 1 道中 第3波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1 道中 MainSub02：2×GirlC01(HP1000) + 6 对 Phantom01(HP400)"
+source_ref = "st01.ecl.txt:1016-1065; 447-471, 473-528 (GirlC01); 1255-1273, 1275-1324 (Phantom01)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1860
+original_time_limit = 1740
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲一次；源t0≈卡帧122。无源时限，1740为独立练习预算估计。控制敌(0,0)无敌禁体碰；真实敌保留源16/12(女)与14/8(幻)判定、无额外无敌。动物灵系统及其自然后果已批准省略；死亡无回调，击破即停该敌发射，已发弹保留。Phantom 发弹方向=自机狙+敌人运动角(FINAL_ANGLE)。"
+force_enemy_invulnerable_by_default = false

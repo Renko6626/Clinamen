@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 关底第一符 石符「ストーンウッズ」"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，关底第一符 BossCard1（练习直达，源 st01bs.ecl.txt:292-435）"
+source_ref = "st01bs.ecl.txt:292-435"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入1920；源1800帧从缓冲后起算。母石按源 DELETE 时点由 xform set_life 回收，GOTO 计数 b 外另发首次 SHOOT（b+1 发）。源/卡帧关系与差异见 report.md。"

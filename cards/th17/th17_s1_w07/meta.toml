@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 第 7 波（提前击破中Boss奖励编队）"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，st01.ecl MainSub06 奖励编队；入口与切分见任务单"
+source_ref = "st01.ecl.txt:1134-1158"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2210
+original_time_limit = 2090
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无原生超时的道中段，original_time_limit 为练习预算估计；120 帧开场缓冲只加一次，源/卡帧关系与已接受差异见 report.md"

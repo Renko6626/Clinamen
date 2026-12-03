@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 第 6 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1 道中，MainSub05/MainSub05b：左右各 8 对 HP120 妖精"
+source_ref = "st01.ecl.txt:1101-1132；精灵 384-390、58-133"
+ranks = [0, 3]
+marks = [0]
+time_limit = 750
+original_time_limit = 630
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗 630 帧 + 120 帧开场缓冲；Easy 不进入攻击子程序；源/卡帧关系与已接受差异见 report.md"

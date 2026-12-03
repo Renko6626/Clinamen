@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 第 2 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，道中波次 MainSub01（三组各两只 Phantom01）"
+source_ref = "st01.ecl.txt:996-1014,1255-1273,1275-1324"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1560
+original_time_limit = 1440
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无计时；1440为本道中段的练习预算估计，非原生计时。120帧外壳、源/卡帧换算及已接受差异见 report.md"

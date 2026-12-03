@@ -1,0 +1,14 @@
+verified = true
+title = "Stage 1 道中 第 9 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，道中波次 MainSub08 与并行 MainSub08b（双侧 8 对 Red/Blue A01 + 双侧 GirlB01 尾敌，共 36 次创建）"
+source_ref = "st01.ecl.txt:1188-1220,789-795,384-390,315-321,58-74,76-133"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1520
+original_time_limit = 1400
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+force_enemy_invulnerable_by_default = false
+notes = "源无计时；1400为自波首到末对尾部攻击时长的本地估计，不作为原生时钟。120帧外壳与源/卡帧换算见 report.md"

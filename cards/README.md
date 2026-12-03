@@ -8,6 +8,7 @@ cards/
   th14/<卡ID>/       东方辉针城训练卡
   th15/<卡ID>/       东方绀珠传训练卡
   th16/<卡ID>/       东方天空璋训练卡
+  th17/<卡ID>/       东方鬼形兽转写卡
   th18/<卡ID>/       东方虹龙洞转写卡
   synthetic/<卡ID>/ 合成变体与从零设计的练习卡
 ```
@@ -36,10 +37,11 @@ card_filter = { sources = ["th06", "synthetic"] }
 | TH14 | 124 | 0 |
 | TH15 | 128 | 0 |
 | TH16 | 110 | 0 |
+| TH17 | 14 | 14 |
 | TH18 | 110 | 6 |
 | synthetic | 50 | 50 |
 
-因此 verified 池实际启用219张，full 池启用685张；两者都扣除3张暂停合成卡。
+全库 702 张，其中 verified 236 张。扣除 3 张暂停合成卡，verified 启用 233 张，full 启用 699 张。TH17 的收录与搁置边界见[本作指南](../transcribe/th17/README.md)。
 
 `card_filter` 可用 `sources`、`tags`、`ids`、`exclude_synthetic_kinds` 四个字符串列表；空列表不限制，tags为全部匹配。只选TH18可写 `sources=["th18"]`；指定tags/ids时须同步选择该卡集合适用的评测清单。旧T2–T4配置用 `exclude_synthetic_kinds=["laser_specialist"]` 保持只加30张变体的范围；T5及后续混合配置包括17张启用的专项卡。默认配置加载整个 verified 池。
 

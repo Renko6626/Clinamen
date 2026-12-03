@@ -1,6 +1,8 @@
 # 项目背景
 
-Clinamen 是**东方 Project（Touhou Project）2D 纵向弹幕射击游戏 AI** 的强化学习研究与训练仓，覆盖 TH06／TH14／TH15／TH16／TH18 五作的关卡与符卡模拟训练，以及面向游戏自动游玩插件的 ONNX 导出。稳定工作约定见根目录 [AGENTS.md](../../AGENTS.md)，当前研究安排见[下一步](../next-steps.md)。
+最后核对：2026-12-04（项目覆盖范围）。
+
+Clinamen 是**东方 Project（Touhou Project）2D 纵向弹幕射击游戏 AI** 的强化学习研究与训练仓，覆盖 TH06／TH14／TH15／TH16／TH17／TH18 六作的关卡与符卡模拟训练，以及面向游戏自动游玩插件的 ONNX 导出。稳定工作约定见根目录 [AGENTS.md](../../AGENTS.md)，当前研究安排见[下一步](../next-steps.md)。
 
 ## 仓库分工
 

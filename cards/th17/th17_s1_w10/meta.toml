@@ -1,0 +1,14 @@
+verified = true
+title = "TH17 Stage 1 道中 第 10 波（GirlD02 三体）"
+source = "th17"
+origin = "TH17 v1.00b Stage 1 MainSub09 (st01.ecl.txt:1222-1233) + GirlD02/GirlD02_at (710-787)"
+source_ref = "st01.ecl.txt:1222-1233,710-731,733-787,1422-1432"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 740
+original_time_limit = 620
+tags = ["ring", "spiral", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立时限；620=MainSub09 100+60 返回后 main wait460 清场，time_limit 另含 120 帧缓冲。三体 HP2400 无源 setInvuln。动物灵/掉落省略。差异见 report.md"

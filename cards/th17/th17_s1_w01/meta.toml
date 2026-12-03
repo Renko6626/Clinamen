@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 第 1 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1 道中第 1 波；MainSub00/MainSub00b（st01.ecl.txt:962-994）"
+source_ref = "st01.ecl.txt:962-994,58-133"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1520
+original_time_limit = 1400
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生超时，original_time_limit 为道中练习预算估计；左右异步编队共 7+1 与 8 对+1，帧关系见 report.md"

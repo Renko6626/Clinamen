@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 第 5 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，MainSub04 道中波次"
+source_ref = "st01.ecl.txt:1073-1099"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1730
+original_time_limit = 1610
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲在段内；四对 Phantom01(HP400) + 三只 GirlC02(HP2000)；末对按 x=±64 求角、在 x=±144 出生；动物灵与掉落省略。源/卡帧关系与差异见 report.md"

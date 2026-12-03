@@ -62,7 +62,7 @@ def test_lint_dir_name(tmp_path):
     assert any("目录名" in e for e in lint_errs(make_card(tmp_path, name="orig_ring")))
 
 
-@pytest.mark.parametrize("source", ["th14", "th15", "th16", "th18"])
+@pytest.mark.parametrize("source", ["th14", "th15", "th16", "th17", "th18"])
 @pytest.mark.parametrize("suffix", ["s1_w01", "s1_mb1", "s6_b12", "s7_b1"])
 def test_lint_modern_ids(tmp_path, source, suffix):
     assert lint_errs(make_card(tmp_path, name=f"{source}_{suffix}", source=f'"{source}"')) == []
@@ -90,6 +90,7 @@ def test_lint_invalid_modern_id(tmp_path, name):
     ("th14", 3500, True), ("th14", 65535, True), ("th14", 65536, False),
     ("th15", 3500, True), ("th15", 65535, True), ("th15", 65536, False),
     ("th16", 3500, True), ("th16", 65535, True), ("th16", 65536, False),
+    ("th17", 65535, True), ("th17", 65536, False),
     ("th18", 65535, True), ("th18", 65536, False), ("th18", 0, False),
 ])
 def test_time_limit_by_source(tmp_path, source, limit, valid):
@@ -132,7 +133,7 @@ def test_peak_policy_keeps_pool_exhaustion_error(tmp_path, monkeypatch, source, 
 
 
 @pytest.mark.skipif(not HAS_HARNESS, reason="没有 stg-engine release harness")
-@pytest.mark.parametrize("source", ["th14", "th15", "th16", "th18"])
+@pytest.mark.parametrize("source", ["th14", "th15", "th16", "th17", "th18"])
 def test_modern_cli_all_layers_with_native_bullets(tmp_path, source):
     """自写合成卡验证新词表、旧预算之外的运行和 JSON；不冒充原作转写。"""
     d = make_card(tmp_path, name=f"{source}_s1_w01", source=f'"{source}"', ranks="[0, 0]", time_limit="3500")
@@ -250,7 +251,9 @@ def test_registry_and_dispatch_boundaries(tmp_path):
         uid = f"{source}_s1_b1"
         assert source_of(uid) == source
         assert Card(uid, tmp_path, {"source": source}).data_kind == "original"
-    for uid in ("th17_s1_b1", "th15_s7_w4", "th18_s7_mb2"):
+    assert "th17" in ORIGINAL_SOURCES
+    check_task("th17_s1_b1", tmp_path)
+    for uid in ("th19_s1_b1", "th15_s7_w4", "th17_s1_b04", "th18_s7_mb2"):
         with pytest.raises(ValueError):
             check_task(uid, tmp_path)
     card = tmp_path / "th14/th14_s1_w01"

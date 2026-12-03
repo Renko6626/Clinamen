@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 中 Boss 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，中 Boss MBoss（st01mbs）"
+source_ref = "st01.ecl.txt:1422-1429; st01mbs.ecl.txt:6-39,41-72,74-195,255-324,326-395"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1560
+original_time_limit = 1440
+tags = ["ring", "aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "TIME_LIMIT=1440源超时+120练习缓冲；源入场100帧移动与40+80等待保留。Phantom死亡回调仅递增GI0，GI0只影响已省略的掉落分支。详情见report.md。"

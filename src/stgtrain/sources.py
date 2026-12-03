@@ -3,7 +3,7 @@
 import re
 
 # TH06 的 3000 帧是现有练习限制；现代作使用引擎的 u16 计时字段。
-_TIME_LIMITS = {"th06": 3000, "th14": 65535, "th15": 65535, "th16": 65535, "th18": 65535}
+_TIME_LIMITS = {"th06": 3000, "th14": 65535, "th15": 65535, "th16": 65535, "th17": 65535, "th18": 65535}
 ORIGINAL_SOURCES = tuple(_TIME_LIMITS)
 _CARD_ID = re.compile(r"(th\d{2})_s[1-7]_(?:w|mb|b)\d{1,2}", re.ASCII)
 

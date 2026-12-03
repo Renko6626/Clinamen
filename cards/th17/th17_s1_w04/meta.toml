@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 第 4 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1 MainSub03：中心 GirlD01 单只 2000 HP，父创建后立即返回"
+source_ref = "st01.ecl.txt:1067–1071,577–659"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1440
+original_time_limit = 1320
+tags = ["aimed", "ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲在段内；真实敌于缓冲后创建、自然下移出屏；E/N/H/L 四档路数×层数与速度见 report.md"

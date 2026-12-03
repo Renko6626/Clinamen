@@ -1,0 +1,14 @@
+verified = true
+title = "TH17 Stage 1 道中 第 8 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 1 MainSub07 / GirlC02 / Phantom01"
+source_ref = "st01.ecl.txt:1160-1186; GirlC02 530-554; GirlC02_at 556-575; Phantom01 1255-1273; Phantom01_at 1275-1324"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1730
+original_time_limit = 1610
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+force_enemy_invulnerable_by_default = false
+notes = "开场120帧缓冲；源时钟无本段超时，1610为道中练习预算估计。源/卡帧换算、椭圆与镜像差异见report.md"

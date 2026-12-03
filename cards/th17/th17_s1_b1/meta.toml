@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 关底 首段非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，关底 Boss1；入口 st01bs.ecl.txt:48-85"
+source_ref = "st01bs.ecl.txt:48-85 (deps Boss1_at:87-166); 入口状态 st01bs.ecl.txt:6-46"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["ring", "spiral", "random", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲+1800源中断窗口；等效可削HP 12000到零；源/卡帧关系与已接受差异见 report.md"

@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 关底第二非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 1，关底第二非符 Boss2"
+source_ref = "st01bs.ecl.txt:168-234,236-290"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 1800 帧；普通可削 HP 12000（14400−2400）；入口/帧关系与已接受差异见 report.md"

@@ -263,13 +263,16 @@ def test_repository_pools_have_expected_membership_and_extra_ranks():
     verified = configured_cards(dict(env, card_pool='verified'))
     assert configured_cards(env).keys() == full.keys()
     assert Counter(c.meta['source'] for c in full.values()) == {
-        'th06': 166, 'th14': 124, 'th15': 128, 'th16': 110, 'th18': 110, 'synthetic': 47}
+        'th06': 166, 'th14': 124, 'th15': 128, 'th16': 110, 'th17': 14, 'th18': 110, 'synthetic': 47}
     assert Counter(c.meta['source'] for c in verified.values()) == {
-        'th06': 166, 'th18': 6, 'synthetic': 47}
+        'th06': 166, 'th17': 14, 'th18': 6, 'synthetic': 47}
     assert {c.id for c in verified.values() if c.meta['source'] == 'th18'} == {
         'th18_s1_b2', 'th18_s1_b4', 'th18_s2_b2', 'th18_s2_b4', 'th18_s3_b2', 'th18_s5_b2'}
     assert set(verified) < set(full)
-    assert len(discover(env['cards_dir'], include_disabled=True)) == 688
+    th17_ids = {f'th17_s1_w{i:02}' for i in range(1, 11)}
+    th17_ids.update(f'th17_s1_{suffix}' for suffix in ('mb1', 'b1', 'b2', 'b3'))
+    assert {c.id for c in verified.values() if c.meta['source'] == 'th17'} == th17_ids
+    assert len(discover(env['cards_dir'], include_disabled=True)) == 702
     assert all(c.meta.get('force_enemy_invulnerable_by_default', False) is False
                for c in full.values() if c.data_kind == 'original')
     for suffix in ('b4', 'b15', 'b18', 'mb3'):
