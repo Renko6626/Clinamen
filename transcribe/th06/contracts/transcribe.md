@@ -19,13 +19,12 @@
 
 ### `card/<id>/main.ecl`（单文件）
 
-- **外壳照抄** mapping §13：波次卡用 §13.1（导演敌 + `phase_begin`），非符用 §13.2 改成 `phase_begin`，符卡用 `spell_begin`。
+- **现行外壳**遵循[可击破约定](../../contracts/killable.md)。mapping §13 的旧外壳仅供理解段组织，不照抄无敌、占位血量或固定结段条件。
 - `const TIME_LIMIT: int = <unit.json 的 time_limit>;`
-- **所有敌人**（boss、导演敌、每只小怪）第一句 `set_invuln(65535);`。小怪还要 `spawn oob_guard();`（§6.2）。
-  无敌是已批准的训练外壳要求，不在单卡任务重新论证。
+- 真实敌沿用源受击窗口，不加入训练专用全程无敌；导演敌仍需脚本保护并关闭体碰。小怪的自然退场按 §6.2 核对。
 - **激光**（单元里有 `laser_*` 时）：通读 mapping §14。四条最容易错：宽度写**原作值 / 2**；`laser_rotate` / `laser_offset`
   **逐帧照翻**成 `lz_rotate` / `lz_origin`（别自作主张改成 `lz_omega` / `lz_anchor`）；自机狙用 `laser(… 0bam …)` 后立刻 `lz_aim(lz, a)`；
-  原点 = 敌位置 + **当时生效的** `shoot_offset`。report 的「映射」表里每条激光单独一行，写清换算后的 `len / width / warn / active / fade`。
+  原点 = 敌位置 + **当时生效的** `shoot_offset`。报告按通用短格式记录必要差异和自检。
   自检用 `--at` 看「活激光」表核 state / timer / 角度（遵循通用作者的两次上限）。
 - **开场缓冲**：卡开始后 120 帧内不能有致命弹到达自机出生点 `(0, 384)` 附近。波次卡导演先 `wait(120)`；boss 段原文开场有移动 / 宣言前奏的通常够，不够就在开头补等待，并写进 report。
 - `start_label` 有值时：entry sub 里该时间点之前的是登场设置，只取位置 / 出弹口 / 边界这类状态，攻击从该时间点开始。
@@ -50,16 +49,7 @@ notes = "<一句话：近似 / 特殊处理>"
 
 ### `report.md`
 
-```markdown
-status: done            ← 或 blocked
-## 映射
-| 原文（sub:行 或 timeline 帧） | 卡里的位置 | 说明 |
-<!-- 动态变换注明原配置点、快照/绑定位置、参数共享范围和效果发生帧。 -->
-## 近似
-- 逐条列出所有与原作不一致的地方（取整以外）
-## 自检
-- 必要自检命令及结果、你用 --at 核过的帧（完整validate由脚本负责）
-```
+使用[通用作者约定](../../contracts/transcribe.md#交付)的短格式，不另写逐条映射表。
 
 **blocked**：原文用到了对照表标 skip-unit 的东西、或对照表里没有的指令、或确实表达不了（写清原因）。blocked 就不用硬写卡。
 

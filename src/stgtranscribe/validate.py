@@ -17,8 +17,11 @@ import tomllib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from stgtrain.sources import ORIGINAL_SOURCES, time_limit_for
+
 from . import config
 from . import units as U
+from . import shot_probe as probes
 
 ALLOWED_TAGS = {"aimed", "random", "ring", "spiral", "wall", "curve", "split", "stream", "dense", "fast", "mixed", "laser"}
 META_REQUIRED = {
@@ -26,8 +29,6 @@ META_REQUIRED = {
     "time_limit": int, "original_time_limit": int, "tags": list, "laser_approx": bool, "lower_half_blocked": bool,
 }
 PEAK_LIMIT = 1024
-# phase_begin / spell_begin 的引擎计时字段为 u16；现代作不套 TH06 练习时长上限。
-MODERN_MAX_TIME_LIMIT = 65535
 SEG_EARLIEST = U.OPENING_BUFFER
 SEG_SLACK = 60
 OPENING_FRAMES = 120
@@ -46,6 +47,7 @@ class Report:
     warnings: list[str] = field(default_factory=list)
     runs: dict = field(default_factory=dict)
     opening_death_rate: dict = field(default_factory=dict)
+    shot_probe: dict = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
@@ -59,7 +61,7 @@ def lint(card: Path) -> tuple[list[str], dict]:
     meta: dict = {}
     source = U.source_of(card.name)
     if source is None:
-        errs.append(f"目录名 {card.name!r} 不合 th06/th14/th15/th16/th18_s<关>_<w|mb|b><序号>")
+        errs.append(f"目录名 {card.name!r} 不合已注册作品的 <source>_s<关>_<w|mb|b><序号>")
     mp = card / "meta.toml"
     if not mp.exists():
         return errs + ["缺 meta.toml"], meta
@@ -77,8 +79,8 @@ def lint(card: Path) -> tuple[list[str], dict]:
     force_invulnerable = meta.get("force_enemy_invulnerable_by_default", False)
     if not isinstance(force_invulnerable, bool):
         errs.append("meta.toml 的 force_enemy_invulnerable_by_default 应为 bool")
-    if meta.get("source") not in ("th06", "th14", "th15", "th16", "th18"):
-        errs.append('meta.toml source 应为 "th06"、"th14"、"th15"、"th16" 或 "th18"')
+    if meta.get("source") not in ORIGINAL_SOURCES:
+        errs.append(f"meta.toml source 应为已注册原作：{', '.join(ORIGINAL_SOURCES)}")
     elif source is not None and meta["source"] != source:
         errs.append(f'meta.toml source 应为 "{source}"，与目录编号一致')
     r = meta.get("ranks")
@@ -87,8 +89,8 @@ def lint(card: Path) -> tuple[list[str], dict]:
     if meta.get("marks") not in ([0], None):
         errs.append("meta.toml marks 应为 [0]")
     tl = meta.get("time_limit")
-    max_time = MODERN_MAX_TIME_LIMIT if source in ("th14", "th15", "th16", "th18") else U.MAX_TIME_LIMIT
-    if isinstance(tl, int) and not (0 < tl <= max_time):
+    max_time = time_limit_for(source) if source else None
+    if max_time is not None and isinstance(tl, int) and not (0 < tl <= max_time):
         errs.append(f"time_limit {tl} 应在 (0, {max_time}]")
     if isinstance(meta.get("tags"), list) and (bad := set(meta["tags"]) - ALLOWED_TAGS):
         errs.append(f"tags 含未知标签 {sorted(bad)}")
@@ -153,6 +155,14 @@ def check_runs(report: Report, card: Path, meta: dict) -> None:
         if r["exit"] != 0:
             report.errors.append(f"rank {rank}: harness run 退出码 {r['exit']}（fault 或编译错误）\n{r.get('tail', '')}")
             continue
+        if r["peak_bullets"] is None:
+            report.errors.append(f"rank {rank}: harness did not report bullet peak")
+        needed = {"task_faults", "contract_viol", "pool_full", "hits_ovf", "events_ovf", "reqs_dropped"}
+        if missing := needed - r["diag"].keys():
+            report.errors.append(f"rank {rank}: harness missing diagnostics: {sorted(missing)}")
+        for key in needed - {"pool_full", "contract_viol"}:
+            if r["diag"].get(key, 0):
+                report.errors.append(f"rank {rank}: {key} {r['diag'][key]}")
         if meta["source"] == "th06" and (pk := r["peak_bullets"]) is not None and pk > PEAK_LIMIT:
             report.errors.append(f"rank {rank}: 弹峰值 {pk} > {PEAK_LIMIT}")
         if r["diag"].get("pool_full", 0):
@@ -214,7 +224,7 @@ def check_opening(report: Report, card: Path, meta: dict) -> None:
                                  f"{OPENING_MAX_DEATH_RATE:.0%}（开场缓冲不够）")
 
 
-def validate(card: Path, skip_rl: bool = False) -> Report:
+def validate(card: Path, skip_rl: bool = False, *, shot_probe: dict | None = None) -> Report:
     report = Report(card=str(card))
     errs, meta = lint(card)
     report.errors += errs
@@ -229,6 +239,12 @@ def validate(card: Path, skip_rl: bool = False) -> Report:
     check_runs(report, card, meta)
     if not skip_rl and not report.errors:
         check_opening(report, card, meta)
+        if not report.errors:
+            try:
+                report.shot_probe, errors = probes.probe(card, meta, shot_probe)
+                report.errors.extend(errors)
+            except (ValueError, OSError) as exc:
+                report.errors.append(f"shot_probe: {exc}")
     return report
 
 
@@ -237,6 +253,10 @@ def render(report: Report) -> str:
     for rank, r in sorted(report.runs.items()):
         lines.append(f"  rank {rank}: exit {r['exit']} · 弹峰值 {r['peak_bullets']} · 段结束 {r['seg_end']} · "
                      f"开场死亡率 {report.opening_death_rate.get(rank, '—')}")
+    for mode, result in report.shot_probe.get("modes", {}).items():
+        lines.append(f"  {mode}: {result['frames']}帧 · 命中 {result['shot_hits']} · 击破 {result['enemies_killed']} · "
+                     f"段结束 {result['segment_end']}")
+    lines += [f"  ⚠ {w}" for w in report.shot_probe.get("unproven", [])]
     lines += [f"  ✘ {e}" for e in report.errors]
     lines += [f"  ⚠ {w}" for w in report.warnings]
     return "\n".join(lines)
@@ -246,12 +266,19 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m stgtranscribe.validate")
     ap.add_argument("card", type=Path)
     ap.add_argument("--json", type=Path)
-    ap.add_argument("--skip-rl", action="store_true", help="跳过第 4b 层（开场安全）")
+    ap.add_argument("--skip-rl", action="store_true", help="跳过 RL 开场安全与实射探针")
+    ap.add_argument("--probe", type=Path, help="JSON source-based shot probe assertions")
     a = ap.parse_args(argv)
     if not a.card.is_dir():
         print(f"不是目录：{a.card}", file=sys.stderr)
         return 2
-    rep = validate(a.card, skip_rl=a.skip_rl)
+    if a.skip_rl and a.probe:
+        ap.error("--probe cannot be used with --skip-rl")
+    try:
+        spec = json.loads(a.probe.read_text(encoding="utf-8")) if a.probe else None
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
+    rep = validate(a.card, skip_rl=a.skip_rl, shot_probe=spec)
     print(render(rep))
     if a.json:
         a.json.write_text(json.dumps({**asdict(rep), "ok": rep.ok}, ensure_ascii=False, indent=2) + "\n",

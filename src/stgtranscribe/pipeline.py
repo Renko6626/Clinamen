@@ -1,6 +1,6 @@
 """TH06 input preparation and historical records. New writing/review uses stgtranscribe.runner.
 
-Commands: split, extract, sample, status, density, notes, usage, collect.
+Commands: split, extract, sample, status, density, notes, usage.
 Historical state.jsonl is retained; it is not the new runner state.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from . import extract as X
 from . import units as U
 from .thecl import parse_file
 
-DSH_TIMEOUT = 1800
+SPLIT_TIMEOUT = 1800
 
 _state_lock = threading.Lock()
 
@@ -60,17 +60,12 @@ def stage_of(uid: str) -> int:
     return int(m.group(1)) if m else 0
 
 
-# ── dsh ──────────────────────────────────────────────────────────────────────
-
-def dsh_bin() -> str:
-    return os.environ.get("STG_DSH_CLI", "dsh")
-
-
-def run_worker(cwd: Path, prompt: str, log: Path, kind: str = "split") -> int:
-    """Legacy source preparation also uses the official headless command."""
-    (cwd / "brief.md").write_text(prompt, encoding="utf-8")
-    return worker.run_worker(cwd, prompt, [dsh_bin(), "--profile", "headless", "--json", "-"],
-                             log.with_suffix(".run") / str(time.time_ns()), DSH_TIMEOUT)
+def split_command() -> list[str]:
+    # Keep the explicit legacy override for existing TH06 preparation jobs.
+    if cli := os.environ.get("STG_DSH_CLI"):
+        return [cli, "--profile", "headless", "--json", "-"]
+    return ["qodercn", "-p", "--model", "deepseek-flash", "--permission-mode", "auto",
+            "--no-session-persistence", "-o", "json"]
 
 
 def _paths_block() -> str:
@@ -129,7 +124,8 @@ def do_split(stage: int, force: bool = False) -> bool:
         return True
     extra = (f"本关：Stage {stage}。原文：{config.stage_file(stage)}。结构摘要：{d / 'structure.md'}。"
              f"产出写到 {d / 'split.json'}。")
-    code = run_worker(d, prompt_for("split", d, extra), config.WORK_DIR / "logs" / f"split_s{stage}.log")
+    log_dir = d / "logs"
+    code = worker.run_worker(d, prompt_for("split", d, extra), split_command(), log_dir, SPLIT_TIMEOUT)
     if code:
         record(f"split_s{stage}", "split_fail", reason=f"worker exited {code}")
         return False
@@ -137,6 +133,9 @@ def do_split(stage: int, force: bool = False) -> bool:
     record(f"split_s{stage}", "split_fail" if errs else "split_ok", reason=errs)
     if errs:
         (d / "feedback.md").write_text("\n".join(errs), encoding="utf-8")
+    else:
+        worker.finish_log(log_dir)
+        (d / "feedback.md").unlink(missing_ok=True)
     return not errs
 
 
@@ -177,18 +176,6 @@ def do_sample(stage: int, rate: float, seed: int = 0) -> list[str]:
     out = config.WORK_DIR / f"sample-s{stage}.json"
     out.write_text(json.dumps({"stage": stage, "units": chosen}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return chosen
-
-
-def do_collect(stage: int) -> list[str]:
-    done = []
-    for uid in _select(stage, {"reviewed"}, None):
-        dst = config.CARDS_DIR / "th06" / uid
-        if dst.exists():
-            shutil.rmtree(dst)
-        shutil.copytree(units_dir() / uid / "out", dst, ignore=shutil.ignore_patterns("report.md"))
-        record(uid, "collected")
-        done.append(uid)
-    return done
 
 
 def measure_density() -> list[dict]:
@@ -257,8 +244,8 @@ def preflight(need_src: bool = True) -> None:
         problems.append(f"读不到原文：{config.decoded_dir() / 'ecl'}（设 STG_TH06_SRC）")
     if not config.harness_bin().exists():
         problems.append(f"没有 release harness：{config.harness_bin()}（stg-engine 里 cargo build --release -p stg-harness）")
-    if not shutil.which(dsh_bin()) and not Path(dsh_bin()).exists():
-        problems.append(f"找不到官方 dsh：{dsh_bin()}（设 STG_DSH_CLI）")
+    if not shutil.which(split_command()[0]):
+        problems.append(f"找不到切分 CLI：{split_command()[0]}")
     if problems:
         raise SystemExit("前置检查失败：\n" + "\n".join(f"- {p}" for p in problems))
 
@@ -277,7 +264,6 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--mark", action="store_true", help="把本次列出的标记为已分诊")
     s = sub.add_parser("usage"); s.add_argument("--stage", type=int); s.add_argument("--since", default=None,
         help="只算这个时间戳之后的记录（state.jsonl 的 ts 前缀，如 2026-09-18）")
-    s = sub.add_parser("collect"); s.add_argument("--stage", type=int, required=True)
     a = ap.parse_args(argv)
     config.WORK_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -325,9 +311,6 @@ def main(argv: list[str] | None = None) -> int:
         for r in worst:
             print(f"  {r['id']:20} {r.get('kind',''):10} 步 {r.get('steps',0):3} · 输入 {r.get('billed_in',0)/1e6:5.2f}M"
                   f" · 末上下文 {r.get('ctx_end',0)/1000:5.0f}k · 推理 {r.get('reasoning',0)/1000:5.0f}k")
-    elif a.cmd == "collect":
-        done = do_collect(a.stage)
-        print(f"收进 cards/ {len(done)} 张。提交：\n  git add cards/ && git commit -m 'cards: th06 Stage {a.stage} 转写卡 {len(done)} 张'")
     return 0
 
 

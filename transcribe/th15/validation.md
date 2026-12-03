@@ -1,6 +1,6 @@
 # TH15 单卡外壳与验收
 
-沿用 [TH18 验收附录](../th18/validation.md)的卡格式、开场缓冲和独立无敌外壳，以下本作覆写优先：
+沿用 [TH18 验收附录](../th18/validation.md)的卡格式、开场缓冲和[共用可击破外壳](../contracts/killable.md)，以下本作覆写优先：
 
 - 编号为 `th15_s<1–7>_<w|mb|b><序号>`；道中 w01 起，中Boss和关底将非符/符卡一起按出场顺序编号。
 - 元数据 `source="th15"`。普通 rank0–3，Extra rank4；`ranks=[lo,hi]` 是连续区间，不是枚举。

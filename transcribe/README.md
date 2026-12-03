@@ -1,134 +1,79 @@
 # ECL 转写与独立审核
 
-一份任务清单，一个命令。执行器按卡依次启动作者、完整机器验收、独立审核；卡之间并发。作者和审核者都是新的headless会话，失败停止该卡，不自动重试或换模型。
-
-## 运行
-
-使用项目锁定环境，准备好官方CLI的登录/模型配置及stg-engine release harness。命令中使用当前账号支持的模型名。
-
-```bash
-uv sync --frozen
-uv run --frozen python transcribe/run.py transcribe/work/batch/tasks.json --dry-run
-uv run --frozen python transcribe/run.py transcribe/work/batch/tasks.json --jobs 6
-# 指定卡返工：重新执行完整链，保留旧代码和审核证据
-uv run --frozen python transcribe/run.py transcribe/work/batch/tasks.json --ids th18_s1_b2
-# 分步：write只写，check只验，review先验再审
-uv run --frozen python transcribe/run.py transcribe/work/batch/tasks.json --ids th18_s1_b2 --step review
-```
-
-`--timeout`是每个agent进程的秒数，默认3600；`--jobs`默认2，按实际资源调整。`--engine-dir`或`STG_ENGINE_DIR`指定引擎位置。同一任务不要同时启动两条命令，运行期间不要手工修改卡或参考；改过代码后重新check/review。Ctrl+C或SIGTERM停止已启动的worker进程组并跳过未开始的任务；正在执行的本地机器验收结束后退出，不再派审核。脚本不自动收卡、训练或提交。
+`transcribe/run.py` 按卡调度作者、机器验收和独立审核。工作稿留在 `transcribe/work/`；操作者显式收卡后，训练与试玩才会从 [统一卡库](../cards/README.md) 读到它。
 
 ## 一份清单
 
-`tasks.json`示例；dir和references来源路径相对清单。writer/reviewer直接是官方命令的argv数组，单卡可用同名字段替换整条命令，没有模型别名、复杂度分流或参数翻译。
+把任务清单放在本地批次目录。每个角色各启一个新的官方 CLI 进程，执行器设定 cwd，把角色说明和实际文件路径交给 stdin。默认写手与审核者均用 **QoderCN 的 DeepSeek-Flash**，分别启动会话。清单例中的路径相对清单，模型与参数直接传给 CLI。
 
 ```json
 {
-  "writer": ["codex", "exec", "--sandbox", "workspace-write", "--model", "gpt-6-luna", "-c", "model_reasoning_effort=\"medium\"", "--json", "-"],
-  "reviewer": ["dsh", "--profile", "headless", "--json", "-"],
+  "writer": ["qodercn", "-p", "--model", "deepseek-flash", "--permission-mode", "auto", "--no-session-persistence", "-o", "json"],
+  "reviewer": ["qodercn", "-p", "--model", "deepseek-flash", "--permission-mode", "auto", "--no-session-persistence", "-o", "json"],
   "references": {
-    "transcribe/th18": "../../th18",
-    "transcribe/contracts/killable.md": "../../contracts/killable.md",
-    "engine/docs/ecl-lang.md": "/path/to/stg-engine/docs/ecl-lang.md",
-    "engine/docs/ecl-lang": "/path/to/stg-engine/docs/ecl-lang",
-    "engine/docs/xform-ops.md": "/path/to/stg-engine/docs/xform-ops.md"
+    "受击和结段": "../../contracts/killable.md",
+    "本作受击规则": "../../th18/enemy-state.md",
+    "ECL 签名": "/path/to/stg-engine/docs/ecl-lang/7-reference.md"
   },
   "tasks": [
-    {"id": "th18_s1_b2", "dir": "th18_s1_b2"},
-    {"id": "th18_s1_b4", "dir": "th18_s1_b4"}
+    {"id": "th18_s1_b2", "dir": "th18_s1_b2"}
   ]
 }
 ```
 
-DSH模型由其官方配置决定；不要把旧包装器的`--model/--reasoning/--cwd`传给官方headless子命令。Codex审核也可直接用另一条`codex exec`命令。参数配置文件使用绝对路径，确保切换worker cwd后仍可读。认证沿用CLI自身设置，不把密钥放清单、argv或参考副本。
+2026-12-04 本机实测 CN 入口 `/data/sunyunbo/.qoder-cn/entry/qodercn`，版本 1.1.103。`qodercn --list-models` 显示 `DeepSeek-Flash`；以上模型参数可用，直接管道输入即可，无需位置参数，返回结果内计量键为 `dfmodel`。另在两个全新临时会话中，分别从作者和审核 cwd 读取指定参考、写出正确的测试值。本机国际版 `qoder` 入口提示未安装 CLI。换机器先安装并登录官方 CN CLI，用 `--list-models` 核对账号可见模型。权限由 CLI 决定；不传令牌、不自动换模型、不绕过批准。
 
-CLI登录、模型和权限按官方工具配置，执行器不做参数转换。旧试跑过程文档已删除；模型名以当前CLI实际识别结果为准，不照抄旧别名或默默回退Auto。
-
-执行器通过stdin发送提示词，以子进程cwd选择任务目录，保存stdout/stderr和退出码。它不解析各厂商事件协议；过程退出成功还必须满足交付、机器校验及审核要求。权限由CLI实际配置决定：Codex示例显式workspace-write，DSH沿用其官方profile策略；提示词的文件职责不是沙箱隔离证明。需要交互批准而无法继续时，该任务按CLI失败处理，不绕过批准。
+`references` 只列本批实际需要的普通文本文件；worker 读这些文件的真实路径，整批共用。按需列出本作规则、引擎签名和有关专题，勿传目录、游戏包或全套历史记录。各卡可用 `writer` 或 `reviewer` 替换整条 argv。
 
 ## 每卡材料
 
-```text
-batch/
-  tasks.json
-  th18_s1_b2/
-    task.md                  任务说明
-    source.txt               带原文件/行号的实际摘录
-    card/th18_s1_b2/          唯一工作代码：main.ecl、meta.toml、辅助.ecl
-    report.md                作者说明，首行status: done或blocked
-    review/verdict.json      独立审核及review/内的数值日志
-    result.json              最近一次执行结果和日志位置
-    logs/<运行时间>/          输入、调用、验收和旧代码/报告备份
-  logs/<运行时间>/            批次清单、参考副本、环境说明和汇总
+- 准备者提供 [task.md 模板](templates/task.md)、`source.txt`（原文件、行号、入口与依赖闭包）及实射所需的源依据。作品入口见 [TH06](th06/README.md)、[TH08](th08/README.md)、[TH14](th14/README.md)、[TH15](th15/README.md)、[TH16](th16/README.md)、[TH18](th18/README.md)。排除、暂缓和停用边界以各作指南为准。
+- 作者只写 `card/<id>/{main.ecl,辅助.ecl,meta.toml}`、`report.md` 和必要自检；报告首行必须为 `status: done` 或 `status: blocked`。审核者只写 `review/verdict.json` 和必要数值锚点。两种角色的具体要求见[作者契约](contracts/transcribe.md)和[审核契约](contracts/review.md)。
+- 准备者在任务根的 `shot_probe.json` 写下代表难度、种子、走位和源预期。禁射与开射使用同一份已编译 ECL 和相同走位，只切换射击键。按[可击破契约](contracts/killable.md)核实际命中、血量、退场／反击或耐久结束。原文、探针和报告都留在工作区。
+
+### 实射探针怎么填
+
+`kind` 取 `boss`、`wave` 或 `durability`。`rank` 须在卡声明的区间内。`inputs` 按累计结束帧给出走位，例如 `{"until": 360, "directions": []}` 表示前 360 帧站定。禁射与实射共用走位；默认实射持续开火。保留轨迹的逐帧按钮可用 `stgtranscribe.shot_probe.inputs_from_buttons` 转成同格式。
+
+`assertions` 给两种模式分别写有出处的预期。每条指定 `mode`（`no_shot` 或 `live`）、`frame`、`metric`、`source`，用 `eq` 或 `min/max` 判断。以实际敌编号读取 `enemy_hp`、`enemy_present` 时加 `enemy_id`。还可以检查命中、同帧击破、活弹或段结束事件；`segment_end` 取 1 非符／波次结束、2 收符、3 符卡失败、4 关卡结束。自机提前死亡不能证明后续结算。三个可重跑的完整例子覆盖普通符、击破停火与后继编队、耐久符可伤前奏和到时收符，见[实射样例](../tests/transcribe/test_shot_probe.py)。
+
+无源断言的单独 `validate` 仍可检查编译、全段、开场安全并给出命中观测。收卡要求机器报告整体通过且源机制探针 `qualified=true`。
+
+## 运行
+
+```bash
+runner=transcribe/run.py
+batch=transcribe/work/batch/tasks.json
+uv run --frozen python "$runner" "$batch" --dry-run
+uv run --frozen python "$runner" "$batch" --jobs 2
+uv run --frozen python "$runner" "$batch" --step review --ids th18_s1_b2
+uv run --frozen python "$runner" "$batch" --step collect --ids th18_s1_b2
+uv run --frozen python "$runner" "$batch" --step promote --ids th18_s1_b2
+```
+
+示例编号只说明命令格式。用当次获准的任务清单和 ID 执行。默认并发 2 卡，`--timeout` 默认每个 agent 3600 秒；用 `--engine-dir` 或 `STG_ENGINE_DIR` 指定 release harness。Ctrl+C 停止 worker 进程组和排队任务。
+
+## 检查与结果
+
+| 操作 | 行为 |
+| --- | --- |
+| 默认 `all` | 续跑未完成的步骤。同版机器验收通过且仅审核 CLI 超时时，从审核继续。作者 blocked 或审核确认机制错误时停卡。 |
+| `write` | 显式返工，旧批准失效。只在缺口已解决且获准返工时执行。 |
+| `check` / `review` | 先确认作者报告首行。改稿后重新验收；独审期间改稿会使结果失效。显式 check 重跑机器验收，同版复验通过时保留已有审核。显式 review 重开独立会话；更新规则书后可直接用它重审。 |
+| `collect` | 显式选择已验收的 ID，将目标引擎的普通 `*.ecl` 和 `meta.toml` 收入 `cards/<source>/<id>/` 并进入 full。同版重复操作幂等，遇不同现行内容停止。 |
+| `promote` | 显式选择已收卡、同版独审通过的 ID，只升级 `meta.toml` 中的 `verified=true`。 |
+
+逐卡读取 `result.json`、`validate.json` 和独审结论。执行器只保存当前验收对照所需内容；成功的 CLI 会话保留调用摘要，失败的最近一次日志在该卡的 `logs/`。全难度空输入运行、32 局开场安全、实射机制检查和基于原文的独审分别给出证据。需要单独调试时：
+
+```bash
+uv run --frozen python -m stgtranscribe.validate <卡目录> --probe <工作包的shot_probe.json>
+uv run --frozen pytest -q tests/transcribe
 ```
 
 ## 可击破迁移
 
-现行原作卡在[统一卡库](../cards/README.md)中按 ECL 结算击破；禁射练习沿用同一份脚本。stg_rl 0.4.11／ENGINE_VER39 已支持大血量的正确 HUD。子敌向本体的额外转伤统一省略，击破专属反击仅在实际击破后发出。各作品的血线、计时、死亡反击及双模式验证方法见[共用转写要求](contracts/killable.md)。
-
-2026-11-25 核对。TH06/NC 七面 166 张工作稿已通过机器验收，正篇 129 张另通过独立 HP 快审。TH14／15／16／18 的现行迁移清单 471 张全部通过机器验收（124／128／110／109 张），TH18 一面第二波先导卡单计。TH15 Extra 第四波已停用并保留稿件。TH15 二面末符保持 Hard 每轮 1400 发，优化后 256 个种子空输入均未出现段池降级。七张死亡反击卡均已复验，强制免伤或放过目标时都不触发死亡反击。上述工作稿已收进现行 full 池。verified 按原正式库成员初始化，工作稿的机器验收与整卡独立审核仍分列。[本机分组、逐卡报告与验收记录](work/hp-migration/README.md) · [TH15 搁置项](th15/README.md#本轮搁置的阻塞与暂缓项)
-
-新原作工作包同时附入[可击破约定](contracts/killable.md)及本卡需要的本作章节。旧作品手册的全场无敌示例用于阅读历史卡；现行卡保留源受击窗口和击破后果。
-
-## 准备工作包
-
-2026-11-11按用户要求阶段性结束TH14作者转写：普通QoderCN 121 written，Sol 3张完整机器检查通过；6个作者阻塞、原5待补和9暂缓保留并移出默认派发／返工。未完成全批验收、独立审核或正式收卡，未启动训练；不自动重派搁置项。144候选的边界、交付及剩余缺口见[TH14阶段记录](th14/README.md)。
-
-TH08 的旧式 sub/timeline 源格式、Priw8 资料与 Ghidra 工程入口见 [TH08 源准备](th08/README.md)；当前仅完成源准备，未切分或接入作者批次。
-
-TH15 已于2026-11-08阶段性结束作者转写，该轮 129 个交付、1 个阻塞和 5 个暂缓。随后可击破迁移又停用 Extra 第四波。各阶段的验收、搁置项及恢复边界见 [TH15 阶段记录](th15/README.md)。普通项与Sol特殊项分别留包，后续使用已有材料，不自动重派。
-
-操作者先确定单卡范围，再按[任务模板](templates/task.md)填task.md，source.txt保留原文件、行号及必要闭包。TH06沿用[源准备工具](th06/README.md)，TH18尚未切分时用[切分指南](th18/splitting.md)。切分完成只代表边界已定位；派发前还需整理本卡依赖、必需入口状态、时限依据和真实未决项。
-
-作者常规输入只有四类：执行器注入的角色说明、task/source、本作语义与转写规则书、引擎ECL手册。准备者完成以下工作：
-
-- 给出入口、结束边界、难度、必要初始化的值或明确源位置；不预先替作者计算全卡答案。原文优先给本卡闭包，整文件可作为标明用途的备用上下文。boundary.md仅在有额外事实时使用，不要求作者通读整关split和主审履历。
-- 指定源/卡时间关系、开场缓冲、时限依据和一个适用外壳。TH18外壳见[卡格式附录](th18/validation.md#训练外壳)；不再把旧引擎rl-card-pool.md作为TH18默认参考。
-- task给出本作规则书和引擎手册在本批 references 中的实际路径及相关章节线索。通用角色说明已在stdin内，不再复制一份让worker重读；流程README、skill和研究记录不作为作者必读。
-- 同批参考复制一次，保留相对结构。TH18默认提供下例文件；其他公开手册按实际使用附入。必要规则不能只在未随包提供的旧notes/研究链接中，缺口先补到规则书或明确交回。
-- 确认harness可运行、wheel及参考对应的能力版本，路径和结果在工作包/批次记录中给出。只做已有工具核验，不让每个作者查源码版本或重建工具。
-- 已解决的旧“待补”在新task中明确当前结论，真实缺口列影响；已批准简化引用规则书，本卡特殊取舍单列。原文和参考副本留work，不入库。
-
-TH18清单的references示例（将来源路径替换为本机实际目录，目标键维持下面的布局）：
-
-```json
-{
-  "transcribe/th18": "/path/to/Clinamen/transcribe/th18",
-  "transcribe/contracts/killable.md": "/path/to/Clinamen/transcribe/contracts/killable.md",
-  "engine/docs/ecl-lang.md": "/path/to/stg-engine/docs/ecl-lang.md",
-  "engine/docs/ecl-lang": "/path/to/stg-engine/docs/ecl-lang",
-  "engine/docs/xform-ops.md": "/path/to/stg-engine/docs/xform-ops.md",
-  "engine/docs/easing-reference.md": "/path/to/stg-engine/docs/easing-reference.md",
-  "engine/docs/stateful-interpolation-reference.md": "/path/to/stg-engine/docs/stateful-interpolation-reference.md",
-  "engine/docs/fixed-point-corners.md": "/path/to/stg-engine/docs/fixed-point-corners.md",
-  "engine/docs/bullet-catalog.md": "/path/to/stg-engine/docs/bullet-catalog.md",
-  "engine/touhou-bullets.ecl": "/path/to/stg-engine/godot/ecl/game/touhou-bullets.ecl"
-}
-```
-
-TH18规则书入口为references/transcribe/th18/README.md，引擎手册入口为references/engine/docs/ecl-lang.md。普通内建签名查第7篇；xform操作的参数与行为查同包engine/docs/xform-ops.md，保持它与ecl-lang/的相对位置，供第4篇链接访问。书中的维护者/历史链接不必随包提供，也不属于worker查阅范围；作为使用依据的章节和API必须可达。参考目录是查阅库，不是通读清单。其他作品同样使用任务模板和通用角色说明，不复制调度程序。
-
-## 检查与结果
-
-- 完整机器验收由执行器对最终卡做一次，包含编译、各rank运行、段结束、元数据/外壳、实体池耗尽、contract_viol和开场安全。作者只做必要调试；审核不重复整套验收。
-- 作者自检、停止条件和报告格式只由[作者说明](contracts/transcribe.md)维护；独立审核、抽查范围和verdict格式只由[审核说明](contracts/review.md)维护。作品知识分别见[TH06](th06/README.md)、[TH16](th16/README.md)、[TH18](th18/README.md)。
-- 作者报告blocked时执行器记failed并停止该卡；这是缺口交回，不等于CLI崩溃，也不要求作者强行完成。
-- 结果为written、validated、reviewed、failed或cancelled；前三种分别对应已写、机器通过、独立审核通过。reviewed仍是待收卡，不表示原作动态对拍或训练验收。退出码0表示所选步骤全部完成，1表示有卡失败，2表示参数/清单错误，130表示批次被中断。
-- DSH审核后的既有Opus抽检和旧批次主会话复核要求保留，不能冒名完成。新模型组合的额外抽检另行明确，不在执行器里硬编码模型层级。
+五作 638 段已有唯一现行可击破版本。637 份迁移工作稿及 1 张 TH18 先导参照的材料见[本机工作区](work/README.md)，成员口径见[卡库](../cards/README.md)。旧批次的机器通过或 HP 快审各自保留原含义。纯躲弹用宿主禁射；受击窗口、真实击破后果和超时由同份脚本表达。
 
 ## 既有批次的 Opus 抽检
 
-历史 DSH 审核曾照抄卡内注释作期望值并漏掉严重问题，因此既有批次收卡前的 Opus 抽检和逐条复核要求继续保留。抽检须由实际 Opus 对照原文、检查必要的数值锚点，并逐条处理发现；没有 Opus 就如实标明该项未完成，不能用生成清单或其他模型冒名完成。新模型组合不自动增加同一套审核层级，其额外抽检按当次约定执行。
-
-## 可复现与历史资料
-
-保留任务/source、实际提示词、命令、参考副本、CLI/引擎信息、产物和日志，便于重新执行与追查。云端模型输出不保证逐字一致；外部CLI配置和认证需自行保持，未知版本如实记未知。每次返工将旧代码及报告留在previous，当前可执行代码只有card一份，不做hash、签名或冻结。
-
-旧`pipeline`只保留TH06源准备入口；`codex-batch.py`已退役。2026-11-07按用户授权删除旧工作副本、批次脚本和过程日志，未另存归档；现存待收卡结果见[work入口](work/README.md)及[TH18任务](work/th18/README.md)。历史调查文档保留结论，原work路径可能已删除。以后运行按现行格式留必要输入、结果和检查，不将旧状态当作新流程通过。原文和运行数据仍留work，不入库。
-
-```bash
-uv run --frozen pytest -q tests/transcribe
-uv run --frozen python -m stgtranscribe.validate <card目录> --json <报告路径>
-```
-
-试玩和出图仍用`transcribe/play.sh`与`python -m stgtranscribe.preview`，成品按[cards约定](../cards/README.md)收录。
+历史 DSH 审核批次的 Opus 抽检和逐条复核继续保留。须由实际 Opus 依据原文检查数值锚点并处理发现；尚未完成时如实标记。新的 QoderCN 会话独立审核遵循通用审核契约。

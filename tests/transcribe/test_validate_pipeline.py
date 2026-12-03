@@ -117,7 +117,8 @@ def test_th06_batch_does_not_select_th18(work):
 ])
 def test_peak_policy_keeps_pool_exhaustion_error(tmp_path, monkeypatch, source, pool_full, contract_viol, expected_ok):
     monkeypatch.setattr(validate, "harness_run", lambda *args: {
-        "exit": 0, "peak_bullets": 1100, "diag": {"pool_full": pool_full, "contract_viol": contract_viol}, "seg_end": 1403,
+        "exit": 0, "peak_bullets": 1100, "diag": {"pool_full": pool_full, "contract_viol": contract_viol, "task_faults": 0,
+                 "hits_ovf": 0, "events_ovf": 0, "reqs_dropped": 0}, "seg_end": 1403,
     })
     report = validate.Report(card=str(tmp_path))
     validate.check_runs(report, tmp_path, {"source": source, "ranks": [0, 0], "time_limit": 1400})
@@ -206,7 +207,7 @@ def fake_unit(uid="th06_s1_w01"):
     return d
 
 
-def test_select_sample_collect_status(work):
+def test_select_sample_status(work):
     for i in range(1, 6):
         d = fake_unit(f"th06_s1_w0{i}")
         (d / "out" / "main.ecl").write_text("x")
@@ -217,11 +218,8 @@ def test_select_sample_collect_status(work):
     assert pipeline._select(1, {"reviewed"}, None) == [f"th06_s1_w0{i}" for i in range(1, 5)]
     chosen = pipeline.do_sample(1, 0.2)
     assert "th06_s1_w05" in chosen and len(chosen) == 3
-    done = pipeline.do_collect(1)
-    assert len(done) == 4 and (config.CARDS_DIR / "th06" / "th06_s1_w01" / "main.ecl").exists()
-    assert not (config.CARDS_DIR / "th06" / "th06_s1_w01" / "report.md").exists()
     table = pipeline.status_table(1)
-    assert "collected 4" in table and "needs_human" in table
+    assert "reviewed 4" in table and "needs_human" in table
 
 
 def test_usage_rows_do_not_mask_unit_state(work):
@@ -240,3 +238,24 @@ def test_verified_optional_boolean_and_killable_metadata(tmp_path):
     meta = card / 'meta.toml'
     meta.write_text(meta.read_text().replace('verified = true', 'verified = 1'))
     assert any('verified 应为 bool' in e for e in lint_errs(card))
+
+
+def test_registry_and_dispatch_boundaries(tmp_path):
+    from stgtrain.cards import Card
+    from stgtrain.sources import ORIGINAL_SOURCES
+    from stgtranscribe.eligibility import check_task
+    from stgtranscribe.units import source_of
+
+    for source in ORIGINAL_SOURCES:
+        uid = f"{source}_s1_b1"
+        assert source_of(uid) == source
+        assert Card(uid, tmp_path, {"source": source}).data_kind == "original"
+    for uid in ("th17_s1_b1", "th15_s7_w4", "th18_s7_mb2"):
+        with pytest.raises(ValueError):
+            check_task(uid, tmp_path)
+    card = tmp_path / "th14/th14_s1_w01"
+    card.mkdir(parents=True)
+    (card / "meta.toml").write_text("enabled = false\n")
+    for uid in (card.name, "th14_s1_w1"):
+        with pytest.raises(ValueError):
+            check_task(uid, tmp_path)

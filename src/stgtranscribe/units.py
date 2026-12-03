@@ -6,19 +6,15 @@ import math
 import re
 from functools import lru_cache
 
+from stgtrain.sources import original_source as source_of, time_limit_for
+
 from . import config
 from .thecl import EclFile, Instr, closure, unquote
 
 # 共用卡编号；后续原文解析、闭包和切分辅助仍是 TH06 专用。
-ID_RE = re.compile(r"^th(?:06|14|15|16|18)_s([1-7])_(w|mb|b)(\d{1,2})$")
 TH06_ID_RE = re.compile(r"^th06_s([1-7])_(w|mb|b)(\d{1,2})$")
 OPENING_BUFFER = 120
-MAX_TIME_LIMIT = 3000
-
-
-def source_of(uid: str) -> str | None:
-    """仅对受支持的完整卡编号返回作品来源。"""
-    return uid.split("_", 1)[0] if ID_RE.fullmatch(uid) else None
+MAX_TIME_LIMIT = time_limit_for("th06")
 
 
 # 单元内容闭包：同步调用 + 生成的使魔。回调 / 中断通向别的段，不跟。

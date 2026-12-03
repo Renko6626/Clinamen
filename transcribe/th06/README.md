@@ -10,14 +10,14 @@
 
 `work/` 是临时工作区。调研、下载、构建和一次性验证结束后，结论与来源位置/版本写入正式文档，过程目录及时清理，避免在根目录长期堆积日期命名文件夹。历史报告中的日期路径表示当时的执行位置，不保证临时脚本和日志一直保留。
 
-仍需使用的产物按用途放置：TH18 Stage01切分资料在 `work/th18/stage01/`，弹型总览在 `work/preview/bullet-catalog.png`。流水线的 `units/`、`review/`、`split/`、`logs/` 和 `state.jsonl` 单独管理，不随调研目录一起删除。
+TH06 源准备沿用 `work/split/` 和 `work/units/`。新写审在各卡任务目录记录当前结果；其他作品的切分与证据位置见[工作区入口](../work/README.md)。
 
 ```
 transcribe/
   th06/config.toml        原文路径（环境变量可覆盖）、跳过规则、弹型映射
-  th06/mapping.md         ★ TH06 → 我方 .ecl 对照表（逐条读 th06-decomp 写的，语义唯一依据）
-  th06/examples/          4 张手转范例卡（波次 / 中 boss 非符 / boss 非符 / 符卡），每张带 notes.md
-  th06/contracts/         dsh worker 契约：split.md / transcribe.md / review.md
+  th06/mapping.md         ★ TH06 → 我方 .ecl 对照表（逐条读 th06-decomp 写的，本作基础语义；受击与外壳以共用可击破约定为准）
+  th06/examples/          4 张历史手转范例卡（波次 / 中 boss 非符 / boss 非符 / 符卡），每张带 notes.md；不作为当前外壳模板
+  th06/contracts/         本作补充契约：split.md / transcribe.md / review.md
   work/                   gitignore：原文摘录、worker 工作目录、日志、state.jsonl
 src/stgtranscribe/        工具：thecl 解析 / 结构摘要 / 切分校验 / 摘录 / 验收 / 流水线
 ```
@@ -26,7 +26,7 @@ src/stgtranscribe/        工具：thecl 解析 / 结构摘要 / 切分校验 / 
 
 - 本机有 renkolab 的 th06nc 解码原文（`STG_TH06_SRC`，默认见 `th06/config.toml`）。
 - stg-engine 里 `cargo build --release -p stg-harness`（`STG_ENGINE_DIR`）。
-- 官方 `dsh` CLI，仅旧切分入口使用；写审命令由新清单指定。
+- 官方 `qodercn` CLI，已登录且可用 DeepSeek-Flash；各卡写审命令由批次清单指定。
 - `uv sync --frozen`。
 
 ## 当前转写口径（2026-11-05）
@@ -53,16 +53,16 @@ uv run --frozen python -m stgtranscribe.pipeline split --stages 1-7 --jobs 2
 uv run --frozen python -m stgtranscribe.pipeline extract --stages 1-7
 ```
 
-split通过官方`dsh --profile headless --json -`启动一次切分任务，失败留报告，不自动重试。已有有效split会复用；需要重新切分时显式`--force`。extract保留原TH06解析/摘录规则和历史状态保护。
+split 默认通过官方 QoderCN DeepSeek-Flash 接收 stdin，每关保留最新结果；显式设置 `STG_DSH_CLI` 的旧环境仍使用其 DSH headless 命令。失败留下最近一次日志。已有有效split会复用；需要重新切分时显式`--force`。extract保留原TH06解析/摘录规则和历史状态保护。
 
-将所选单元的source.txt、unit.json、mapping-excerpt.md与builtins.md作为任务材料，写task.md并列入[统一清单](../README.md#一份清单)。新写审使用`transcribe/run.py`，不再执行旧pipeline transcribe/review。`pipeline status/sample/collect/usage`仅管理旧work/state.jsonl记录；它们不会读取新result.json。
+将所选单元的source.txt、unit.json、mapping-excerpt.md与builtins.md作为任务材料，写task.md并列入[统一清单](../README.md#一份清单)。新写审使用[统一流程](../README.md)的官方 QoderCN DeepSeek-Flash，作者与审核者分会话。旧状态不代表现行卡库验收。
 
-DSH审核后的Opus抽检约定仍保留，详见[既有批次抽检要求](../README.md#既有批次的-opus-抽检)。不能把生成清单或别的模型审核称作已完成Opus抽检。新卡收录按当前授权人工完成。
+DSH审核后的Opus抽检约定仍保留，详见[既有批次抽检要求](../README.md#既有批次的-opus-抽检)。不能把生成清单或别的模型审核称作已完成Opus抽检。新卡收录按[统一卡库](../../cards/README.md)及现行执行器的收卡条件办理。
 
 ## 试玩
 
 ```bash
-transcribe/play.sh                  # 列出可试玩的卡（范例 / 流水线已验收 / cards 已收）
+transcribe/play.sh                  # 列出现行全量池可试玩的卡
 transcribe/play.sh 3 [rank]         # 后台起 viewer（端口 PLAY_PORT，默认 8611），换卡再跑一次后刷新浏览器
 transcribe/play.sh status | stop
 ```

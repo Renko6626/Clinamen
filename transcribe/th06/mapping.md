@@ -1,16 +1,17 @@
 # TH06 → stg-engine `.ecl` 对照表
 
 > 2026-09-16 主会话逐条读 th06-decomp（CC0，`EclManager.cpp` / `EnemyEclInstr.cpp` / `BulletManager.cpp` /
-> `EnemyManager.cpp`）编写。**这是转写的唯一语义依据**：别凭 ZUN 指令名猜语义，也别凭对别的 ECL 版本的记忆。
+> `EnemyManager.cpp`）编写。**这是本作早期语义映射依据**：别凭 ZUN 指令名猜语义，也别凭对别的 ECL 版本的记忆。
 > 出处写作 `EclManager.cpp:357`（renkolab `local/vendor/th06-decomp/src/` 下的行号）。
 > 我方语言以 stg-engine `docs/ecl-lang/` 为准；本文只讲**怎么从 TH06 翻过去**。
 > 2026-11-04 更新：带参/动态 xform 需要 ENGINE_VER28；单值 STEP 扩展需要 ENGINE_VER29；模板体内 rand 需要 ENGINE_VER30。
 > 训练仓使用 `stg-rl==0.4.4`（ENGINE_VER30），启动 worker 前仍须核对本机 wheel 与 release harness。
 >
 > 本文每个 ```ecl 围栏都是完整程序，被训练仓 `tests/transcribe/test_mapping.py` 真编译。
+> 现行卡的受击、HP、结段与死亡行为以[可击破约定](../contracts/killable.md)为准。本文历史示例中的训练无敌、占位 HP 与旧外壳只作语义演示，不是新卡模板。
 
 **读法**：先读 §0–§2（全局换算与执行模型，每个单元都用得到），再按 §索引 查本单元用到的指令所在节。单元里有 `laser_*` 就通读 §14。
-处置三类：`translate` 翻译 · `drop` 丢弃（纯表现 / 由卡外壳接管 / 无敌下不可达）· `skip-unit` 整个单元不转。
+处置三类：`translate` 翻译 · `drop` 丢弃（纯表现 / 由卡外壳接管；不得因禁射时不可达而省略受击相关逻辑）· `skip-unit` 整个单元不转。
 
 ## 索引
 
@@ -135,19 +136,19 @@
 | `boss_timer_clear` | drop | §9 |
 | `enemy_set_hitbox` | translate | §8 |
 | `enemy_flag_collision` | translate | §8 |
-| `enemy_flag_can_take_damage` | drop | §8 |
+| `enemy_flag_can_take_damage` | translate | §8 |
 | `enemy_flag_interactable` | translate | §8 |
 | `enemy_flag_invisible` | translate | §8 |
-| `enemy_flag_death` | drop | §8 |
+| `enemy_flag_death` | translate | §8 |
 | `enemy_flag_disable_call_stack` | drop | §2 |
-| `enemy_life_set` | drop | §8 |
-| `death_callback_sub` | drop | §9 |
-| `life_callback_threshold` | drop | §9 |
-| `life_callback_sub` | drop | §9 |
-| `timer_callback_threshold` | drop | §9 |
-| `timer_callback_sub` | drop | §9 |
-| `enemy_interrupt_set` | drop | §9 |
-| `enemy_interrupt` | drop | §9 |
+| `enemy_life_set` | translate | §8 |
+| `death_callback_sub` | translate | §9 |
+| `life_callback_threshold` | translate | §9 |
+| `life_callback_sub` | translate | §9 |
+| `timer_callback_threshold` | translate | §9 |
+| `timer_callback_sub` | translate | §9 |
+| `enemy_interrupt_set` | translate | §9 |
+| `enemy_interrupt` | translate | §9 |
 | `effect_sound` | drop | §11 |
 | `effect_particle` | drop | §11 |
 | `drop_items` | drop | §11 |
@@ -166,6 +167,8 @@
 ---
 
 ## §0 口径
+
+现行卡的 HP、受击窗口、死亡与终局遵循任务随附的可击破约定；下文示例的历史无敌与占位 HP 不作为新卡实现依据。
 
 - 原文 = `thecl -g 6` 解码文本。行首 `!E` / `!NHL` / `!*` 是**难度前缀，粘滞**到下一个前缀（`!*` = 全难度）。
 - `+N: //T`：`T` 是**块内绝对帧**（sub 从被调入那一刻起算）。`$I0` 写 / `%F0` 读，同一个变量。
@@ -255,7 +258,7 @@ sub main() {
   | `%PLAYER_ANGLE` | `aim_player()`（从敌中心瞄，与 TH06 一致，`EnemyEclInstr.cpp:208`） |
   | `$DIFFICULTY` | `global(GVAR_RANK)` |
   | `$PLAYER_SHOT` | 常量 `0`（固定按灵梦 A 算） |
-  | `$SELF_LIFE` | 常量：该敌的初始血量（我方敌恒无敌，血量不变） |
+  | `$SELF_LIFE` | 剩余 HP；旧无敌示例使用入口常量，现行卡不能沿用该近似。按[可击破约定](../contracts/killable.md)核对。 |
   | `$SELF_TIME` | boss 计时器帧数：自己在任务里 `var t` 计数（从最近一次 `boss_timer_set`/`timer_callback_threshold` 起） |
   | `%SELF_Z` / `$SELF_Z` | 删（z 无意义） |
 
@@ -833,7 +836,7 @@ sub main() {
 | `enemy_create_random` | `x ≤ −990` → `[0, 384)` 随机；`y ≤ −990` → `[0, 448)` 随机 | — |
 | `enemy_create_mirror_random` | 同上 | `invertX` |
 
-→ `spawn_enemy((x − 192) fx, y fx, 1, 0, 0, 0, SubX(mirror, …))`，血量 / 掉落 / 分数一律填 `1, 0, 0, 0`（小怪无敌，D8）。
+→ `spawn_enemy((x − 192) fx, y fx, 1, 0, 0, 0, SubX(mirror, …))`，旧无敌示例的血量 / 掉落 / 分数填 `1, 0, 0, 0`（历史无敌示例，现行卡须按[可击破约定](../contracts/killable.md)使用源 HP 与受击窗口）。
 
 - **镜像只取反水平速度**：`move_velocity(a, s)` → `move_vel(0, 180deg − a, s, EASE_LINEAR)`；`move_angular_velocity(w)` → `−w`；
   `move_axis_velocity(vx, …)` → `−vx`。**弹的角度不镜像**，出弹口不镜像，`move_position` 绝对坐标不镜像。
@@ -1017,8 +1020,8 @@ sub main() {
 | `enemy_flag_collision(0/1)` | `set_enemy_flag(ENEMY_NO_BODY, 1 − v);` |
 | `enemy_flag_interactable(0/1)` | 同上（不可交互的敌不参与体碰） |
 | `enemy_flag_invisible(0/1)` | `set_enemy_flag(ENEMY_NO_BODY, v);`（**方向与上面两条相反**：隐形 = 不体碰）<br>decomp `EnemyManager.cpp:583` 用 `!isInvisible` 门控整个体碰 / 受击块 ⇒ `v=1` 要给 `NO_BODY=1`。我方没有隐形位，同时屏蔽受击是可接受的近似。<br>2026-09-18 更正：原先写「同上（1 − v）」，方向反了（第 5–6 关 worker 便笺指出）。|
-| `enemy_flag_can_take_damage` | 丢弃（我方敌恒 `set_invuln(65535)`） |
-| `enemy_flag_death` / `enemy_life_set` | 丢弃（无敌，永不被击破） |
+| `enemy_flag_can_take_damage` | 现行卡按源受击窗口处理；旧无敌示例省略。 |
+| `enemy_flag_death` / `enemy_life_set` | 现行卡按源死亡方式、HP变化与段内依赖处理；见[可击破约定](../contracts/killable.md)。 |
 | `enemy_kill_all()` | `kill_all_enemies(KILL_SILENT);`（**会跳过调用者自己**；TH06 跳过 boss，boss 调时一致） |
 
 ## §9 boss 与段结构（全部由卡外壳接管）
@@ -1032,7 +1035,7 @@ TH06 的段落靠回调串起来（`EnemyManager.cpp:340-447`）：
 - `spellcard_start` / `spellcard_end` / `spellcard_flag_timeout`：宣言 / 收卡 / 耐久卡标记。
 - `boss_set` / `boss_set_life_count` / `boss_timer_set` / `boss_timer_clear`：UI 与计时器。
 
-**单元只含一段**，以上指令只用于**确定段边界**（切分已做），在卡里全部丢弃，由外壳表达：
+**单元只含一段**，跨段切换由外壳接管；本段内部死亡、受击、HP 与计时推进仍须保留。下列旧无敌外壳写法仅用于阅读历史材料，现行卡遵循[可击破约定](../contracts/killable.md)：
 
 - 非符 → `phase_begin(0, pattern, TIME_LIMIT, 0);`
 - 符卡 → `spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, FLAGS, 0);`，`spellcard_flag_timeout(1)`（耐久卡）→ `FLAGS = SPELL_SURVIVAL`，否则 0。
@@ -1067,7 +1070,7 @@ TH06 的段落靠回调串起来（`EnemyManager.cpp:340-447`）：
 | 13 | StageXFunc13：以场地中心为圆心、`$F3` 为半径的 N 个点每 6 帧开火（`EnemyEclInstr.cpp:1086`） | translate | 照源码算，中心 `(0, 224)` |
 | 14 | StageXFunc14：沿激光铺弹（`EnemyEclInstr.cpp:1110`） | **translate** | 见 §14.4（2026-09-25 引擎加激光读口后由 skip-unit 改判）|
 | 15 | StageXFunc15：大弹附近的静止小弹加速 | skip-unit | |
-| 16 | FlandreFinalContextUpdate：按剩余血量设 `$F2/$F3/$I5`（`EnemyEclInstr.cpp:1210`） | translate | 血量取满血常量（无敌）；计时 ≥ 7200 帧时按 0 血 |
+| 16 | FlandreFinalContextUpdate：按剩余血量设 `$F2/$F3/$I5`（`EnemyEclInstr.cpp:1210`） | translate | 历史无敌示例取满血常量；现行卡的处理按本卡已批准特例及可击破约定，不从本条自动沿用满血近似。 |
 | 17–19 | NC 新增，decomp 无对应 | skip-unit | |
 
 跳过编号的机器可读表在 `config.toml` 的 `[skip] ex_ins_ids`。
@@ -1270,6 +1273,8 @@ sub main() {
 切分器已按 `config.toml` 的 `[skip]` 机械判定；转写时发现漏判，`report.md` 写 `status: blocked` 并给原因。
 
 ## §13 卡外壳模板
+
+以下保留历史禁伤外壳用于理解旧卡及编译示例；当前实现不得照抄占位 HP、真实敌全程无敌和固定结段条件。现行外壳以[可击破约定](../contracts/killable.md)为准。
 
 ### 13.1 波次卡
 

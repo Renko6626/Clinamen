@@ -50,7 +50,6 @@ const TIME_LIMIT: int = 360;
 const OPENING_BUFFER: int = 120;
 
 async sub source_enemy() {
-    set_invuln(65535);
     // 仅为外壳示例。转写时替换为本卡判定、运动和发弹。
     set_hitbox(12fx);
     set_hurtbox(16fx);
@@ -73,7 +72,7 @@ sub main() {
 }
 ```
 
-meta的time_limit与TIME_LIMIT相同，原作时限或估计另填original_time_limit。此例时限从开段计起，120帧缓冲在段内；新任务次帧首跑还会带来启动偏移，报告实际源/卡帧关系即可，不把偏移算进原作攻击周期。帧号采用harness“第N次step之后”的口径；确需定位启动偏移时，可在角色允许的局部抽查中选一个首发点，无需逐层精算或连续扫帧。此例由脚本给真实敌设置训练用无敌，体碰仍按原作规则保留；示例的12/16不是所有源敌的默认映射。
+meta的time_limit与TIME_LIMIT相同，原作时限或估计另填original_time_limit。此例时限从开段计起，120帧缓冲在段内；新任务次帧首跑还会带来启动偏移，报告实际源/卡帧关系即可，不把偏移算进原作攻击周期。帧号采用harness“第N次step之后”的口径；确需定位启动偏移时，可在角色允许的局部抽查中选一个首发点，无需逐层精算或连续扫帧。真实敌按[可击破约定](../contracts/killable.md)设置受击窗口，体碰按既定规则保留；示例的12/16不是所有源敌的默认映射。
 
 按本卡完整运动、发弹和合理尾弹填写TIME_LIMIT，1–65535范围内不套旧3000/3600帧上限。源sub自然结束可使对应敌退场；控制敌保留到段结束。不要为让时限相等额外添加敌保活机制，也不要截短仍在进行的攻击。
 
@@ -81,7 +80,7 @@ meta的time_limit与TIME_LIMIT相同，原作时限或估计另填original_time_
 
 `th18_s1_w02` 在 [本机转写工作稿](../work/th18/th18_s1_w02/card/th18_s1_w02/) 试行。相对 [历史训练快照](../../runs/full-pretrain-20261113/payload/cards/th18/th18_s1_w02/)，ECL 只移除 `girl_a01` 和 `girl_c` 的 `set_invuln(65535)`，元数据增加 `force_enemy_invulnerable_by_default = true`。左右小怪和中央敌分别保留源 HP 100 和 1000、原受击框和体碰框。控制敌保留脚本无敌和 `ENEMY_NO_BODY`。若后续另行试点，应仅移除训练外壳加给普通敌人的无敌，并保留源攻击自身的无敌和阶段保护。
 
-当时的试点默认由宿主开启强制无敌。现行卡库按脚本受击，纯躲弹训练设 `[env] shooting_enabled = false`。直接使用 `stg_rl` 时，可在 `compile_dir` 传入 `force_enemy_invulnerable_by_default=True`，或在 `VecEnv` 传入 `force_enemy_invulnerable=True`。自动开场验收已按卡元数据处理。harness 各 rank 全段运行使用空输入，按原有方式检查段计时和诊断。
+当时的试点默认由宿主开启强制无敌。现行卡库按脚本受击，纯躲弹训练设 `[env] shooting_enabled = false`。旧元数据与强制免伤选项仅用于历史结果复现；现行自动开场验收使用禁射输入。harness 各 rank 全段运行使用空输入，按原有方式检查段计时和诊断。
 
 2026-11-24 在四档运行完整自动验收，两版 1380 帧空输入的 harness 报表一致。弹峰值依次为 3、20、66、225，结束事件均为第 1083 帧，每档 32 局的开场死亡率均为 0%。
 
@@ -115,8 +114,8 @@ harness默认自机位置为`(0,384)`；推导自机狙或近身门时使用实�
 | 实体池耗尽 | `pool_full` 报错，实际发射已丢失 | 相同 |
 | 运行 | 每个声明 rank 跑到 `time_limit+300`；编译或运行失败报错 | 相同 |
 | 段结束 | 须有 `phase_begin/spell_begin`；最早结束事件在卡帧 `[120,time_limit+60]` | 相同 |
-| 训练外壳 | 须有 `marks=[0]`；难度用 `global(GVAR_RANK)`。传统卡检查是否有 `set_invuln(65535)`。标记强制无敌的卡由宿主提供训练无敌，如有控制敌，在审核或实测中核查其脚本保护 | 须有 `set_invuln(65535)`、`marks=[0]`；难度用 `global(GVAR_RANK)` |
-| 开场安全 | 各 rank 的 32 局自机随机移动，前 120 帧死亡率不得超过 10%；按卡元数据开启强制无敌 | 各 rank 的 32 局自机随机移动，前 120 帧死亡率不得超过 10% |
+| 训练外壳 | `marks=[0]`，难度使用 `global(GVAR_RANK)`；真实敌遵循[可击破约定](../contracts/killable.md)，控制敌仍须保护 | 同现行可击破约定 |
+| 开场安全 | 各 rank 的 32 局自机随机移动，前 120 帧死亡率不得超过 10%；使用禁射输入 | 各 rank 的 32 局自机随机移动，前 120 帧死亡率不得超过 10% |
 | no-op 诊断 | `contract_viol` 报错，修正被吞成no-op的调用 | 相同 |
 
 通过只说明目标程序满足这些机器检查。源语义、原作弹型/半径、入口状态、随机共享和数值锚点仍按已注入的审核说明独立核验；原作动态对拍、训练效果和自动收卡也须分别报告。此入口不启动训练，不替代现代 ECL 切分覆盖检查。

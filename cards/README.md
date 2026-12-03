@@ -45,7 +45,7 @@ card_filter = { sources = ["th06", "synthetic"] }
 
 旧checkpoint中的已知 `cards` / `cards-synthetic` / `cards-laser-specialist` 配置由配置读取器转换，现行配置使用新路径与筛选项；没有旧路径软链。旧作业有多个输入目录时，复评须提供完整的历史卡树；要明确改用现行脚本，可在评测入口指定 `--cards-dir cards`。直接调用 `discover("cards")` 会发现全部启用卡，读取实验配置时应调用 `configured_cards(cfg["env"])`。`eval_ckpt --cards-dir` 显式覆盖目录时清空原筛选条件。
 
-本轮 `verified` 的初始成员沿用原正式库。TH06 与 TH18 的原独立审核笔记分别保存在各作的 `transcribe/<source>/notes/`；可击破迁移的机器验收范围见[迁移说明](../transcribe/README.md#可击破迁移)。后续新卡先进入 full 池，完成独立审核后在同一个 `meta.toml` 标记 `verified = true`。
+本轮 `verified` 的初始成员沿用原正式库。TH06 与 TH18 的原独立审核笔记分别保存在各作的 `transcribe/<source>/notes/`；可击破迁移的机器验收范围见[迁移说明](../transcribe/README.md#可击破迁移)。后续新卡通过实射验收后用 `--step collect` 收入 full，同版完成独立审核后用 `--step promote` 升为 verified。见[收卡入口](../transcribe/README.md#检查与结果)。
 
 ## 使用与出处
 

@@ -46,7 +46,7 @@
      - `ranks`：**回调按难度分叉**（如 `!NHL life_callback_sub("Sub26")` 但 `!E timer_callback_sub("Sub19")`），这段只在哪几档出现就写哪几档，必须是连续区间 `[lo, hi]`（0=E … 3=L；Stage 7 一律 `[4, 4]`）；不连续就拆成两个单元；
      - `time_limit`：这一段生效的 `timer_callback_threshold` 原值（**不要钳到 3000**），`time_limit_origin: "timer"`；阈值写在 entry 闭包以外的 sub 里（比如写在上一段设置回调的 sub），用 `timer_sub` 指明那个 sub；原文确实没有时间回调的，给估计值并写 `"estimated"`，在 `note` 里说依据；
      - `kind`：闭包里有 `spellcard_start` 是 `spell`（写 `spell_key`，即第 3 参的字符串），否则 `nonspell`；
-     - `hp_threshold`：进入下一段的血量阈值（仅记录，可省略）。
+     - `hp_threshold`：进入下一段的血量阈值（可击破外壳所需；与入口 HP 一并记录，缺失则标明依据缺口）。
    - **符卡练习入口 sub**（形如 `call("Sub32"); … life_callback_threshold(0); … call("宣言"); call("模式")`，见 mapping §9）不是实战段，不单列；但它们调用的宣言 / 模式 sub 必须出现在某个实战段的闭包里。
 4. **标 skip**：`structure.md` 里标 `**含 ex_ins_N**` / `**含 dialogue**` 的 sub 进了某个单元的闭包，该单元写对应原因（如 `"skip": "ex_ins_14"`）。含激光**不再**跳过。skip 的单元照样要列出来，只是不转写。
    **`note` 里不要替 `ex_ins_N` 下 skip 结论**——哪些编号能翻是 `mapping.md §10` 的事（例如 0 和 4 已改判 translate），切分只如实记「含 `ex_ins_call(4,1)`」这类事实；`skip` 字段由流水线按 `config.toml` 的 `ex_ins_ids` 判，不由你写。

@@ -52,7 +52,7 @@ uv run --frozen python transcribe/run.py transcribe/work/th14/tasks.sol.json --s
 - 弹型使用[TH14词表](touhou-bullets.ecl)；source type0–23对应目标同号、24–42对应目标加1，见[映射](bullet-types.md)。元数据source保持th14。
 - [特殊函数](special-functions.md)优先：2号画面操作及恢复省略；3／4号真实判定、5号距离响应、6号鼓点配方按任务明示。现有[判定helper](player-hitbox.ecl)与[signal配方](drum-signal.ecl)按需复制入卡，不能凭helper存在声称整卡已经验收。
 - 普通掉落、纯表现、出生阶段、独立波与奖励波按[共用取舍](../th18/transcription-policy.md)。合并波内保留原wait、async和逐创建状态，不在旧小波边界额外清场；真实困难交回准备者，不扩接口／池或任意缩短危险行为。
-- 内部LIFE／TIME推进、随机变量、后续EX与依赖按本卡source和入口状态保留；无敌外壳不模拟DPS，不擅自合成固定时刻死亡发弹。原生HP／超时退出与训练尾部预算分别记录，不把收尾余量当成额外持续发射许可。
+- 内部LIFE／TIME推进、随机变量、后续EX与依赖按本卡source和入口状态保留；按[可击破约定](../contracts/killable.md)处理实射和禁射；不合成固定时刻死亡发弹。原生HP／超时退出与训练尾部预算分别记录，不把收尾余量当成额外持续发射许可。
 
 ## 本机材料
 

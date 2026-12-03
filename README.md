@@ -81,7 +81,7 @@ The default mode is MANUAL. Use F10 to cycle through MANUAL, AUTO, and BYPASS. C
 
 ## Scenario library
 
-Completed scenarios are stored in `cards/<th06|th16|th18|synthetic>/`. Transcription materials are under the corresponding source directory in `transcribe/`. The TH14, TH15, TH16 and TH18 damage-enabled drafts are held in local work packages for independent review. Scenario metadata records sources and enabled status, and training configurations select sources and tags explicitly. [Scenario catalog](cards/README.md) · [Damage-enabled migration status](transcribe/README.md#可击破迁移) · [Transcription workflow](transcribe/README.md)
+Completed scenarios are stored in `cards/<source>/<id>/`. Transcription materials are under the corresponding source directory in `transcribe/`. The TH14, TH15, TH16 and TH18 damage-enabled drafts are held in local work packages for independent review. Scenario metadata records sources and enabled status, and training configurations select sources and tags explicitly. [Scenario catalog](cards/README.md) · [Damage-enabled migration status](transcribe/README.md#可击破迁移) · [Transcription workflow](transcribe/README.md)
 
 ## Development
 

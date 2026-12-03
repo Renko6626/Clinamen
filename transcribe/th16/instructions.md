@@ -350,7 +350,7 @@
 | 903 | `debug903(参数格式待核)` | 参数含义及TH16行为待核；不从名字推断。 | 待核 |
 | 904 | `debug904(p1:float)` | 参数含义及TH16行为待核；不从名字推断。 | 待核 |
 | 1000 | `dropSeason(time:int, max:int, min:int)` | 敌被击破时的季节道具数从max在time帧内线性降到min；独立训练外壳不模拟掉落。 | Priw8 TH16；[口径](transcription-policy.md) |
-| 1001 | `seasonItemDamage(damage:int)` | Boss每受damage点伤害掉一个季节道具；独立无敌外壳不模拟受伤掉落。 | Priw8 TH16；[口径](transcription-policy.md) |
+| 1001 | `seasonItemDamage(damage:int)` | Boss每受damage点伤害掉一个季节道具；按既定奖励省略口径不模拟受伤掉落。 | Priw8 TH16；[口径](transcription-policy.md) |
 
 ## 资料与版本
 
