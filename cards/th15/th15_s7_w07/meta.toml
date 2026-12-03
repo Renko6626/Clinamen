@@ -1,0 +1,14 @@
+title = "Extra Stage 7 道中 第7波 GirlA04 六大轮"
+source = "th15"
+origin = "TH15 v1.00b Extra，st07.ecl.txt MainSub05；入口与依赖见任务单"
+source_ref = "st07.ecl.txt:1223-1251; GirlA04 279-288; GirlA04_at 290-305; GirlA04_at2 307-332"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["aimed", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0=MainSub05入口，开场120帧缓冲；源无原生硬时限，original_time_limit为1800帧排程/尾弹窗口估计；线激光恒宽与128长度上限按约26帧近似，见report.md"
+
+force_enemy_invulnerable_by_default = false

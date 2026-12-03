@@ -86,7 +86,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(121);
+    set_hurtbox(20.0fx);
     set_hitbox(13.33fx);   // enemy_set_hitbox(40.0f, 56.0f) → min(40,56)/3
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -95,6 +96,6 @@ async sub boss_main() {
 
 sub main() {
     // Sub16 结束时 boss 位于 (192.0f, 120.0f) TH06 = (0.0fx, 120.0fx)
-    _ = spawn_enemy(0.0fx, 120.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 120.0fx, 13500, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

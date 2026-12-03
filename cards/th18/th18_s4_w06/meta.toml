@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 6 波（Cir02 ×16）"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4，道中 MainSub03 / Cir02"
+source_ref = "st04.ecl.txt:931-945, 140-215"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1520
+original_time_limit = 1400
+tags = ["random", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲计入time_limit；源无显式计时，1400为16次创建后完整发弹周期与尾弹的局部估计。差异见report.md"

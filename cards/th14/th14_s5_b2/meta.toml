@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 第2攻击 逆符「鏡の国の弾幕」／イビルインザミラー"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 (Seija), BossCard1; entry st05bs.ecl.txt::BossCard1"
+source_ref = "st05bs.ecl.txt:482-535 entry; deps st05bs.ecl.txt:537-577,579-623, default.ecl.txt:3-12,94-110,188-200"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2100
+tags = ["random", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧120为源t0；发射在源t300开始，两个async子按源t2100(自身1800帧)停止，随后按Boss2入口超时路径清场；窗口余量作外壳收尾。详见 report.md"

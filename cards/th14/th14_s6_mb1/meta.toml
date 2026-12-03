@@ -1,0 +1,13 @@
+title = "Stage 6 中Boss 第一非符"
+source = "th14"
+origin = "TH14 v1.00b Stage 6，中Boss 第一非符 MBoss1"
+source_ref = "st06mbs.ecl.txt:47-81,83-139（入口状态 8-37）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1500
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲在段内；卡帧折算与EX/async处理见 report.md"
+force_enemy_invulnerable_by_default = false

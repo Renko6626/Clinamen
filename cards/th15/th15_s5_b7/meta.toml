@@ -1,0 +1,13 @@
+title = "地獄「ストライプドアビス」"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 Boss4 / BossCard4"
+source_ref = "st05bs.ecl.txt:485-528,1198-1355"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3292
+original_time_limit = 3000
+tags = ["laser", "wall"]
+laser_approx = true
+lower_half_blocked = false
+notes = "funcSet3逐帧移动存活激光；保留两入口共8帧显式等待，窗口较建议值加8帧。恒宽Line近似及目标回收差异见report.md。"

@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 6 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 道中波次；MainLatter:1070 调用 MainSub06"
+source_ref = "st01.ecl.txt:1311-1326（入口），6-57 Cir00/Cir00_at，591-663 GirlC02/GirlC02_at，1328-1337 MainSub06b"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2924
+original_time_limit = 2800
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "60轮Cir00每22帧创建（Hard/Lunatic加镜像），MainSub06b在300/600/900帧创建三只GirlC02；源窗口2800帧为排程+退场+尾弹估计，卡时限含120帧开场缓冲。差异与自检见 report.md"
+force_enemy_invulnerable_by_default = false

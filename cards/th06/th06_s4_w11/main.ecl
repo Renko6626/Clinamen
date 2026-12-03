@@ -21,8 +21,11 @@ async sub oob_guard() {
 
 // Sub14：原地不动，每 50 帧两圈随机相位自机狙环（小玉环 + 中玉环，第二圈角偏 4681bam / 2979bam）。
 // 原文 $I4 = 60 次 jump_dec 循环（每轮 50 帧）；此处照翻。
-async sub sub14() {
-    set_invuln(65535);
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub14(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
+    set_invuln(30);
     set_hitbox(9.33fx);                        // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);          // enemy_flag_interactable(0)
@@ -63,6 +66,7 @@ async sub sub14() {
         sh_fire(1);
         wait(50);
     }
+    set_invuln(30);
     set_enemy_flag(ENEMY_NO_BODY, 1);          // 循环结束 +80 enemy_flag_interactable(0)
     wait(30);                                  // +110
     die();                                     // enemy_delete(0)
@@ -71,17 +75,17 @@ async sub sub14() {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 3378)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy((rand(384) - 192) as fx, 32.0fx, 1, 0, 0, 0, sub14);   // 3378
+    _ = spawn_enemy((rand(384) - 192) as fx, -224.0fx, 3500, 0, 0, 0, sub14(32.0fx));   // 3378
     wait(40);
-    _ = spawn_enemy((rand(384) - 192) as fx, 128.0fx, 1, 0, 0, 0, sub14);  // 3418
+    _ = spawn_enemy((rand(384) - 192) as fx, -224.0fx, 3500, 0, 0, 0, sub14(128.0fx));  // 3418
     wait(40);
-    _ = spawn_enemy((rand(384) - 192) as fx, 144.0fx, 1, 0, 0, 0, sub14);  // 3458
+    _ = spawn_enemy((rand(384) - 192) as fx, -224.0fx, 3500, 0, 0, 0, sub14(144.0fx));  // 3458
     wait(50);
-    _ = spawn_enemy((rand(384) - 192) as fx, 64.0fx, 1, 0, 0, 0, sub14);   // 3508
+    _ = spawn_enemy((rand(384) - 192) as fx, -224.0fx, 4500, 0, 0, 0, sub14(64.0fx));   // 3508
     wait(50);
-    _ = spawn_enemy((rand(384) - 192) as fx, 80.0fx, 1, 0, 0, 0, sub14);   // 3558
+    _ = spawn_enemy((rand(384) - 192) as fx, -224.0fx, 4500, 0, 0, 0, sub14(80.0fx));   // 3558
     wait(60);
-    _ = spawn_enemy((rand(384) - 192) as fx, 96.0fx, 1, 0, 0, 0, sub14);   // 3618
+    _ = spawn_enemy((rand(384) - 192) as fx, -224.0fx, 4500, 0, 0, 0, sub14(96.0fx));   // 3618
     loop { wait(1); }
 }
 

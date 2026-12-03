@@ -1,0 +1,13 @@
+title = "Stage 5 道中 MainSub03（GirlA02 编队）"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub03；GirlA02 镜像/普通双向编队"
+source_ref = "st05.ecl.txt:1102-1115; 208-215; 265-282; 216-264"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2538
+original_time_limit = 2218
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无显式时限；original_time_limit 为 MainSub03 排程到 GirlA02 最后一发的局部估计 2218 帧，time_limit=120 缓冲+2218+200 尾弹。真实敌保留源 hurtbox/hitbox，控制敌(0,0)关体碰；差异见 report.md"

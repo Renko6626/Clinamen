@@ -1,0 +1,14 @@
+title = "TH15 Extra 关底 BossCard2 地球「邪穢在身」"
+source = "th15"
+origin = "TH15 v1.00b Extra（stage 7）关底 BossCard2；入口 st07bs.ecl.txt::BossCard2"
+source_ref = "st07bs.ecl.txt:1586-1646（BossCard2），1648-1714（BossCard2_at），1716-1734（BossCard2_at2）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["ring", "random", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0=训练段计时起点；120帧缓冲后卡帧123创建真实Boss，源入口t=0首跑约卡帧124，源timerReset（t=4）约卡帧128。相位在卡帧4327结束（源t约4203），与4200窗口相符。EX_LASER Line以恒宽移动直线近似（n=96长度相关字段消费未定义）。详见 report.md"
+
+force_enemy_invulnerable_by_default = false

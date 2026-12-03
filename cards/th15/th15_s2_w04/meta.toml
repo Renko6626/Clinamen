@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 4 波 红幽灵三轮"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 道中；MainSub02 第三编队（Phantom01R 红幽灵）"
+source_ref = "st02.ecl.txt:993-1007,1176-1212,1214-1234"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2200是3x9x30排程、最长随机发射657帧与慢速尾弹的窗口估计，不是原作时限。TIME_LIMIT=2324=120开场缓冲+2200+4启动余量。入口原sub已过812帧，卡时钟归零。死亡回调PhantomDeadAttack1/Et1未实现；flagSet/Clear(12)无目标对应。详见report.md"
+force_enemy_invulnerable_by_default = false

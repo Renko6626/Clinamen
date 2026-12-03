@@ -1,0 +1,13 @@
+title = "Extra 道中 第 3 波 GirlD01 双对象"
+source = "th16"
+origin = "TH16 v1.00a Stage Extra (s7)，道中波次；入口 MainSub02，双 GirlD01 编队"
+source_ref = "st07.ecl.txt:1189-1194（依赖 GirlD01:710-734、GirlD01_at:736-758）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 974
+original_time_limit = 850
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源为Extra单档。原计时按任务静态估计850帧；卡内120帧开场缓冲+850源段+4启动余量。源/卡帧关系与已批准省略见report.md"
+force_enemy_invulnerable_by_default = false

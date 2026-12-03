@@ -1,0 +1,13 @@
+title = "TH16 Extra 道中 第8波 ECir01双环"
+source = "th16"
+origin = "TH16 v1.00a Stage Extra（st07）MainSub07 道中波次"
+source_ref = "st07.ecl.txt:1358-1384（入口）；依赖 ECir01 67-104、ECir01_at 106-129"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["ring", "spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "两段反向20组ECir01环形编队，源t=0/t=600各同帧生20只；120帧外壳缓冲后开段；源窗1500为排程+运动退场+尾弹估计，实际源/卡帧关系见report.md"
+force_enemy_invulnerable_by_default = false

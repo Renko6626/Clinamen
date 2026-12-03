@@ -1,3 +1,4 @@
+verified = true
 title = "華符「セラギネラ９」"
 source = "th06"
 origin = "东方红魔乡 Stage 3 中 boss 符卡 華符「セラギネラ９」（ecldata3 Sub16/Sub17/Sub18），Hard/Lunatic"
@@ -9,4 +10,5 @@ original_time_limit = 1200
 tags = ["aimed", "ring", "curve", "spiral"]
 laser_approx = false
 lower_half_blocked = false
-notes = "中 boss 符卡；boss 无敌，按原作 1200 帧超时收段（SPELL_FAILED）。双列鳞弹每 6 帧反向旋转 8.5°/−9.5°、周期 60 帧减速后转 −150°/−210°（flags 68），每 120 帧补一发自机狙环。"
+notes = "中 boss 符卡；本体可受击，1200 帧超时收段（SPELL_FAILED）。双列鳞弹每 6 帧反向旋转 8.5°/−9.5°、周期 60 帧减速后转 −150°/−210°（flags 68），每 120 帧补一发自机狙环。"
+force_enemy_invulnerable_by_default = false

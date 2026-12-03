@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 4 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中；st01.ecl.txt MainSub02 红蓝对称转向编队"
+source_ref = "st01.ecl.txt:984-1002"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；original_time_limit=1500 为 200 帧排程+退场尾弹估计。time_limit=1624=120缓冲+1500+4启动余量。10轮红蓝对，每轮F0递减0.003491；转向按 mode7 逐帧角增量复原。"

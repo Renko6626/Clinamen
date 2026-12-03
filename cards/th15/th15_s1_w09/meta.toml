@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 9 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中 MainSub07：GirlD02 两批编队 + Phantom01 摇摆自机狙"
+source_ref = "st01.ecl.txt:1140-1151; deps 615-638, 640-686, 968-982, 1173-1195, 1197-1216"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2124
+original_time_limit = 2000
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无原作硬时限；排程 420 帧，2000 为排程后敌人退场与慢弹尾部估计。源局部帧 0 对应卡帧约 122（120 缓冲 + 新任务次帧启动）；TIME_LIMIT=2124。Phantom01 仅在 Hard/Lunatic 发弹（源 !HL）。Phantom01 椭圆为 s=0、β=pi/2、r=10、相位 F0=1deg、omega=2deg/帧；逐帧用 move_vel_xy 合成 ABS 下降与水平正弦偏移，允许定点/舍入尾差。命中框按现代共有规则取源首值×0.5。"

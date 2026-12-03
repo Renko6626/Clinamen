@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 2 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 道中波次；MainSub01 本段 951-966 创建四组双 GirlC01，依赖 GirlC01 / GirlC01_at"
+source_ref = "st02.ecl.txt:951-966; GirlC01 331-354; GirlC01_at 356-414"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["ring", "aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0约对应卡帧121；TIME_LIMIT=120缓冲+1800排程/退场估计+4启动余量。每轮自机角只取样一次；SPEEDUP/ANM/掉落省略；ACCEL 230帧以set_gravity(0,0.013)+wait(230)+清零表达。详见report.md"
+force_enemy_invulnerable_by_default = false

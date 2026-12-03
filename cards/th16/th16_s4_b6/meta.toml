@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 符卡3 地蔵「クリミナルサルヴェイション」"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 BossCard3（spell ID 42–45，BossCard3_at 六波扇形）"
+source_ref = "st04bs.ecl.txt:810-879; st04bs.ecl.txt:881-965"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2584
+original_time_limit = 2460
+tags = ["wall", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "外壳缓冲120帧后创建Boss；源t=0为timerReset(:820)，首发在+60标签(:850)；源2460帧中断窗口对应目标段计时。差异见 report.md"

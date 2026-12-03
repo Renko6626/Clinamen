@@ -1,0 +1,13 @@
+title = "Stage 2 关底 符卡 8「雨符」"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 关底 Boss；SPELL_ID 8–11 共用 BossCard1（E/N 与 H/L 的符卡名不同）"
+source_ref = "st02bs.ecl.txt:273-336 (BossCard1)；依赖 st02bs.ecl.txt:338-395 (BossCard1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧：外壳缓冲120帧后开段，卡内90帧起发弹；time_limit=120+1800+4。源/卡帧换算与差异见 report.md"

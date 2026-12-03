@@ -1,0 +1,13 @@
+title = "Extra Stage 第6非符（Boss6）"
+source = "th14"
+origin = "TH14 v1.00b Extra Stage，st07bs.ecl::Boss6 第6非符"
+source_ref = "st07bs.ecl.txt:588-640；闭包 Boss6_at 642-674；default.ecl.txt:33-51、176-186"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源入口映射到卡帧120；3000帧槽0超时后只留尾弹。mode10三层交替环、反弹与随机漂移保留，出生动画/颜色切换/掉落按已批准口径省略；差异见 report.md"

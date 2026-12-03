@@ -1,0 +1,13 @@
+title = "Stage 4 关底 第 5 段 非符"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 Boss3 非符（BossCard2 与 BossCard3 之间）"
+source_ref = "st04bs.ecl.txt:290-352"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["ring", "spiral", "curve", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 外壳缓冲 + 1800 源中断窗口 + 4 余量；移动/EX 的近似与入口位置说明见 report.md"

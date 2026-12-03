@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 第3符 箏曲「下克上送箏曲」／「下克上レクイエム」"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 Boss（st04bs2.ecl），路线B；BossBCard3"
+source_ref = "st04bs2.ecl.txt:559-615"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3624
+original_time_limit = 3000
+tags = ["aimed", "stream", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源T0=卡帧120（120开场缓冲），源槽0计时3000帧后超时收段；TIME_LIMIT=120+3500+4。差异与省略见 report.md"
+force_enemy_invulnerable_by_default = false

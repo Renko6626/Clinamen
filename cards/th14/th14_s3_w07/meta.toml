@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 7 波（中Boss提前击破奖励波）"
+source = "th14"
+origin = "TH14 v1.00b Stage 3，中Boss提前击破奖励波；入口 st03.ecl.txt::MainSub04"
+source_ref = "st03.ecl.txt:639-654"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3524
+original_time_limit = 3400
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "依赖 MainSub04b:656-671、Phantom02:917-940、Phantom02_at:942-971；源无硬时限，3400为排程/退场/尾弹准备估计；实际差异见 report.md"

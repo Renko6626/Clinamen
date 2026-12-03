@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 第2符 逆符「天地有用」／「天下転覆」"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 Boss BossCard2 (spell id 72); 入口锚点(0,128)、框48/48取公共Boss入口"
+source_ref = "st05bs.ecl.txt:625-674"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2100
+tags = ["aimed", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0=卡帧120；2100原生超时处停止发射并清场，余量仅收尾。type26->TH14_FIREBALL_BLUE色3；WAIT120+ANGLE_ACCEL50转xform；moveRand按已核方向配方配源限位x±140,y0..256；差异见report.md"

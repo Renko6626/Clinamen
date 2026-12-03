@@ -1,0 +1,13 @@
+title = "Stage 4 关底 第4符 玉符「穢身探知型機雷」"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 关底 BossCard2（普通中断链第4攻击）；源 st04bs.ecl.txt:1402-1468，子敌 BCirC02 见 542-643"
+source_ref = "st04bs.ecl.txt:1402-1468 BossCard2；1470-1518 BossCard2_at/at2；542-643 BCirC02/BCirC02_at"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3124
+original_time_limit = 3000
+tags = ["random", "ring", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0开段；120 开场缓冲 + 4 帧入口清理 + 3000 源时限 = 3124。源 timerReset 后 90 帧首只子敌。difficulty: rank0 间隔 20 帧/角步 20°，rank1-3 间隔 10 帧/角步 10°；TALISMAN 组仅 rank>=1，RICE 加速 0.001→0.4 仅 rank>=2。"

@@ -1,0 +1,13 @@
+title = "Stage 7 Extra 道中 第 4 波 GirlC01 编队"
+source = "th14"
+origin = "TH14 v1.00b Extra，道中波次；入口 st07.ecl.txt MainSub03"
+source_ref = "st07.ecl.txt:754-775"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2124
+original_time_limit = 2000
+tags = ["random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源超时字段；2000为排程与尾弹估计，2124=120缓冲+2000+4。源/卡帧、出生省略与ANIM退位移见 report.md"

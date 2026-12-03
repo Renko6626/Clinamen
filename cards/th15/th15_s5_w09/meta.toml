@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 9 波"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中；GirlD04 左右交替 6 只，入口 MainSub08"
+source_ref = "st05.ecl.txt:1627-1665"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1324
+original_time_limit = 1200
+tags = ["spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生时限；original_time_limit=1200 为排程/敌运动/停射退场+尾弹的源段估计，非原作硬时限。源/卡帧与近似见 report.md"

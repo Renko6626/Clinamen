@@ -1,3 +1,5 @@
+verified = true
+force_enemy_invulnerable_by_default = false
 title = "Stage 2 道中 第 4 波"
 source = "th06"
 origin = "东方红魔乡 Stage 2 道中，timeline 帧 1606–1862（Sub6 横扫编队 + Sub0–Sub4 随机散兵），E–L 四档"
@@ -9,4 +11,4 @@ original_time_limit = 676
 tags = ["aimed", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）。E 档全体不发弹；N/H 只有 Sub0/2/4 各发一次偏移环，L 全员发弹（原文 !N/!H/!L 并存）。Sub0–Sub4 的 move_acceleration 使速度 200 帧后反向，靠出界守卫退场。"
+notes = "E 档全体不发弹；N/H 只有 Sub0/2/4 各发一次偏移环，L 全员发弹（原文 !N/!H/!L 并存）。Sub0–Sub4 的 move_acceleration 使速度 200 帧后反向，靠出界守卫退场。Sub0/2/4 击破后一帧发米弹反击。"

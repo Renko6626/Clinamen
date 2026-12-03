@@ -17,7 +17,7 @@ async sub oob_guard() {
 
 // Sub5：从场外对向入场 → +40 发自机狙整周环 → 随机角俯冲离场（+10000 enemy_delete）
 async sub sub5(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                        // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var ang: angle = 0deg;                     // move_velocity(0.0f, 2.0f)
@@ -57,8 +57,8 @@ async sub sub5(mirror: int) {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 1459 − 1459)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-224.0fx, 92.0fx, 1, 0, 0, 0, sub5(0));
-    _ = spawn_enemy(224.0fx, 92.0fx, 1, 0, 0, 0, sub5(1));
+    _ = spawn_enemy(-224.0fx, 92.0fx, 500, 0, 0, 0, sub5(0));
+    _ = spawn_enemy(224.0fx, 92.0fx, 500, 0, 0, 0, sub5(1));
     loop { wait(1); }
 }
 

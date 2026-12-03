@@ -1,0 +1,13 @@
+title = "Extra 关底 符卡 秘儀「七星の剣」"
+source = "th16"
+origin = "TH16 v1.00a Extra 关底，BossCard7（SPELL_ID 115）；入口见任务单"
+source_ref = "st07bs.ecl.txt:1762-1814"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["laser", "ring", "aimed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "120帧外壳缓冲+4800源时限+4启动余量；激光恒宽近似与源/卡帧关系见 report.md"
+force_enemy_invulnerable_by_default = false

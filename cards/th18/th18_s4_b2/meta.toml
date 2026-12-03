@@ -1,0 +1,13 @@
+title = "Stage 4 关底第一符 玉符「虹龍陰陽玉」"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 关底 BossCard1（spell 32）；Easy/Normal/Hard「虹龍陰陽玉」、Lunatic「陰陽神玉」"
+source_ref = "st04bs.ecl.txt:538-696（BossCard1 + BossCard1_at；上游 Boss() 008-054）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2822
+original_time_limit = 2700
+tags = ["ring", "random", "mixed", "curve", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲；源时轴/入口与已接受差异见 report.md"

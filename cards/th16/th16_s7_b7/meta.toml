@@ -1,0 +1,13 @@
+title = "Extra 最终Boss 第4非符"
+source = "th16"
+origin = "TH16 v1.00a Extra Stage，最终Boss第4非符（Boss4，SPELL_ID 112）；具体入口见任务单"
+source_ref = "st07bs.ecl.txt:390-450（依赖同文件452-475 Boss4_at、default.ecl.txt:53-65 BossItemPhase3）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["aimed", "ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "外壳120帧缓冲+源3600帧计时窗口+4帧启动余量；源/卡帧关系与已批准省略见 report.md"
+force_enemy_invulnerable_by_default = false

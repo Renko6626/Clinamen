@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 第 1 非符"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4，Boss1 非符；入口 st04bs.ecl.txt Boss1:58-102，依赖 Boss1_at:104-171"
+source_ref = "st04bs.ecl.txt:58-171"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 timerReset 后 wait60 首发；两发发射器反向自旋加速，3 波后 moveRand(60,4,1.0)。卡内含 120 帧外壳缓冲（120+1800+4）。差异见 report.md"

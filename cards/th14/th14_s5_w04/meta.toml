@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 4 波"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中波次；入口 st05.ecl.txt MainSub01（580-615），依赖 ECir00 / ECir00_at"
+source_ref = "st05.ecl.txt:580-615"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1524
+original_time_limit = 1400
+tags = ["random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源卡帧=源帧；卡帧0在120帧开场缓冲后对应源帧0。窗口1400为排程/退场/尾弹估计，见 report.md"

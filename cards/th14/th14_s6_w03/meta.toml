@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 3 波（14×ECir01 扩散环）"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 道中；MainSub03 四组 ECir01 编队（Boss 前的 MainFront 波）"
+source_ref = "st06.ecl.txt:631-695；依赖 ECir01:90-124、ECir01_at:126-176"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程 800 帧返回；末期出生后 170 起发、最多 60 轮每 3 帧，出生 560 后追玩家。2200 为含尾弹/移动的估计，非原作硬时限；卡 time_limit=120 开场 + 2200 + 4 启动余量。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 6 「七人の一寸法師」"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 Boss6 / BossCard6"
+source_ref = "st06bs.ecl.txt:666-722,1579-1916"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 7804
+original_time_limit = 7200
+tags = ["ring", "mixed", "dense", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Boss6前奏180帧后Card6重新起7200时钟；本体56000 HP，45500/23100 HP或TIME>5400推进后两组。省略杯体额外受击区。funcSet5无REACT标记，不触发槽5/14。"

@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 10 波（ECir06 四轮编队）"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 道中；MainSub06 四轮 ECir06 三对编队"
+source_ref = "st04.ecl.txt:1293-1332, 509-543, 545-595"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生独立时限；2300为四轮根排程1820加末轮发射与退场尾弹的估计。卡帧0=源行1293，开场缓冲120帧后开始排程。ANIM出生退位移以净出生距离32-4*speed保留，出生动画、掉落与音效按已批准取舍省略。"

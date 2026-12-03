@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 1 波 三组红色妖精"
+source = "th18"
+origin = "TH18 v1.00a Stage 6 道中 w01：MainSub00 → GirlRedA01 → GirlA01/GirlA01_at"
+source_ref = "st06.ecl.txt:1217-1231,1064-1073,381-396,397-446"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1300
+original_time_limit = 1180
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源超时；1180为局部源估计，1300含120帧开场缓冲与尾弹。弹EX WAIT90+VELTIME100保留，ANIM出生阶段按政策省略。"
+force_enemy_invulnerable_by_default = false

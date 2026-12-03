@@ -7,6 +7,9 @@ ckpt_every = 50
 eval_every = 100       # 与 A 同样按帧数每 1.05 亿帧评一次
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
+card_filter = { sources = ["th06"] }
 num_envs = 4096
 threads = 63
 frame_skip = 2

@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 2 波（ECir00 双向入场）"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；入口 st05.ecl MainSub01:527-551，依赖 ECir00 14-47 / ECir00_at 49-81"
+source_ref = "st05.ecl.txt:527-551"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1724
+original_time_limit = 1600
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无原生时限；1600为排程530+存活/尾弹估计，TIME_LIMIT=120开场+1600+4余量；源帧0=卡帧123；差异见 report.md"

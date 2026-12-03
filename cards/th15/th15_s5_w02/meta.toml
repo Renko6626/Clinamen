@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 2 波 GirlA02 编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中；MainFront 三次 MainSub01 合为一个 GirlA02 编队"
+source_ref = "st05.ecl.txt:1340-1350; MainSub01:1472-1485; GirlA02:148-157; GirlA02_at:159-174; GirlA02_at2:176-249"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2024
+original_time_limit = 1900
+tags = ["aimed", "random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生时限；1900为排程+退场+尾弹的窗口估计。源/卡帧关系、出生退位移与镜像处理见 report.md"

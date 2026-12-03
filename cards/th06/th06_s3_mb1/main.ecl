@@ -120,15 +120,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);                       // Sub9 入场 100 帧，覆盖练习开场 120 帧。
     set_hitbox(18.67fx);                      // enemy_set_hitbox(56,56,32) → min(56,56)/3
+    set_hurtbox(28.0fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);         // enemy_flag_interactable(0)
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1300);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(160.0fx, -96.0fx, 1000, 0, 0, 1, boss_main);   // move_position(352.0f,-96.0f) → x−192
+    _ = spawn_enemy(160.0fx, -96.0fx, 13000, 0, 0, 1, boss_main);   // move_position(352.0f,-96.0f) → x−192
     loop { wait(600); }
 }

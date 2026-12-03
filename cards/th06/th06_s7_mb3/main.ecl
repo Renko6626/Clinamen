@@ -60,8 +60,9 @@ async sub oob_guard() {
 
 // Sub31（使魔，出生 (192,144)→(0,144)）：鳞弹 10 颗 × 2 层、速度 2.0→1.5，整周随机基准，
 // 每 94 帧两发（间隔 4 帧）。
-async sub fam31() {
+async sub fam31(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28,28,32) → min(w,h)/3
     set_enemy_flag(ENEMY_NO_BODY, 1);         // enemy_flag_interactable(0)
@@ -84,8 +85,9 @@ async sub fam31() {
 
 // Sub32（使魔，出生 (64,112)→(−128,112)）：自机狙扇 11 颗 × 2 层、速度 3.0→2.8、展开 15°，
 // 每 50 帧一发。
-async sub fam32() {
+async sub fam32(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
@@ -105,8 +107,9 @@ async sub fam32() {
 
 // Sub33（使魔，出生 (256,96)→(64,96)）：随机弹 10 颗、整周随机角、速度 [0.3,2.0)、
 // 出生冲刺 + 135° 恒定向量加速，每 20 帧一发。
-async sub fam33() {
+async sub fam33(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
@@ -123,8 +126,9 @@ async sub fam33() {
 
 // Sub34（使魔，出生 (320,112)→(128,112)）：鳞弹 16 颗 1 层、整周（a1=%F0=0）、速度 4.0，
 // 60 帧减速后全体定格转向发弹当帧的自机角、速度 1.5；每 70 帧一发。
-async sub fam34() {
+async sub fam34(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
@@ -142,8 +146,9 @@ async sub fam34() {
 
 // Sub35（使魔，出生 (128,96)→(−64,96)）：随机弹 1 颗、角度 [自机−90°, 自机+90°)、速度 [1.0,2.4)，
 // 同帧连发 6 颗；每颗 180 帧减速后按自己的随机角转向、速度 1.4；每 40 帧一轮。
-async sub fam35() {
+async sub fam35(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
@@ -164,25 +169,28 @@ async sub fam35() {
 async sub pattern() {
     move_to(120, 0.0fx, 80.0fx, 2);           // x=192−192=0，decelerate → 2（§7）
     wait(120);                                // 前 120 帧无弹，满足开场缓冲
-    _ = spawn_enemy(0.0fx, 144.0fx, 1, 0, 0, 0, fam31);
-    _ = spawn_enemy(-128.0fx, 112.0fx, 1, 0, 0, 0, fam32);
-    _ = spawn_enemy(64.0fx, 96.0fx, 1, 0, 0, 0, fam33);
-    _ = spawn_enemy(128.0fx, 112.0fx, 1, 0, 0, 0, fam34);
-    _ = spawn_enemy(-64.0fx, 96.0fx, 1, 0, 0, 0, fam35);
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy(0.0fx, -128.0fx, 1, 0, 0, 0, fam31(144.0fx));
+    _ = spawn_enemy(-128.0fx, -128.0fx, 1, 0, 0, 0, fam32(112.0fx));
+    _ = spawn_enemy(64.0fx, -128.0fx, 1, 0, 0, 0, fam33(96.0fx));
+    _ = spawn_enemy(128.0fx, -128.0fx, 1, 0, 0, 0, fam34(112.0fx));
+    _ = spawn_enemy(-64.0fx, -128.0fx, 1, 0, 0, 0, fam35(96.0fx));
     loop { wait(1); }
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(121);
+    set_hurtbox(20.0fx);
     set_hitbox(13.33fx);                      // Sub19 enemy_set_hitbox(40,56,32) → min(w,h)/3
     kill_all_enemies(KILL_SILENT);             // Sub19/Sub29 enemy_kill_all()（跳过 boss 自己）
     clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);   // Sub19 bullet_cancel()
-    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
+    // 正值血线让本体活到结算后，清除独立发射体。
+    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 1);
     wait_spell();
-    loop { wait(1); }
+    kill_all_enemies(KILL_SILENT);
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 8251, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

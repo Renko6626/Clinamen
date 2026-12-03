@@ -16,7 +16,7 @@
 | 新运动闸频率实验 | [15 Hz](exp-killable-hard-gru128-intent4.toml) 与 [10 Hz](exp-killable-hard-gru128-intent6.toml) 各从零按 u6000 安排学习率，同一 34 动作表、每环境每更新最多 60 世界帧。[参数与评测](../docs/next-steps.md#新运动闸的-15-hz-与-10-hz-实验) |
 | 标准火力 Hard 可击破训练 | 旧闸基线为 [15 Hz 可点按模板](exp-killable-hard-gru128-tap4.toml)，对照用 [15 Hz 仅保持](exp-killable-hard-gru128-hold4.toml)和[历史 60 Hz](exp-killable-hard-gru128.toml)。[训练与分档评测协议](../docs/next-steps.md#15-hz-保持与点按) |
 | 路线记忆对照（躲弹） | [56＋8 前馈对照](exp-full-pretrain-mq4-56.toml) · [GRU-128](exp-full-pretrain-mq4-gru128.toml) |
-| 日常开发 | [TH06 通用示例](base.toml) · [CPU 冒烟](smoke.toml) · [新机器巡检](probe.toml) |
+| 日常开发 | [已验证池示例](base.toml) · [CPU 冒烟](smoke.toml) · [新机器巡检](probe.toml) |
 | 五作混合训练 | [单层 K64](exp-full-pretrain.toml) · [两层 SA2](exp-full-pretrain-sa2.toml) · [提前结束的 K128](exp-full-pretrain-k128.toml) |
 | MQ4 及其对照 | [原 MQ4](exp-full-pretrain-mq4.toml) · [自机 token](exp-full-pretrain-mq4-player.toml) · [无位置任务](exp-full-pretrain-mq4-free.toml) |
 | TH16 专训 | [u500 配置](exp-th16-mq4-u500.toml)须用[专用入口](../tools/train_th16_probe.py)，保持与混合训练前 500 次更新相同的学习率轨迹。 |
@@ -59,15 +59,15 @@ bash run.sh configs/base.toml parallel-shot --shot-profile configs/shots/paralle
 
 `--card-ids` 从 checkpoint 的有效卡池中选择，不受原 eval split 限制；缺失、停用、过滤掉的卡或不支持的档均明确报错。未指定 `--ranks` 时，每张卡取自身支持难度与模板 `all_card_ranks` 的交集；模板未设置难度时用 Hard。输出 JSON 记录实际卡档、种子、引擎版本、墙钟时间和有效首局帧率。也可使用 `--quick` 选择配置中的短评测、`--splits` 选择文件中的评测组，或 `--all-cards` 选择全池（仅保留已支持的档）。多 CPU 进程动态分配卡档批次，每进程默认单线程推理、单线程模拟，只有一个批次时直接在本进程评测，多个批次的进程数上限是实际批次数；按本机可用资源设置参数即可。`--pool-size` 大于 0 时须使用单进程（`--cpu-workers 1`）；如只指定多进程 CPU 而 checkpoint 中继承了池宽，则自动关闭池，显式指定的池宽与多进程冲突时报错；未显式指定的批组宽亦恢复为单卡档分配。GPU 评测使用 `--device cuda --cpu-workers 1`。组内各局种子与局数独立于槽数和批容量。
 
-## 敌方无敌开关
+## 训练卡池与射击
 
-训练配置的 `[env]` 可设置 `force_enemy_invulnerable = true`，为本次运行强制开启敌方无敌。设为 `false` 则显式关闭强制无敌，敌人的受击规则按卡片脚本执行。省略时，每张卡各自采用 `meta.toml` 的 `force_enemy_invulnerable_by_default`，没有此元数据的卡直接按脚本执行。
+`[env].card_pool` 选择 `verified` 或 `full`，再应用 `card_filter`、难度和训练留出规则。缺省训练配置使用已验证池，显式指定旧卡目录而未选池的历史包仍可读取无标记卡。成员定义与数量见[卡库](../cards/README.md)。
 
-已设置的开关随配置快照和 checkpoint 保存，训练、评估和回放共用此设置。
+`shooting_enabled` 默认开启。设为 `false` 时，引擎收到的逐帧按钮清除射击位，回放记录同一组执行按钮；动作编号、方向和 Shift 保持原契约。普通可击破配置保留原射击资源和敌方受击规则。早期强制免伤对照仍可显式指定 `force_enemy_invulnerable=true`。
 
 ## 复现五作混合训练
 
-本地五作卡池引用 `runs/modern-drafts/data.toml`；上传时解引用复制到单一 cards 目录。历史提交包有 686 份启用材料、668 个训练起点。TH15 Extra 第四波停用后，本机旧版混合池为 685 张启用卡、667 个训练起点。现代 16 卡用作诊断，其中的 Hard 卡参与训练，须保留原留出划分。早期 CNN 模板自带当时的卡池。
+现行旧生存实验模板（含 archive）在现行卡库上禁射，未声明开关的旧作业快照仍按其原先的恒按射击执行。现行纯躲弹混合模板使用 `full` 并禁射，685 张启用卡按原划分产生 667 个训练起点；TH16 专训继续按来源筛选。标准火力 Hard 配置选择五作原作，638 段产生 465 个严格 Hard 起点。独立提交包携带此次选中的普通文件。历史旧 ECL 和旧配置以当时的提交包为准；早期混合包的 686 张、668 个起点属于当时的实验口径。
 
 K128历史运行入口（现代诊断与旧留出分别保存；本轮已结束，命令仅供复现，不是续训授权）：
 

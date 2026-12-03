@@ -1,0 +1,14 @@
+title = "Extra 道中 第5波 左右交替 GirlA03"
+source = "th15"
+origin = "TH15 v1.00b Extra st07.ecl MainSub04；中Boss前 MainFront 最后一组 GirlA03"
+source_ref = "st07.ecl.txt:1206-1221 (MainSub04); 219-266 (GirlA03/GirlA03_at/GirlA03_at2)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["ring", "random", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0=MainSub04入口；卡帧约121为编队首跑。TIME_LIMIT=120开场+2300源排程/尾弹估计+4启动余量，源无硬时限。右列敌镜像按enmCreateM显式换算；普通掉落/音效与EX type2出生ANIM表现省略，ANIM的4倍初速退位移保留。"
+
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 1 中Boss 第 2 攻击 冰符「アルティメットブリザード」"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 中Boss；st01mbs.ecl.txt MBossCard1（原 222–261）"
+source_ref = "st01mbs.ecl.txt:222-261"
+ranks = [2, 3]
+marks = [0]
+time_limit = 1984
+original_time_limit = 1500
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=段起点，120帧开场缓冲后开始源攻击；源1500帧超时按MBossDead执行spellEnd+清场，卡约1625帧结束；TIME_LIMIT为外壳上限，源/卡帧关系见 report.md"
+force_enemy_invulnerable_by_default = false

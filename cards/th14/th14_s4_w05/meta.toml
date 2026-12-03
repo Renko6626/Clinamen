@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 5 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；st04.ecl MainSub02 前两批 GirlA01/GirlA01b（任务单 th14_s4_w05）"
+source_ref = "st04.ecl.txt:1067-1089（依赖 439-525；context_only 806-830/1620-1663）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2100为580帧出怪排程+120/60转向+尾弹的估计，TIME_LIMIT=120+2100+4。开场缓冲120帧，实际首批敌卡帧约122、首弹约127（源帧≈卡帧-122）。右侧enmCreateM子镜像按角度180°-θ表达。见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Extra 中Boss 第3符卡 弾舞「二つ目の台風」"
+source = "th16"
+origin = "TH16 v1.00a Stage 7 (Extra)，双中Boss符卡3；MBoss 与 MBossB 同帧创建并并行"
+source_ref = "st07mbs.ecl.txt:431-528; st07mbs2.ecl.txt:271-436"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["ring", "spiral", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口为timerReset起的3600帧中断/符卡计时；120帧外壳缓冲。入口位置取共同初始化末位置、开场movePosTime保留；差异见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 6 关底 第 1 非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 关底 Boss1 非符；入口与闭包见 source_ref"
+source_ref = "st06bs.ecl.txt:50-82 (Boss1); 84-118 (Boss1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源卡帧关系、rank 分支数值与已接受差异见 report.md"
+force_enemy_invulnerable_by_default = false

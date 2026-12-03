@@ -1,0 +1,13 @@
+title = "Stage 4 中Boss 第一非符"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 中Boss，路线A（中Boss=mbs2）；源 MBossB 前奏 + MBossB1"
+source_ref = "st04mbs2.ecl.txt:8-38,53-82"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2494
+original_time_limit = 1800
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 t0≈卡192（120开场+70前奏）；1800原生槽0超时后按MBossB2入口清弹并留500帧尾窗；近似与省略见 report.md"
+force_enemy_invulnerable_by_default = false

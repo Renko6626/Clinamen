@@ -54,7 +54,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                      // Sub1 enemy_set_hitbox(48,56,32) → min/3 = 16（§8）
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);   // 无 spellcard_flag_timeout → flags 0
     wait_spell();
@@ -62,6 +63,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // 段起点未知，按 §13.2 取 (0,96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 13500, 0, 0, 1, boss_main);   // 段起点未知，按 §13.2 取 (0,96)
     loop { wait(600); }
 }

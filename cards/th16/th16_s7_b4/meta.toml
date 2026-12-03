@@ -1,0 +1,13 @@
+title = "Stage 7 Extra 关底符卡 秘儀「裏切りの後方射撃」"
+source = "th16"
+origin = "TH16 v1.00a Stage 7 Extra，关底 BossCard2（SPELL_ID 110）；具体入口见任务单"
+source_ref = "st07bs.ecl.txt:1198-1262"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["aimed", "ring", "random", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲后执行源卡入口；源/卡帧换算、被4200中断截断的第六波和其它差异见report.md"
+force_enemy_invulnerable_by_default = false

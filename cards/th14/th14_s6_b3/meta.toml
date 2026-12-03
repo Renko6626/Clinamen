@@ -1,0 +1,13 @@
+title = "Stage 6 关底非符3 杯释放前收缩弹幕"
+source = "th14"
+origin = "TH14 v1.00b Stage 6，关底第三攻击（Boss2 非符）"
+source_ref = "st06bs.ecl.txt:161-216,218-323,1918-1940; default.ecl.txt:33-51,176-186"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3424
+original_time_limit = 3000
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0约在卡帧122；源3000帧slot0超时停止发射，其余为尾弹窗口。本体低于20000 HP后切换弹幕，2800 HP时结段；省略杯体额外受击区。"

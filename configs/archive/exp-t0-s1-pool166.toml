@@ -9,6 +9,9 @@ ckpt_every = 100
 eval_every = 250
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
+card_filter = { sources = ["th06"] }
 eval_splits = "eval/splits-laser.toml"
 num_envs = 4096
 hit_extra = [0.0, 2.0]

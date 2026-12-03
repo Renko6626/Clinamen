@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 1 波（MainSub00）"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub00，GirlBlueA01 编队"
+source_ref = "st05.ecl.txt:1030-1051; closure 490-497, 128-186"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1500
+original_time_limit = 1200
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源超时；original_time_limit 为局部估计。开段后 pattern 内 120 帧缓冲再开始编队，完整编队与尾弹见 report.md。"

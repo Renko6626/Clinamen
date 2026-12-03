@@ -1,0 +1,13 @@
+title = "Extra 道中 第 11 波（GirlC01 七连）"
+source = "th14"
+origin = "TH14 v1.00b Extra Stage 7 道中；MainSub08 独立编队，入口见任务单"
+source_ref = "st07.ecl.txt:991-1004; GirlC01 343-365; GirlC01_at 367-398"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1500为排程480+各敌首次发弹60与360帧发射+尾弹估计，卡时限另含120开场缓冲与4帧启动余量。逐发随机方向/偏移保留，跳过出生ANIM/BRIGHT/SPEEDUP展示效果但保留ANIM 4*velocity出生退位移。详见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 4 波 左右各 6 组红蓝"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 道中；MainSub03（左线）与 MainSub03b（右线）双线编队"
+source_ref = "st01.ecl.txt:867-883; closure st01.ecl.txt:34-80,127-156,325-332,586-593,885-899; death callback default.ecl.txt:53-92 not executed"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0=入口MainSub03；卡帧含120帧外壳缓冲。右线t0起、左线t0+120起，各6组、组间60帧；由RAND%300/%60起始延迟、速度1.2/2.4/4.0、1/5/10轮、30/60帧间隔按rank分支。2200为排程/入场/尾弹窗口估计，原作无硬时限；Lunatic死亡回调因无DPS外壳不进本卡。"
+force_enemy_invulnerable_by_default = false

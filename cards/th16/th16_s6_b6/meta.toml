@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 第3符卡 裏秋「異常枯死の餓鬼」"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 BossCard3（spell 78）；入口与切分见任务单"
+source_ref = "st06bs.ecl.txt:1087-1198 (BossCard3); st06bs.ecl.txt:1200-1276 (BossCard3_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["random", "wall", "mixed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系与已接受差异见 report.md；120 帧外壳缓冲 + 3000 帧 spell 计时"
+force_enemy_invulnerable_by_default = false

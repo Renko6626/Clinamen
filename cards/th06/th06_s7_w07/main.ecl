@@ -22,8 +22,10 @@ async sub oob_guard() {
 // 2 次外循环 × (上旋 8 发 + 下旋 8 发)，每发是 13 颗全周 ring；
 // 弹速 0.5 起每发 +0.18（两段各自复位），基角各段重新随机、每发 ±3.75°。
 // 最后 move_velocity(π/2, 1.0) 继续下落，出界由 oob_guard 退场。
-async sub sub2() {
-    set_invuln(65535);
+async sub sub2(entry_y: fx) {
+    set_invuln(71);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
 
@@ -81,7 +83,8 @@ async sub sub2() {
 // 导演：120 帧开场缓冲后按 timeline 帧 3040 出唯一一只 Sub2（x=256−192=+64）
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(64.0fx, -48.0fx, 1, 0, 0, 0, sub2);   // x=+64, y=-48
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy(64.0fx, -128.0fx, 800, 0, 0, 0, sub2(-48.0fx));   // x=+64, y=-48
     loop { wait(1); }
 }
 

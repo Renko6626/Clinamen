@@ -72,14 +72,15 @@ async sub pattern() {
 }
 
 async sub boss_main() {
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);   // 段外继承：boss 初始化 Sub17 (56,56,32) → §6.1b
-    set_invuln(65535);
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    set_invuln(30);
+    phase_begin(0, pattern, TIME_LIMIT, 1600);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // 本段起始位置未知，取 (0, 96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 11000, 0, 0, 1, boss_main);   // 本段起始位置未知，取 (0, 96)
     loop { wait(600); }
 }

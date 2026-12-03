@@ -1,0 +1,13 @@
+title = "TH15 Stage 5 道中 第 5 波 GirlA04 左右编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中；MainSub05 左右 GirlA04 编队，入口见任务单"
+source_ref = "st05.ecl.txt:1550-1573"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1824
+original_time_limit = 1700
+tags = ["aimed", "stream", "laser"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无原生时限；original_time_limit 是排程、退场与尾弹的窗口估计（120 帧开场缓冲另计）。卡帧0=开段，源帧0=卡帧120；源 wait(80) 保留。弹后转线激光按恒宽短杆近似，见 report.md。"

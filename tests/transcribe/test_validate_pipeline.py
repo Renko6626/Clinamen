@@ -48,7 +48,6 @@ def test_lint_meta_negatives(tmp_path, over, needle):
 
 
 @pytest.mark.parametrize("old, new, needle", [
-    ("set_invuln(65535)", "set_invuln(60)", "set_invuln(65535)"),
     ("phase_begin(0, wave, TIME_LIMIT, 0);", "wave_now();", "phase_begin"),
     ("global(GVAR_RANK) == RANK_LUNATIC", "$rank == 3", "$rank"),
 ])
@@ -231,3 +230,13 @@ def test_usage_rows_do_not_mask_unit_state(work):
     pipeline.record("th06_s7_w01", "pending")
     pipeline.record("th06_s7_w01", "usage", kind="transcribe", steps=0)
     assert pipeline.states()["th06_s7_w01"]["state"] == "pending"
+
+
+def test_verified_optional_boolean_and_killable_metadata(tmp_path):
+    card = make_card(tmp_path, verified='true')
+    path = card / 'main.ecl'
+    path.write_text(path.read_text().replace('set_invuln(65535)', 'set_invuln(120)'))
+    assert lint_errs(card) == []
+    meta = card / 'meta.toml'
+    meta.write_text(meta.read_text().replace('verified = true', 'verified = 1'))
+    assert any('verified 应为 bool' in e for e in lint_errs(card))

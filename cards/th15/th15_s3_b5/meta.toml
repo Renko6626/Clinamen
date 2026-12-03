@@ -1,0 +1,13 @@
+title = "Stage 3 Boss 第5攻击（通常弹幕）"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 Boss3 普通中断链第5攻击；st03bs.ecl.txt:442-503，Boss3_at 505-595"
+source_ref = "st03bs.ecl.txt:442-503,505-595"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0开段计时，120帧开场缓冲后进入源攻击；窗口2400帧，+4启动余量。源栈/随机/EX差异见 report.md"
+force_enemy_invulnerable_by_default = false

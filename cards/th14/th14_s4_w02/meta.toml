@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 2 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中波次，入口 st04.ecl.txt::MainSub00（任务单 th14_s4_w02）"
+source_ref = "st04.ecl.txt:976-998；闭包 12-45, 47-146, 673-695, 697-741"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["stream", "random", "aimed", "laser"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0=段开始，源帧0在卡帧120；源无计时器，original_time_limit为排程与尾弹准备估计。Line激光按0.8L恒宽飞棒近似，见 report.md"
+force_enemy_invulnerable_by_default = false

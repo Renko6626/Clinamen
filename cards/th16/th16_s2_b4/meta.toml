@@ -1,0 +1,13 @@
+title = "Stage 2 Boss 符卡12 刃符「山姥の包丁研ぎ」"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 BossCard2；spell 12，入口 st02bs.ecl.txt:453-547"
+source_ref = "st02bs.ecl.txt:453-547; st02bs.ecl.txt:549-580 (BossCard2_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+1800帧setInterrupt+4启动余量；源/卡帧关系与省略项见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 4 中Boss 非符 第2攻击"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 中Boss，路线A(SHOTTYPE 0/2/4)：st04mbs2.ecl MBossB2"
+source_ref = "st04mbs2.ecl.txt:121-168"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 1800
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源T0=MBossB2 timerReset；卡帧0开段，120帧开场后生成Boss，源内120+60帧准备后于T180启动双async发射；发射止于源T1800超时，之后为收尾。源/卡帧与近似见report.md"
+force_enemy_invulnerable_by_default = false

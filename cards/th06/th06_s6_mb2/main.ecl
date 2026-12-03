@@ -33,14 +33,15 @@ async sub pattern() {
 }
 
 async sub boss_main() {
+    set_hurtbox(20.0fx);
     set_hitbox(13.33fx);   // 段外继承：boss 初始化 Sub9 (40,56,32) → §6.1b
-    set_invuln(65535);
+    set_invuln(120);
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);   // 无 spellcard_flag_timeout → flags 0
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // 登场位置未知，取 (0,96) 再移向 (0,144)
+    _ = spawn_enemy(0.0fx, 96.0fx, 5625, 0, 0, 1, boss_main);   // 登场位置未知，取 (0,96) 再移向 (0,144)
     loop { wait(600); }
 }

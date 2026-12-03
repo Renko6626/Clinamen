@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 1 波 GirlA01 成对编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中 MainSub00；50 轮成对 GirlA01（约100只）自机狙扇"
+source_ref = "st05.ecl.txt:1457-1470 (MainSub00), 87-96 (GirlA01), 98-113 (GirlA01_at), 115-135 (GirlA01_at2)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1500为排程+尾弹窗口估计，1624=120开场+1500+4。规则8→RICE/色6；etExSet ANIM/SPEEDUP按出生表现省略；每颗按rank取count/layers/speed。差异见report.md"

@@ -109,7 +109,7 @@ async sub pattern() {
     }
 }
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
     set_hitbox(24fx);
     set_hurtbox(20fx);
     spell_begin(0, 12, pattern, TIME_LIMIT, 0, 0, 0);
@@ -118,6 +118,6 @@ async sub boss_main() {
     loop { wait(1); }
 }
 sub main() {
-    _ = spawn_enemy(0fx, 128fx, 2300, 0, 0, 0, boss_main);
+    _ = spawn_enemy(0fx, 128fx, 16100, 0, 0, 0, boss_main);
     loop { wait(600); }
 }

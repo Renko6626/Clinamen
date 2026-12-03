@@ -1,0 +1,13 @@
+title = "TH16 Extra 道中波次 GirlA01 双侧编队"
+source = "th16"
+origin = "TH16 v1.00a Extra（Stage 7）道中波次；入口 MainSub00，源 st07.ecl.txt:1158-1172"
+source_ref = "st07.ecl.txt:1158-1172"
+ranks = [4, 4]
+marks = [0]
+time_limit = 924
+original_time_limit = 800
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Extra 只实现 rank4（源掩码O取O位，不生成普通四档）；前120帧为外壳缓冲，源第0帧对应卡帧120。源/卡时间与差异见 report.md"
+force_enemy_invulnerable_by_default = false

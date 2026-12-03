@@ -1,3 +1,5 @@
+verified = true
+force_enemy_invulnerable_by_default = false
 title = "Stage 2 道中 第 1 波"
 source = "th06"
 origin = "东方红魔乡 Stage 2 道中开场，timeline 帧 240–654（Sub0–Sub4 循环出怪，E–L 四档）"
@@ -9,4 +11,4 @@ original_time_limit = 834
 tags = ["aimed", "ring", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "45°–135° 下冲小怪每 6 帧一只共 70 只，-0.015 逐帧减速后反向飞出上界；E 不发弹，N/H 四向自机狙环，L 十向双层环；自动射击 Sub0 到 +180、其余到 +200（NHL 与仅 L 的差异照原文）。"
+notes = "45°–135° 下冲小怪每 6 帧一只共 70 只，-0.015 逐帧减速后反向飞出上界；E 不发弹，N/H 四向自机狙环，L 十向双层环；自动射击 Sub0 到 +180、其余到 +200（NHL 与仅 L 的差异照原文）。Sub0/2/4 击破后一帧发米弹反击。"

@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 11 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 3378–3618（Sub14 随机位置六只），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 560
 tags = ["random", "ring"]
 laser_approx = false
 lower_half_blocked = false
-notes = "六只小怪随机 x、原地每 50 帧发两圈随机相位自机狙环；小怪无敌（D8），出生冲刺 0x1 转 xformdef，0x4 出生特效不模拟。"
+notes = "六只小怪随机 x、原地每 50 帧发两圈随机相位自机狙环；出生冲刺 0x1 转 xformdef，0x4 出生特效不模拟。"
+force_enemy_invulnerable_by_default = false

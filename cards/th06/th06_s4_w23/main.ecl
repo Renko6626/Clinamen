@@ -21,7 +21,7 @@ async sub oob_guard() {
 // bullet_circle(2, 6, c1, c2, s1, 1.8f, %F0, 0.0f, 4)：角度 i·2π/c1 + %F0；
 // %F0 每发累加 ±2521bam（±13.85°），构成旋转；flags 4 出生特效不模拟（mapping §4.2）。
 async sub sub11() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28,28,32) → 28/3
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -98,7 +98,7 @@ async sub autoshoot9() {
 // Sub9：x1=-224（非镜像）或 160（镜像），y=96，水平 4.5 穿过场地；
 // shoot_disable → 配参数 → shoot_enable → 每 50 帧自机狙扇，+100 停；enemy_flag_collision(0)。
 async sub sub9(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28,28,32)
     set_enemy_flag(ENEMY_NO_BODY, 1);         // enemy_flag_collision(0)
     spawn oob_guard();
@@ -110,17 +110,24 @@ async sub sub9(mirror: int) {
     wait(9900);                               // +9900: //10000
 }
 
+// 本卡预算内这些敌人只会因击破退场。由波次任务在句柄失效后执行 NC Sub12 清弹。
+async sub cancel_on_death(enemy: int) {
+    if enemy < 0 { return; }
+    while enemy_alive(enemy) != 0 { wait(1); }
+    clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);
+}
+
 // timeline：卡帧 = 120（开场缓冲）+ (原文帧 − 9730)
 async sub wave() {
     wait(120);
     // 9730–9750：Sub11 三只（x1 = 0 / -128 / +128，y=-32）
-    _ = spawn_enemy(0.0fx, -32.0fx, 1, 0, 0, 0, sub11()); wait(10);
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub11()); wait(10);
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub11()); wait(90);
+    spawn cancel_on_death(spawn_enemy(0.0fx, -32.0fx, 2000, 0, 0, 0, sub11())); wait(10);
+    spawn cancel_on_death(spawn_enemy(-128.0fx, -32.0fx, 1200, 0, 0, 0, sub11())); wait(10);
+    spawn cancel_on_death(spawn_enemy(128.0fx, -32.0fx, 1200, 0, 0, 0, sub11())); wait(90);
     // 9840–10080：Sub9 双侧 25 对（x1 = -224 与镜像 +160，y=96），每 10 帧一对
     for k3 in 0..25 {
-        _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0));
-        _ = spawn_enemy(160.0fx, 96.0fx, 1, 0, 0, 0, sub9(1));
+        _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0));
+        _ = spawn_enemy(160.0fx, 96.0fx, 40, 0, 0, 0, sub9(1));
         if k3 < 24 { wait(10); }
     }
     loop { wait(1); }

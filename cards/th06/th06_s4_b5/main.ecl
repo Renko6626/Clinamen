@@ -69,7 +69,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);
     kill_all_enemies(KILL_SILENT);         // Sub70 enemy_kill_all()（跳过调用者自己）
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);  // 无 spellcard_flag_timeout → flags 0
@@ -78,6 +79,8 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);  // 段起点未知，按 §13.2 默认 (0,96)
+    var hp: int = 13500;
+    if global(GVAR_RANK) == RANK_NORMAL { hp = 11250; }
+    _ = spawn_enemy(0.0fx, 96.0fx, hp, 0, 0, 1, boss_main);  // 段起点未知，按 §13.2 默认 (0,96)
     loop { wait(600); }
 }

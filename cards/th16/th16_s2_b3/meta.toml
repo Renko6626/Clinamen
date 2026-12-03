@@ -1,0 +1,13 @@
+title = "Stage 2 关底 第二非符（Boss2）"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 关底 Boss 第二非符；BossCard1:304 转入 Boss2:126-185"
+source_ref = "st02bs.ecl.txt:126-185"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "random", "stream", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口1500帧自 timerReset/setInterrupt(0,2200,1500,\"BossCard2\")，含入口120帧准备；外壳缓冲120帧，TIME_LIMIT=1624。源/卡帧关系与已批准差异见 report.md"

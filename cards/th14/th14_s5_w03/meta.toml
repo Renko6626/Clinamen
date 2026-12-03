@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 3 波"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；st05.ecl.txt MainSub01 553-578，依赖 ECir00/ECir00_at 14-81"
+source_ref = "st05.ecl.txt:553-578"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["random", "wall"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立整波时限；1500为360排程+160出生+首发/4x2发射/120 ACCEL及退场尾弹的估计，TIME_LIMIT=120+1500+4。卡帧约为源帧+120。差异见 report.md"

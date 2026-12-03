@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 7 波 D01/A02 编队"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 道中；入口 st02.ecl.txt::MainSub06（GirlD01/D01b + MainSub06b/c A02）"
+source_ref = "st02.ecl.txt:774-790; deps 157-203,205-228,404-411,413-433,435-475,477-498,509-516,792-806,808-822"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2600
+tags = ["random", "stream", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0=卡帧120；窗口为排程/退场/尾弹估计非原作硬时限。差异与自检见 report.md。"
+force_enemy_invulnerable_by_default = false

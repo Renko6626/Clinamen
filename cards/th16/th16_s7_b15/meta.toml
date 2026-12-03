@@ -1,0 +1,13 @@
+title = "Extra 最终Boss 第8非符"
+source = "th16"
+origin = "TH16 v1.00a Extra Stage 最终Boss；Boss8（st07bs.ecl.txt:768-828），承接BossCard7中断"
+source_ref = "st07bs.ecl.txt:768-828"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["aimed", "ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+4200源中断窗口+4余量；源攻击起点在入口后180帧（120 waits + 60 wait）；Boss8_at按etAim3固定环11路x2层（速4.0/3.8）每次etOn 22弹、间隔5帧、基角按+/-0.113662824rad步进，30波；ANIM退位移并入sh_dist（32-4v）。差异见report.md"
+force_enemy_invulnerable_by_default = false

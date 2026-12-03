@@ -1,3 +1,4 @@
+verified = true
 enabled = false
 title = "左右连续交接扫线：侧向双原点"
 source = "synthetic"

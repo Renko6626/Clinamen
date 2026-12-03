@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 2 波"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 道中 MainSub01，三只 GirlC01（先 1 只，wait201 后左右各 1 只）"
+source_ref = "st02.ecl.txt:1135-1142, 574-599, 601-689"
+ranks = [0, 3]
+marks = [0]
+time_limit = 912
+original_time_limit = 790
+tags = ["ring", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口为本段局部估计（最后一只离场约787帧，取790）；120帧开场缓冲与源/卡帧差见 report.md"

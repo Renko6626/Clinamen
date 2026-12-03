@@ -1,0 +1,13 @@
+title = "TH15 Stage 3 双妖精与右起三排死亡发弹"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 MainSub04 局部波次"
+source_ref = "st03.ecl.txt:1576-1616; ECir02:202-286; GirlD01:841-913"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2024
+original_time_limit = 1900
+tags = ["aimed", "ring", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原作无独立硬时限，original_time_limit为排程和尾弹估计。ECir02仅实际击破触发死亡星弹，GirlD01照常发射存活环弹；源局部0在120帧缓冲后。已批准省略出生阶段，保留ANIM退位移。"
+force_enemy_invulnerable_by_default = false

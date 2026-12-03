@@ -669,7 +669,10 @@ class EnvWrapper:
         self._mirror_buf: Tensor | None = None
         self.prev_buttons = torch.zeros(self.n, dtype=torch.int64, device=device)
         self.prev_action = torch.zeros(self.n, dtype=torch.int64, device=device)
-        self._buttons = actions.buttons_table(device)
+        self._requested_buttons = actions.buttons_table(device)
+        self._buttons = self._requested_buttons
+        if not e.get("shooting_enabled", True):
+            self._buttons = self._buttons & ~C.BTN_SHOT
         self._mirror = actions.mirror_table(device)
         self._arange_n = torch.arange(self.n, device=device)
         self._arange_e = torch.arange(stg_rl.ENEMIES_CAP, device=device)
@@ -917,6 +920,7 @@ class EnvWrapper:
 
         mirror_tbl = self._mirror
         buttons_tbl = self._buttons
+        request_tbl = self._requested_buttons
         motor = self.motor
         seed = int(motor.seed) & _M32
         env_ids = motor.env_ids
@@ -936,7 +940,7 @@ class EnvWrapper:
                 d_need, d_pend, d_wait, s_need, s_pend, s_wait, age):
             want64 = want.to(torch.int64)
             req_ids = torch.where(mirrored, mirror_tbl[want64], want64)
-            req_btn = buttons_tbl[req_ids]
+            req_btn = request_tbl[req_ids]
             prev_req_snap = prev_req_btn.clone()
             req_hold = (req_dir_hold + 1).clamp_max(DIR_HOLD_NEVER)
             req_chg = actions.direction_changed(prev_req_btn, req_btn)
@@ -1129,7 +1133,7 @@ class EnvWrapper:
         else:
             if self.request_reward:
                 request_ids = torch.where(self.mirrored, self._mirror[want], want)
-                request_buttons = self._buttons[request_ids]
+                request_buttons = self._requested_buttons[request_ids]
                 prev_request_buttons = self.prev_request_buttons
                 request_hold = (self.request_dir_hold + 1).clamp_max(DIR_HOLD_NEVER)
                 request_changed = actions.direction_changed(prev_request_buttons, request_buttons)

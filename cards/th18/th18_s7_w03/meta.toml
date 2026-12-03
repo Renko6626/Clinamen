@@ -1,0 +1,13 @@
+title = "TH18 Extra Stage 7 道中 第 3 波"
+source = "th18"
+origin = "TH18 v1.00a Extra，道中波次；具体入口见任务单"
+source_ref = "st07.ecl.txt:1224-1236 (MainSub02); Cir01:53-76; Cir01_at:78-98"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1680
+original_time_limit = 1500
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲+1560帧攻击预算。5轮双Cir01（间隔20帧），每只100帧后减速并异步连射20波（每波2发、间隔10帧）；源/卡帧关系见 report.md"

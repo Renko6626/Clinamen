@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 9 波 GirlA03 五轮横排 + 尾双 GirlD01"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 道中；MainSub05 五轮 GirlA03 编队，排程末尾双 GirlD01"
+source_ref = "st03.ecl.txt:1618-1646; 依赖 489-602 (GirlA03 链) 与 841-913 (GirlD01 链)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["aimed", "stream", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=control开段，+120起播源MainSub05排程；2100为辅排程/退场/尾弹估计而非原作硬时限。N/H/L死亡激光在击破时触发；enmCreateM镜像无目标写口，按写入点反射初始俯冲角。详见report.md"
+force_enemy_invulnerable_by_default = false

@@ -23,10 +23,11 @@ async sub oob_guard() {
 }
 
 // Sub31 使魔：无害装饰（无体碰、不发弹）。原文 +9970 enemy_delete 前早被出界回收。
-async sub sub31() {
+async sub sub31(spawn_y: fx) {
     set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28,28,32) → 28/3（§8）
     set_enemy_flag(ENEMY_NO_BODY, 1);      // enemy_flag_interactable(0)
+    move_to(0, $self_x, spawn_y, EASE_LINEAR);
     spawn oob_guard();
     var a: angle = rand(32768) as angle;   // set_float_rand_bound($F0, π) = [0, π)
     var w: angle = ((-4096 + rand(8192)) / 20) as angle;  // set_float_rand_bound_min($F1, π/4, −π/8) 再 /20
@@ -122,9 +123,11 @@ sub wander(spd: fx, t: int) {
 sub sub29_spawn() {
     wait(100);
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);                  // Sub29：不可交互，暂停受击直到 Sub30
+    // 出生帧主任务尚未执行，暂置于自机弹可达范围外。
     for k in 0..30 {
-        _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub31);
-        _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub31);
+        _ = spawn_enemy($self_x, -128.0fx, 100, 0, 0, 0, sub31($self_y));
+        _ = spawn_enemy($self_x, -128.0fx, 100, 0, 0, 0, sub31($self_y));
         wait(1);
     }
 }
@@ -142,7 +145,10 @@ sub cycle(mode: int, interval: int) {
         else if f == 120 { wander(4.0fx, 30); }
         else if f == 150 { wander(7.0fx, 30); }
         else if f == 180 { wander(4.0fx, 30); }
-        else if f == 210 { set_enemy_flag(ENEMY_NO_BODY, 0); }   // Sub30：interactable(1)
+        else if f == 210 {
+            set_enemy_flag(ENEMY_NO_BODY, 0);
+            set_invuln(0);             // Sub30：恢复交互与受击
+        }
         if f == next {
             if f <= 209 { fire_mode(mode); }   // k < 210 才开火，t=270 后停
             next = next + interval;
@@ -167,13 +173,13 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    set_hurtbox(28.0fx);
+    phase_begin(0, pattern, TIME_LIMIT, 1300);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // 本段起始位置未知，取 (0,96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 13000, 0, 0, 1, boss_main);   // 本段起始位置未知，取 (0,96)
     loop { wait(600); }
 }

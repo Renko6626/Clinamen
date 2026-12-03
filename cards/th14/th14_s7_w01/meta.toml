@@ -1,0 +1,13 @@
+title = "Extra 道中 第 1 波"
+source = "th14"
+origin = "TH14 v1.00b Extra，道中波次 MainSub00/MainSub00b 左右 GirlA01 与并行 GirlB01"
+source_ref = "st07.ecl.txt:636-667,159-205,276-333"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2124
+original_time_limit = 2000
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2000帧为排程、出界停止与尾弹准备估计。源t0约在卡帧122，左右各16只GirlA01间隔15帧、并行两只GirlB01，差异见report.md。"

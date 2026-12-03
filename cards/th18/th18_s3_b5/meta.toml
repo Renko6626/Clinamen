@@ -1,0 +1,13 @@
+title = "Stage 3 关底 非符 Boss3"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 Boss3 非符；BossCard2 后，槽0 HP 2600/2100 转 BossCard3"
+source_ref = "st03bs.ecl.txt:356-462"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2222
+original_time_limit = 2100
+tags = ["ring", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲；源入口位置按上游归中(0,128)，清速度/插值见382-384；出生动画省略，ANIM反退与EX链保留。差异见report.md"
+force_enemy_invulnerable_by_default = false

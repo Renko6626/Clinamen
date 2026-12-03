@@ -1,0 +1,13 @@
+title = "TH15 Stage 1 中BossB 非符（MBossB1）"
+source = "th15"
+origin = "TH15 v1.00b Stage 1，中BossB 非符 MBossB1；入口 st01mbs2.ecl.txt::MBossB1"
+source_ref = "st01mbs2.ecl.txt:57-76（依赖 MBossB1_at 78-171；入口状态 8-55）"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1584
+original_time_limit = 1500
+tags = ["aimed", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原作1500帧从timerReset起算，入口已过40帧，剩余窗口1460；卡从120帧缓冲后接源局部帧0。开局100帧移动已过40帧，余60帧按同一二次减速续接；ANIM出生退位移(4×初速)保留，SPEEDUP/BRIGHT/ANM/音效按已批准口径省略。详见 report.md"

@@ -17,6 +17,8 @@ ckpt_every = 100
 eval_every = 250
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
 cards_dir = "cards"
 card_filter = { sources = ["th06", "synthetic"], exclude_synthetic_kinds = ["laser_specialist"] }
 eval_splits = "eval/splits-laser.toml"

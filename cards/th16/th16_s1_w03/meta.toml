@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 3 波：红蓝双子编队与 GirlC01 镜像扇形"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 道中；MainSub02 立即启动 MainSub02b，两支同编队，入口见任务单"
+source_ref = "st01.ecl.txt:156-226,469-476,509-589,966-973,1186-1216"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲后为源t=0；2200为源段预算估计，完整轨迹约在源t=1450前结束。源/卡帧关系与差异见 report.md"
+force_enemy_invulnerable_by_default = false

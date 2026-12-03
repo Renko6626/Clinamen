@@ -1,0 +1,13 @@
+title = "Stage 1 Boss 符卡2 銃符「ルナティックガン」"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 关底 Boss；普通流程 BossCard2（st01bs.ecl.txt）"
+source_ref = "st01bs.ecl.txt:596-694"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "random", "ring", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源局部t=0对应卡帧120（开场缓冲），TIME_LIMIT=120+2400+4；B=1000 外循环在 2400 帧窗口内不可达，按无限循环建模。at/at2 双发射器，框按共用规则 setHitbox(48)->24 / setHurtbox(40)->20。差异见 report.md"

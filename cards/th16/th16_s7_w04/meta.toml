@@ -1,0 +1,13 @@
+title = "Extra 道中 第 4 波 五段旋转编队"
+source = "th16"
+origin = "TH16 v1.00a Extra Stage 7 道中 wave；入口 st07.ecl.txt MainSub03:1196-1256，依赖 ECir00/ECir00_at"
+source_ref = "st07.ecl.txt:1196-1256"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1824
+original_time_limit = 1700
+tags = ["ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算与已接受差异见 report.md：120 帧外壳缓冲 + 源 1146 帧排程 + 敌退场尾弹；出生淡入 flags/anm 与掉落省略"
+force_enemy_invulnerable_by_default = false

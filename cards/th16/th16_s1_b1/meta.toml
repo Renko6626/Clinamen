@@ -1,0 +1,13 @@
+title = "Stage 1 关底 首段非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 1，关底 Boss1；入口 st01bs.ecl.txt:51-78"
+source_ref = "st01bs.ecl.txt:51-78 (deps Boss1_at:80-112, Boss1_at2:114-173); 入口状态 st01bs.ecl.txt:8-49"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["random", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+1500源时限+4启动余量；源/卡帧与floatTime参数序说明见 report.md"
+force_enemy_invulnerable_by_default = false

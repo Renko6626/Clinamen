@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 1 波 双向红蓝机编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 道中，MainSub00 红蓝机编队；入口见任务单"
+source_ref = "st02.ecl.txt:925-949"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1500为20对×2侧排程（末只390）+退场与尾弹估计，1624=120缓冲+1500+4启动余量。差异见report.md。"
+force_enemy_invulnerable_by_default = false

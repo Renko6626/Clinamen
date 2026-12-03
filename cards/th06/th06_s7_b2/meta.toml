@@ -1,5 +1,7 @@
+verified = true
 title = "禁忌「クランベリートラップ」"
 source = "th06"
+force_enemy_invulnerable_by_default = false
 origin = "东方红魔乡 Stage 7(Extra) boss 芙兰朵露 符卡 禁忌「クランベリートラップ」（Sub39/40/41/42），Extra 档"
 source_ref = "ecldata7.ecl.txt:926-932, 934-950, 952-993, 995-1100"
 ranks = [4, 4]

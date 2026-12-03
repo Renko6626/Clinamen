@@ -1,0 +1,13 @@
+title = "Stage 6 中Boss 非符 MBoss1"
+source = "th18"
+origin = "TH18 v1.00a Stage 6 中Boss MBoss / MBoss1 / MBoss1_at（ranks 0-3）"
+source_ref = "st06mbs.ecl.txt:6-126; st06.ecl.txt:1531; default.ecl.txt:165-182"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1440
+original_time_limit = 1320
+tags = ["aimed", "ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 slot-1 超时 1320 帧 + 120 帧开场缓冲；对话/入场清弹与两类结束目标按边界省略。详见 report.md"
+force_enemy_invulnerable_by_default = false

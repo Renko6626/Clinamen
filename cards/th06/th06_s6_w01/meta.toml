@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 6 道中 第 1 波"
 source = "th06"
 origin = "东方红魔乡 Stage 6 道中，timeline 帧 340–1164（Sub1 / Sub3 / Sub2 / Sub4），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 1244
 tags = ["random", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；bullet_random 逐颗随机角/速；出生特效不模拟；Sub1≡Sub2、Sub3≡Sub4（仅 anm 不同，已 drop），合为 fairy(kind,mirror)。"
+notes = "bullet_random 逐颗随机角/速；出生特效不模拟；Sub1≡Sub2、Sub3≡Sub4（仅 anm 不同，已 drop），合为 fairy(kind,mirror)。"
+force_enemy_invulnerable_by_default = false

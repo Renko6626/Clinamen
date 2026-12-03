@@ -35,8 +35,8 @@ async sub pellet_autoshoot() {
 // Sub0：下落（90°，2.0）→ +40 左转（-π/128/帧）→ +120 右转（π/160/帧）→ +220 直飞
 // mirror 只取反水平速度（mapping §6.1）：初始 90° 无水平分量，故只把角速度取反。
 async sub sub0(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     if global(GVAR_RANK) == RANK_LUNATIC { spawn pellet_autoshoot(); }
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.0f)；镜像 180°−90° 仍是 90°
@@ -58,47 +58,47 @@ async sub sub0(mirror: int) {
 async sub wave() {
     wait(120);
     // 1554：x 128 / 160
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub0(1));
-    _ = spawn_enemy(160.0fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(16);
+    _ = spawn_enemy(128.0fx, -32.0fx, 3, 0, 0, 0, sub0(1));
+    _ = spawn_enemy(160.0fx, -32.0fx, 3, 0, 0, 0, sub0(1)); wait(16);
     // 1570：x 120 / 152
-    _ = spawn_enemy(120.0fx, -32.0fx, 1, 0, 0, 0, sub0(1));
-    _ = spawn_enemy(152.0fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(16);
+    _ = spawn_enemy(120.0fx, -32.0fx, 3, 0, 0, 0, sub0(1));
+    _ = spawn_enemy(152.0fx, -32.0fx, 3, 0, 0, 0, sub0(1)); wait(16);
     // 1586：x 112 / 144
-    _ = spawn_enemy(112.0fx, -32.0fx, 1, 0, 0, 0, sub0(1));
-    _ = spawn_enemy(144.0fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(16);
+    _ = spawn_enemy(112.0fx, -32.0fx, 3, 0, 0, 0, sub0(1));
+    _ = spawn_enemy(144.0fx, -32.0fx, 3, 0, 0, 0, sub0(1)); wait(16);
     // 1602：x 104 / 136
-    _ = spawn_enemy(104.0fx, -32.0fx, 1, 0, 0, 0, sub0(1));
-    _ = spawn_enemy(136.0fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(16);
+    _ = spawn_enemy(104.0fx, -32.0fx, 3, 0, 0, 0, sub0(1));
+    _ = spawn_enemy(136.0fx, -32.0fx, 3, 0, 0, 0, sub0(1)); wait(16);
     // 1618：x 96 / 128
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, sub0(1));
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(16);
+    _ = spawn_enemy(96.0fx, -32.0fx, 3, 0, 0, 0, sub0(1));
+    _ = spawn_enemy(128.0fx, -32.0fx, 3, 0, 0, 0, sub0(1)); wait(16);
     // 1634：x 88 / 120
-    _ = spawn_enemy(88.0fx, -32.0fx, 1, 0, 0, 0, sub0(1));
-    _ = spawn_enemy(120.0fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(16);
+    _ = spawn_enemy(88.0fx, -32.0fx, 3, 0, 0, 0, sub0(1));
+    _ = spawn_enemy(120.0fx, -32.0fx, 3, 0, 0, 0, sub0(1)); wait(16);
     // 1650：x -128 / -96
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-128.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-96.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1666：x -120 / -88
-    _ = spawn_enemy(-120.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-88.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-120.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-88.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1682：x -112 / -80
-    _ = spawn_enemy(-112.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-80.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-112.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-80.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1698：x -104 / -72
-    _ = spawn_enemy(-104.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-72.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-104.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-72.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1714：x -96 / -64
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-64.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-96.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-64.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1730：x -88 / -56
-    _ = spawn_enemy(-88.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-56.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-88.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-56.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1746：x -80 / -48
-    _ = spawn_enemy(-80.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-48.0fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(16);
+    _ = spawn_enemy(-80.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-48.0fx, -32.0fx, 3, 0, 0, 0, sub0(0)); wait(16);
     // 1762：x -72 / -40
-    _ = spawn_enemy(-72.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
-    _ = spawn_enemy(-40.0fx, -32.0fx, 1, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-72.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
+    _ = spawn_enemy(-40.0fx, -32.0fx, 3, 0, 0, 0, sub0(0));
     loop { wait(1); }
 }
 

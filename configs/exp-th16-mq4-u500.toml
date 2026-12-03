@@ -11,7 +11,9 @@ torch_threads = 2
 max_minutes = 0.0
 
 [env]
-cards_dir = ["cards", "runs/modern-drafts/cards"]
+cards_dir = "cards"
+card_pool = "full"
+shooting_enabled = false
 eval_splits = "eval/no-holdout.toml"
 num_envs = 4096
 threads = 30

@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 7 波 GirlA01/03/02/04 三轮回旋"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 道中；MainSub05 四组敌交错三轮"
+source_ref = "st04.ecl.txt:1632-1682 (MainSub05); 335-813 (GirlA01/A02/A03/A04 deps)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2400
+original_time_limit = 1800
+tags = ["aimed", "ring", "random", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧、屏外退场近似与尾弹预算见 report.md"

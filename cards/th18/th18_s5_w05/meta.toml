@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第5波 (MainSub04)"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub04：Cir01 连续创建波"
+source_ref = "st05.ecl.txt:1117-1128; deps st05.ecl.txt:72-94, 96-126"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2900
+original_time_limit = 2200
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0=卡124（120帧外壳缓冲）；110只Cir01每20帧，局部排程2200帧。无源超时，2900=120缓冲+2200排程+580尾。F门按已批准固定Boss后完整110次。"

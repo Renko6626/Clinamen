@@ -1,0 +1,13 @@
+title = "Stage 4 道中 中组 8 只 Cir01"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 MainSub01 S:880-892；共用 Cir01 S:68-139；rank 0-3"
+source_ref = "st04.ecl.txt:880-892; st04.ecl.txt:68-139"
+ranks = [0, 3]
+marks = [0]
+time_limit = 600
+original_time_limit = 360
+tags = ["ring", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源组窗口360帧（MainSub01 局部360-720），加120帧开场缓冲与120帧尾弹估计；差异见 report.md"

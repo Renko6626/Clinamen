@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 3 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 道中波次：MainSub02 五名 GirlD01，各自随机环与缓慢外移"
+source_ref = "st06.ecl.txt:712-729 (GirlD01 404-441, GirlD01_at 443-492)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2320
+original_time_limit = 2240
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=120缓冲+源帧；出生动画按口径省略，源内时序整体提前60帧，源闭包2240->2180。详见 report.md"
+force_enemy_invulnerable_by_default = false

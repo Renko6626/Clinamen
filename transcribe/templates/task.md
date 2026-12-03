@@ -12,6 +12,6 @@
 
 - 本作语义与转写规则书：<本批references中的入口路径>。本卡可查：<相关机制/章节>。
 - 引擎ECL手册：<本批references中的engine/docs/ecl-lang.md>。普通内建签名查第7篇；xform操作参数与行为查同包engine/docs/xform-ops.md，其余行为按章节查询。
-- 卡格式/指定外壳：<附录中的具体节>；常量或额外公开手册：<实际提供的路径，无则省略>。
+- 卡格式与可击破外壳：<本批 references 中的 transcribe/contracts/killable.md 及本作附录对应章节>；常量或额外公开手册：<实际提供的路径，无则省略>。
 
 <!-- 准备者填写后删除此注释：角色职责由启动提示词给出，不在这里重写。source保留原文件/行号及本卡闭包；TH18头部使用source-header.txt。两本书按需查询，不把目录列成必读清单。 -->

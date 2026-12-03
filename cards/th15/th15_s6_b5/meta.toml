@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 非符 5"
+source = "th15"
+origin = "TH15 v1.00b Stage 6，Boss3 非符；入口 st06bs.ecl.txt Boss3"
+source_ref = "st06bs.ecl.txt:302-378"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2944
+original_time_limit = 2820
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0为外壳起点，120帧后生成Boss；入口第4帧对应源timerReset，2820帧超时窗口。ANIM/BRIGHT/音效/掉落/章节按共用许可省略；enm322(Boss3_pos)未知省略。详见report.md"
+force_enemy_invulnerable_by_default = false

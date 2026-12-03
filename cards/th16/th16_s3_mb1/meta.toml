@@ -1,0 +1,13 @@
+title = "Stage 3 中Boss 第1波 双扇连射"
+source = "th16"
+origin = "TH16 v1.00a Stage 3 中Boss MBoss1（st03mbs.ecl.txt）"
+source_ref = "st03mbs.ecl.txt:58-162"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1504
+original_time_limit = 1380
+tags = ["stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源时钟timerReset起1380帧中断窗口；卡内120帧外壳缓冲+130帧入口移动/等待；源/卡帧关系与已接受差异见 report.md"

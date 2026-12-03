@@ -1,0 +1,13 @@
+title = "TH18 Stage 5 关底 第 2 符卡 星风「虹彩陆离之舞」"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 BossCard2（spell 48，BossCard2/BossCard2_Et/BossCard2_at）"
+source_ref = "st05bs.ecl.txt:683-829"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2824
+original_time_limit = 2700
+tags = ["laser", "spiral"]
+laser_approx = true
+lower_half_blocked = false
+notes = "2026-11-07本会话用户批准恒宽近似：20帧扩宽期提前使用最终判定宽8，保持危险时间窗；120 缓冲 + 2700 源中断 + 4 帧启动余量"

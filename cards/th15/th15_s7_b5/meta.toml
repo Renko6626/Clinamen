@@ -1,0 +1,14 @@
+title = "Extra Stage 7 Boss3 非符"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7，关底 Boss3 非符（Boss3 入口）"
+source_ref = "st07bs.ecl.txt:335-409 (Boss3), 411-445 (Boss3_at), 8-39 (公共 Boss 框/限位/初始位置)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["random", "ring", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0开段，120帧开场缓冲后创建源Boss；源timerReset约在卡帧123，3600帧窗口到约3723，TIME_LIMIT=3724含启动余量。差异见report.md"
+
+force_enemy_invulnerable_by_default = false

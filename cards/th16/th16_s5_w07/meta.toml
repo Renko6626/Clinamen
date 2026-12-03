@@ -1,0 +1,13 @@
+title = "Stage 5 道中 少女编队波"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 道中，MainSub06 少女编队；依赖 GirlD01/GirlD01_at"
+source_ref = "st05.ecl.txt:1276-1292 (+ GirlD01 652-674, GirlD01_at 676-736)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1424
+original_time_limit = 1300
+tags = ["random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+源窗口1300；8只GirlD01按200帧排程生成，环形发射器每帧一波、随机基角按3.883222rad递进；源/卡帧换算与差异见 report.md"
+force_enemy_invulnerable_by_default = false

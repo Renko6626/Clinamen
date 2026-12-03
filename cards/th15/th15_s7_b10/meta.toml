@@ -1,0 +1,14 @@
+title = "Stage 7 Extra BossCard5 異界「地獄のノンイデアル弾幕」"
+source = "th15"
+origin = "TH15 v1.00b Stage 7 Extra BossCard5；Extra取源!O分支，只实现rank4"
+source_ref = "st07bs.ecl.txt:1966-2037"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["ring", "spiral", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "入口映射卡帧120，源timerReset在入口+4，故4800帧窗口对应TIME_LIMIT=4924；at/at2为同卡依赖。差异与自检见report.md"
+
+force_enemy_invulnerable_by_default = false

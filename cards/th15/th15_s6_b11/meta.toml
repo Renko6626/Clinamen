@@ -1,0 +1,13 @@
+title = "Stage 6 Boss Card 7 純符「純粋な弾幕地獄」/「ピュアリーバレットヘル」"
+source = "th15"
+origin = "TH15 v1.00b Stage 6，Boss7 → BossCard7 符卡；入口 st06bs.ecl.txt:674-736"
+source_ref = "st06bs.ecl.txt:674-736; BossCard7 1821-1914; at/at2/at2b/at3/at3b/at4 1916-2185"
+ranks = [0, 3]
+marks = [0]
+time_limit = 7484
+original_time_limit = 7200
+tags = ["ring", "random", "dense", "fast", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 开场 + 160(Boss7 充能) + 4(BossCard7 章节计时门) + 7200(符卡 setInterrupt 超时) = 7484；无射击实测普通符超时结束 7487（含 3 帧启动偏移）。源/卡帧、ANIM 退位移合成与省略见 report.md"
+force_enemy_invulnerable_by_default = false

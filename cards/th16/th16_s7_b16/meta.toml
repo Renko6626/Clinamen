@@ -1,0 +1,13 @@
+title = "Extra 关底 BossCard8 秘儀「無縁の芸能者」"
+source = "th16"
+origin = "TH16 v1.00a Extra（Stage 7）关底 BossCard8 / SPELL_ID 116；入口见任务单"
+source_ref = "st07bs.ecl.txt:1867-1922"
+ranks = [4, 4]
+marks = [0]
+time_limit = 5524
+original_time_limit = 5400
+tags = ["random", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、入口位置假设与未实现回参见 report.md"
+force_enemy_invulnerable_by_default = false

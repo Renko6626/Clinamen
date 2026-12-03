@@ -24,7 +24,7 @@ async sub oob_guard() {
 // （fire = 123 + 10*idx + 70 + 4*v ⇒ 10*idx + 4*v ≥ 72）。非 EASY 才截止（EASY 峰值 463 < 640）。
 // 被截的轮次照常推进 f0 与 wait(4)，只不发弹。
 async sub sub2(idx: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → min/3
     spawn oob_guard();
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.0f)
@@ -69,25 +69,25 @@ async sub sub2(idx: int) {
 // idx 0..9 供 640 池截止用（开火帧 = 123 + 10*idx + 70 + 4*v）
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub2(0));  // 32 → -160
+    _ = spawn_enemy(-160.0fx, -48.0fx, 900, 0, 0, 0, sub2(0));  // 32 → -160
     wait(10);
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub2(1));   // 352 → 160
+    _ = spawn_enemy(160.0fx, -48.0fx, 900, 0, 0, 0, sub2(1));   // 352 → 160
     wait(10);
-    _ = spawn_enemy(-128.0fx, -48.0fx, 1, 0, 0, 0, sub2(2));  // 64 → -128
+    _ = spawn_enemy(-128.0fx, -48.0fx, 900, 0, 0, 0, sub2(2));  // 64 → -128
     wait(10);
-    _ = spawn_enemy(128.0fx, -48.0fx, 1, 0, 0, 0, sub2(3));   // 320 → 128
+    _ = spawn_enemy(128.0fx, -48.0fx, 900, 0, 0, 0, sub2(3));   // 320 → 128
     wait(10);
-    _ = spawn_enemy(-96.0fx, -48.0fx, 1, 0, 0, 0, sub2(4));   // 96 → -96
+    _ = spawn_enemy(-96.0fx, -48.0fx, 900, 0, 0, 0, sub2(4));   // 96 → -96
     wait(10);
-    _ = spawn_enemy(96.0fx, -48.0fx, 1, 0, 0, 0, sub2(5));    // 288 → 96
+    _ = spawn_enemy(96.0fx, -48.0fx, 900, 0, 0, 0, sub2(5));    // 288 → 96
     wait(10);
-    _ = spawn_enemy(-64.0fx, -48.0fx, 1, 0, 0, 0, sub2(6));   // 128 → -64
+    _ = spawn_enemy(-64.0fx, -48.0fx, 900, 0, 0, 0, sub2(6));   // 128 → -64
     wait(10);
-    _ = spawn_enemy(64.0fx, -48.0fx, 1, 0, 0, 0, sub2(7));    // 256 → 64
+    _ = spawn_enemy(64.0fx, -48.0fx, 900, 0, 0, 0, sub2(7));    // 256 → 64
     wait(10);
-    _ = spawn_enemy(-48.0fx, -48.0fx, 1, 0, 0, 0, sub2(8));   // 144 → -48
+    _ = spawn_enemy(-48.0fx, -48.0fx, 900, 0, 0, 0, sub2(8));   // 144 → -48
     wait(10);
-    _ = spawn_enemy(48.0fx, -48.0fx, 1, 0, 0, 0, sub2(9));    // 240 → 48
+    _ = spawn_enemy(48.0fx, -48.0fx, 900, 0, 0, 0, sub2(9));    // 240 → 48
     loop { wait(1); }
 }
 

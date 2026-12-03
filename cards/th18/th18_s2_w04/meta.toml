@@ -1,0 +1,13 @@
+title = "Stage 2 道中第 4 波"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 MainSub03"
+source_ref = "st02.ecl.txt:732-930,1038-1050,1165-1176"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1800
+original_time_limit = 1680
+tags = ["random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原作无波次声明时限；1680为完整波与尾弹的局部估计，详见report。"

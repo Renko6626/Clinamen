@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 2 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 道中；MainSub01 首组镜像直线激光扇（898-916），子脚本 ECir01/ECir01_at"
+source_ref = "st04.ecl.txt:898-916; ECir01:105-139; ECir01_at:141-175"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1124
+original_time_limit = 1000
+tags = ["laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无原生时限，original_time_limit 为源攻击段估计窗口（非硬时限）。卡帧0=源898，开场120帧缓冲；直线激光按恒宽近似：判定段 [0.1L,0.9L]、宽 8，增长段与 Line EX 加速度按源速度曲线外飞，详见 report.md"

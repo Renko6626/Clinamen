@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 5 波"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4，道中 MainSub02 / GirlC01 存活驱动补怪"
+source_ref = "st04.ecl.txt:908-929; GirlC01 283-439"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1800
+original_time_limit = 1680
+tags = ["aimed", "ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲；源无时限，1680为本段运动/发弹加尾弹的局部估计；存活驱动创建依出界/击破，独立波见 report.md"

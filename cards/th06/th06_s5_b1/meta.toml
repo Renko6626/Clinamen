@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 5 boss 十六夜咲夜 非符 1"
 source = "th06"
 origin = "东方红魔乡 Stage 5 boss 十六夜咲夜 非符 1（Sub24 +100 起循环：Sub25 出使魔、Sub26 下向扇形、Sub27–34 使魔米弹扇），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 2700
 tags = ["aimed", "random", "ring", "dense", "spiral"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌；周期循环按调度循环实现；L 档使魔按 640 池等效每 4 轮漏 1 轮。"
+notes = "周期循环按调度循环实现；L 档使魔按 640 池等效每 4 轮漏 1 轮。"
+force_enemy_invulnerable_by_default = false

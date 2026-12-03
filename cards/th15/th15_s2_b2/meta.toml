@@ -1,0 +1,13 @@
+title = "Stage 2 关底第一符 兎符「ストロベリーダンゴ」"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 BossCard1；Hard/Lunatic为兎符「ベリーベリーダンゴ」"
+source_ref = "st02bs.ecl.txt:507-573 (BossCard1); 575-681 (BossCard1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0=卡124附近（120帧开场缓冲+启动偏移）；源计时基点为timerReset t=4、中断时限2400，卡TIME_LIMIT=2524。差异与自检见report.md。"
+force_enemy_invulnerable_by_default = false

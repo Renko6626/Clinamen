@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 8 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 5，道中波次；入口 MainSub07，具体见任务单"
+source_ref = "st05.ecl.txt:1294-1312,1314-1334,449-598"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2260
+original_time_limit = 2140
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系与死亡回调不可达说明见 report.md；八组环形编队，组内50帧/组间120帧"
+force_enemy_invulnerable_by_default = false

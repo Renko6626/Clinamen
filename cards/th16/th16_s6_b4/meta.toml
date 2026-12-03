@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 第 4 卡 裏夏「スコーチ・バイ・ホットサマー」"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 BossCard2（spell 74）；入口 st06bs.ecl.txt:916"
+source_ref = "st06bs.ecl.txt:916-975（依赖 BossCard2_at:977-1085）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口为 setInterrupt(0,0,3000)/spell(74,3000) 的 3000 帧；卡 TIME_LIMIT=120 开场缓冲+3000+4。源/卡帧关系与不可达段说明见 report.md"
+force_enemy_invulnerable_by_default = false

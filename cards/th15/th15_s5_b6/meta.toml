@@ -1,0 +1,13 @@
+title = "獄炎「グレイズインフェルノ」 / 「かすりの獄意」"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 BossCard3"
+source_ref = "st05bs.ecl.txt:1018-1196"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3728
+original_time_limit = 3600
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "funcSet4以40px中心距近似逐帧0.98减速；公开xform循环，不使用逐弹任务。源准备4帧及回中60帧保留，3600帧从timerReset起算。出生表现、混合及无关音效省略。"

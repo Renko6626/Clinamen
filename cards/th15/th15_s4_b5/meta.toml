@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 第5攻击 非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 Boss3 普通中断链第5攻击；入口 st04bs.ecl.txt:995-1053"
+source_ref = "st04bs.ecl.txt:995-1053"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["spiral", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=源timerReset(120帧开场缓冲后)；源setInterrupt 2400帧；子敌BI3回传不模拟；细节见 report.md"

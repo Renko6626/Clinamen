@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 第2非符 (Boss2)"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 关底 Boss 第2非符；入口 st06bs.ecl.txt Boss2，发弹依赖 Boss2_at"
+source_ref = "st06bs.ecl.txt:186-250,252-294"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0-119为外壳缓冲；源t=0约在卡帧123（spawn次帧首跑），源窗口2400帧取自 setInterrupt(0,2400,2400,\"BossCard2\")。省略上一段清弹/子敌交接、掉落、表现与未使用的diffF(%F0)；详见report.md"
+force_enemy_invulnerable_by_default = false

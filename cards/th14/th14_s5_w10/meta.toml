@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第10波"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；st05.ecl.txt MainSub06 本地入口 844-869，依赖 ECir00/ECir00_at 14-81"
+source_ref = "st05.ecl.txt:844-869"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=入口，OPENING_BUFFER=120 后开始源排程（第一批源0起、第二批源260起，间10）；time_limit=120+1500+4；源无硬时限，1500 为排程/尾弹估计；差异与近似见 report.md"

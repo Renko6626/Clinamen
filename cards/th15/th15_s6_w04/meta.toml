@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第4波 Phantom04/Phantom05"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 道中；MainSub03 排程，见任务单"
+source_ref = "st06.ecl.txt:674-697（依赖 Phantom04 1158-1323、Phantom05 1325-1395）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2144
+original_time_limit = 2020
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧120=源帧0；源窗口2020为外部清场时间。绝对offset弹源、ANIM退位移保留，近似见 report.md"
+force_enemy_invulnerable_by_default = false

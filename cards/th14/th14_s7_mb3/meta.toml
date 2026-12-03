@@ -1,0 +1,13 @@
+title = "Extra 中Boss 第3组合 弦楽「浄瑠璃世界」"
+source = "th14"
+origin = "TH14 v1.00b Extra，中Boss第3组合（主 MBoss3 + 副 MBoss3B，源 spellEx109）"
+source_ref = "st07mbs.ecl.txt:326-362,364-398,563-603,605-630,632-679"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2944
+original_time_limit = 2400
+tags = ["spiral", "random", "curve", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "双实体同一组合：主侧卡入口 2400，副侧沿 wrapper timerReset 使其超时早 120 帧；段结束按 GI0>=2 屏障。源/卡帧、EX 求值与保留差异见 report.md"

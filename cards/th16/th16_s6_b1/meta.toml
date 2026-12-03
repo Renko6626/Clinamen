@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 第 1 非符（四色旋转四方环）"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 关底 Boss1（第一非符，切换四季前的非符）；入口见 st06bs.ecl.txt:88-111，依赖 Boss1_at:113-184"
+source_ref = "st06bs.ecl.txt:88-111; st06bs.ecl.txt:113-184"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2284
+original_time_limit = 2160
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧外壳缓冲 + 源 2160 中断窗口 + 4；源帧 s 对应卡帧 s+125（Boss 次帧首跑偏移）。lifeMarker/stars/anm/playSound 按表现省略；timerReset/setInterrupt 由 phase 与 SRC_LIMIT 表达。差异见 report.md"
+force_enemy_invulnerable_by_default = false

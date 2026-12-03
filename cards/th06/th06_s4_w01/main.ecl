@@ -17,7 +17,9 @@ async sub oob_guard() {
 
 // Sub1（行 18–41）：+30 起每 6 帧放一圈 KUNAI（每轮随机出弹口 / 角度 / 速度），12 轮后退场。
 // 原文 bullet_circle 颗数：!E 2 / !N 4 / !H 8 / !L 16
-async sub sub1() {
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub1(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
     set_invuln(65535);
     set_hitbox(4.0fx);                     // 段内无 enemy_set_hitbox → TH06 默认 (12,12,12)/3
     set_enemy_flag(ENEMY_NO_BODY, 1);      // enemy_flag_interactable(0)
@@ -51,7 +53,7 @@ async sub sub1() {
 // Sub0（行 2–16）：以 90°、2.0 下冲 → +40 起 -0.06666667/帧 减速 30 帧到停 →
 // +70 原地造 Sub1，然后以 [45°,135°) 随机角、1.8 飘出（出界由守卫退场）。
 async sub sub0() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                   // enemy_set_hitbox(28,28,32) → min(28,32)/3
     spawn oob_guard();
     var ang: angle = 90deg;               // move_velocity(1.5707964f, 2.0f)
@@ -61,7 +63,7 @@ async sub sub0() {
     wait(40);
     acc = -0.06666667fx;                  // +40 move_acceleration(-0.06666667f)
     for k1 in 0..30 { spd = spd + acc; move_vel(0, ang, spd, 0); wait(1); }
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub1);   // +70 enemy_create("Sub1", %SELF_X, %SELF_Y, …)
+    _ = spawn_enemy($self_x, -224.0fx, 1000, 0, 0, 0, sub1($self_y));   // +70 enemy_create("Sub1", %SELF_X, %SELF_Y, …)
     acc = 0fx;                            // move_acceleration(0.0f)
     ang = 45deg + rand(16384) as angle;   // set_float_rand_bound_min($F0, π/2, π/4) → [45°,135°)
     spd = 1.8fx;                          // move_velocity(%F0, 1.8f)
@@ -73,14 +75,14 @@ async sub sub0() {
 // 导演任务：卡帧 = 120（开场缓冲） + (原文帧 − 330)；三对，每 40 帧一对
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub0);   // 330
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-160.0fx, -48.0fx, 400, 0, 0, 0, sub0);   // 330
+    _ = spawn_enemy(160.0fx, -48.0fx, 400, 0, 0, 0, sub0);
     wait(40);
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub0);   // 370
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-128.0fx, -32.0fx, 400, 0, 0, 0, sub0);   // 370
+    _ = spawn_enemy(128.0fx, -32.0fx, 400, 0, 0, 0, sub0);
     wait(40);
-    _ = spawn_enemy(-64.0fx, -16.0fx, 1, 0, 0, 0, sub0);    // 410
-    _ = spawn_enemy(64.0fx, -16.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-64.0fx, -16.0fx, 400, 0, 0, 0, sub0);    // 410
+    _ = spawn_enemy(64.0fx, -16.0fx, 400, 0, 0, 0, sub0);
     loop { wait(1); }
 }
 

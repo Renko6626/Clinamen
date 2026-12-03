@@ -1,0 +1,13 @@
+title = "Stage 3 中Boss第二符 夢符「緋色の悪夢」／夢符「緋色の圧迫悪夢」"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 中Boss符卡 MBossCard1；Easy/Normal为夢符「緋色の悪夢」，Hard/Lunatic为夢符「緋色の圧迫悪夢」"
+source_ref = "st03mbs.ecl.txt:208-264,266-346"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1444
+original_time_limit = 1320
+tags = ["ring", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0为timerReset(221)，120帧外壳后首volley在卡帧约210；源/卡帧换算和已接受差异见report.md。"
+force_enemy_invulnerable_by_default = false

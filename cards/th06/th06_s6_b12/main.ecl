@@ -71,7 +71,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_hurtbox(28.0fx);
+    set_invuln(120);
     set_enemy_flag(ENEMY_NO_BODY, 0);       // Sub56 enemy_flag_interactable(1)
     set_hitbox(18.67fx);                    // Sub17 enemy_set_hitbox(56, 56, 32) → min/3
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);   // 无 spellcard_flag_timeout → flags 0
@@ -80,6 +81,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 9750, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

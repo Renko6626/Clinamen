@@ -1,0 +1,13 @@
+title = "TH15 Stage 6 Boss4 非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 Boss4 非符；入口 st06bs.ecl.txt Boss4"
+source_ref = "st06bs.ecl.txt:464-528; Boss4_at:530-574; Boss4_pos:576-585; default.ecl.txt:8-20"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3424
+original_time_limit = 3300
+tags = ["ring", "dense", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0开段，120帧开场缓冲后生成Boss；源timerReset起3300帧窗口，另加4帧启动余量。非符320路环超出sh_count上限，拆成两个160路半环（角误差<=1BAM）；BOUNCE次数目标上限3，Hard/Lunatic源4/5按3实现。差异见report.md"
+force_enemy_invulnerable_by_default = false

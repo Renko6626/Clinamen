@@ -1,0 +1,13 @@
+title = "Extra 第8非符 交替层环"
+source = "th14"
+origin = "TH14 v1.00b Extra，Boss8 第8非符；入口 st07bs.ecl.txt:795-847，闭包 Boss8_at:849-879"
+source_ref = "st07bs.ecl.txt:795-879"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["ring", "dense", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0对应卡帧120；60+80前奏在源3000帧内，另留约300帧尾弹。源/卡差异见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 3 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 道中；MainSub02 排程，Phantom03 四轮编队"
+source_ref = "st06.ecl.txt:627-672; Phantom03:1101-1124; Phantom03_at:1126-1156"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2124
+original_time_limit = 1304
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=源MainSub02入口（含源wait(120)开场）；四轮各32只、轮间180、收尾260，源排程估计1304帧，非原作硬时限。差异见 report.md"
+force_enemy_invulnerable_by_default = false

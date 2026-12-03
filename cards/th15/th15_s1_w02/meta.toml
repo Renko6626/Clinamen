@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 2 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 1，道中波次；入口 st01.ecl.txt MainSub00 932，具体见任务单"
+source_ref = "st01.ecl.txt:932-950；依赖 98-113,115-164,387-394,760-777"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1500 为排程420+末次390+A02出生后90变速与低速尾弹/退场约900的准备估计。卡0为源局部帧0，120帧开场后开始7轮编队。差异见 report.md"

@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 19 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 7780 同帧出怪（Sub11×1 + Sub17×2），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 420
 tags = ["aimed", "ring", "spiral"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub11 旋转环（随机基准角 ±2521bam/轮，64 轮）＋ Sub17 双环自机狙（6 轮）。小怪无敌（D8），出生特效不模拟。"
+notes = "Sub11 旋转环（随机基准角 ±2521bam/轮，64 轮）＋ Sub17 双环自机狙（6 轮）。出生特效不模拟。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 1 道中Boss 第 1 攻击（非符）"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 中Boss MBoss；入口 st01.ecl.txt main:1529 enmCreateA(MBoss)"
+source_ref = "st01mbs.ecl.txt:6-40,42-74,76-161; default.ecl.txt:174-190"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1144
+original_time_limit = 1020
+tags = ["random", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+1020帧源中断窗口+4帧启动余量；源/卡帧换算与已批准省略见 report.md"
+force_enemy_invulnerable_by_default = false

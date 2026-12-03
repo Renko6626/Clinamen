@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 6 道中 第 5 波"
 source = "th06"
 origin = "东方红魔乡 Stage 6 道中，timeline 帧 1683 一对 Sub5 小怪（左 create / 右 create_mirror），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 420
 tags = ["aimed", "ring", "random"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；双翼对进，镜像只取反水平速度；+40 的 -0.0667 加速度同帧被清零，原作即无减速；flags=4 出生特效不模拟（mapping §4.2）。"
+notes = "双翼对进，镜像只取反水平速度；+40 的 -0.0667 加速度同帧被清零，原作即无减速；flags=4 出生特效不模拟（mapping §4.2）。"
+force_enemy_invulnerable_by_default = false

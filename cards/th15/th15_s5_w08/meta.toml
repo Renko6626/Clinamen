@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 8 波：GirlA06 双侧编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中，MainSub07 后半 GirlA06 编队（32 轮，间 17 帧）"
+source_ref = "st05.ecl.txt:1612-1623; deps 550-559, 561-576, 578-622"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1324
+original_time_limit = 544
+tags = ["ring", "laser", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无硬时限；544=32x17 排程。120 帧开场缓冲 + 1200 帧窗口 + 4 启动余量 = 1324。子弹为 type8 环玉、速度1，60帧后按 F1=±45° 转为 EX_LASER 直线（宽度16→目标8、杆长32、源速度4/6/6/6.4 按 rank）并删除原弹；激光按恒宽近似。差异见 report.md。"

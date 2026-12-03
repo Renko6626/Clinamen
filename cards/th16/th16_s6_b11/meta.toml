@@ -1,0 +1,13 @@
+title = "Stage 6 BossCard6 SUBSEASON=0「裏・ブリージーチェリーブロッサム」"
+source = "th16"
+origin = "TH16 v1.00a Stage 6，Boss6(SUBSEASON=0) → BossCard6；入口见任务单"
+source_ref = "st06bs.ecl.txt:1574-1673；依赖 1675-1913（BossCard6_at/_at2/_at3/_at4/_at4b/_at_f）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 7324
+original_time_limit = 7200
+tags = ["random", "ring", "spiral", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+7200源计时窗口+4启动余量；源/卡帧关系与已接受差异见 report.md"
+force_enemy_invulnerable_by_default = false

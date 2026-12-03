@@ -108,10 +108,12 @@ sub sub16() {
 // Sub17：暂停体碰 → 随机横移到 x∈[32,352)（TH06 坐标）、y=96 → 恢复体碰；共 80 帧
 sub sub17() {
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);
     var rx: fx = 320.0fx / 256 * rand(256) + 32.0fx;
     wait(40);
     move_to(0, rx - 192.0fx, 96.0fx, 0);
     set_enemy_flag(ENEMY_NO_BODY, 0);
+    set_invuln(0);
     wait(40);
 }
 
@@ -134,7 +136,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(62);
+    set_hurtbox(22.5fx);
     set_hitbox(15.0fx);                    // enemy_set_hitbox(45, 56, 32) → min(45,56)/3
     phase_begin(0, pattern, TIME_LIMIT, 0);
     wait_spell();
@@ -142,6 +145,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, -32.0fx, 1000, 0, 0, 1, boss_main);   // move_position(192.0f, -32.0f)
+    _ = spawn_enemy(0.0fx, -32.0fx, 10000, 0, 0, 1, boss_main);   // move_position(192.0f, -32.0f)
     loop { wait(600); }
 }

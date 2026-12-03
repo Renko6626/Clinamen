@@ -1,0 +1,13 @@
+title = "Stage 6 BossCard9 裏・エクストリームウィンター (SUBSEASON=3)"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 关底Boss，BossCard9（SUBSEASON=3）；入口 st06bs.ecl.txt:2586-2683"
+source_ref = "st06bs.ecl.txt:2586-2683; deps 2685-2698, 2700-2754, 2756-2807, 2809-2840, 2842-2894, 2896-2940"
+ranks = [0, 3]
+marks = [0]
+time_limit = 7324
+original_time_limit = 7200
+tags = ["ring", "laser", "random", "dense"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源spell(7200)窗口+120帧外壳缓冲+4启动余量；Infinite激光扩宽期按恒宽近似；源/卡帧关系与差异见 report.md"
+force_enemy_invulnerable_by_default = false

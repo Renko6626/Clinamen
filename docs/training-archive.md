@@ -46,7 +46,7 @@
 | MQ4混合训练／TH16-only | [runs/mq4-experiment-20261115/](../runs/mq4-experiment-20261115/)；[runs/th16-mq4-probe-20261115/](../runs/th16-mq4-probe-20261115/) |
 | K128及同量对照 | [runs/k128-experiment-20261115/](../runs/k128-experiment-20261115/)；[runs/k64-k128-u2000-compare-20261115/](../runs/k64-k128-u2000-compare-20261115/) |
 | 单层全卡池u4000／u6000、SA2 | [runs/full-pretrain-20261113/](../runs/full-pretrain-20261113/)；[runs/full-pretrain-resume-20261114/](../runs/full-pretrain-resume-20261114/)；[runs/sa2-full-pretrain-20261114/](../runs/sa2-full-pretrain-20261114/) |
-| 临时训练数据 | [runs/modern-drafts/](../runs/modern-drafts/)及其相对链接目标，不能随清理删除 |
+| 训练卡 | 当前配置使用[统一卡库](../cards/README.md)。重现历史旧脚本时使用对应作业提交包内的卡树。 |
 | 性能短测 | [runs/vast-profile-20261113/](../runs/vast-profile-20261113/)；[runs/sa2-short-20261114/](../runs/sa2-short-20261114/)；[runs/token-profile-20261115/](../runs/token-profile-20261115/)；[runs/cpu-architecture-bench-20261114/](../runs/cpu-architecture-bench-20261114/) |
 
 2026-12-03 清理了 `runs/` 下 813 个 GIF。五作比较的 639 份操作轨迹、逐局 CSV/JSON、渲染元数据和旧验收脚本均保留。复验使用当时的 stg_rl 0.4.7（ENGINE_VER 35）和[提交包内的卡](../runs/full-pretrain-20261113/payload/cards/)。先用 [render.py](../runs/research/2026-11-16-full-card-comparison/render.py) 按卡 ID 从轨迹重新渲染全部 639 个 GIF，再运行 [analyze.py](../runs/research/2026-11-16-full-card-comparison/analyze.py)。版本化的聚合结果见[专题证据](practice-cards/README.md)。

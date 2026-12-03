@@ -33,7 +33,7 @@ async sub random_autoshoot(interval: int, n: int) {
 }
 
 async sub sub1(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → min(28,28)/3
     spawn oob_guard();
     var ang: angle = 0deg;                 // move_velocity(0.0f, 2.5f)
@@ -56,7 +56,7 @@ async sub wave() {
     wait(120);
     for i in 0..8 {
         var y: fx = (128 + i * 8) as fx;
-        _ = spawn_enemy(224.0fx, y, 1, 0, 0, 0, sub1(1));
+        _ = spawn_enemy(224.0fx, y, 200, 0, 0, 0, sub1(1));
         if i < 7 { wait(20); }
     }
     loop { wait(1); }

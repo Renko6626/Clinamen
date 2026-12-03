@@ -1,0 +1,13 @@
+title = "Stage 2 Boss 非符1"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 关底 Boss 非符；入口 st02bs.ecl::Boss1"
+source_ref = "st02bs.ecl.txt:56-105"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2764
+original_time_limit = 2280
+tags = ["aimed", "random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲 + 源 2280 帧中断计时 + 364 帧收尾；源/卡帧换算、依赖闭包与接受差异见 report.md"
+force_enemy_invulnerable_by_default = false

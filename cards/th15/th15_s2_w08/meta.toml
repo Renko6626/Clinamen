@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 8 波（红幽灵三轮编队）"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 道中；MainSub05 女子幽灵与红幻影编队，具体入口见任务单"
+source_ref = "st02.ecl.txt:1076-1094"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 0
+tags = ["aimed", "ring", "mixed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无时限字段（original_time_limit=0）；卡窗口 2400 帧为排程/退场/尾弹估计，见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 6 Boss SUBSEASON=2 符卡「裏・クレイジーフォールウィンド」"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 关底 BossCard8（Boss6:722-740 的 $SUBSEASON==2 分支），st06bs.ecl.txt"
+source_ref = "st06bs.ecl.txt:2255-2352（依赖 2354-2584）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 7324
+original_time_limit = 7200
+tags = ["aimed", "ring", "wall", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧外壳缓冲 + 源 7200 帧符卡窗口 + 4 帧启动余量；内部阶段按源 $LIFE/$TIME 条件未造成伤害时由 TIME 推进。源/卡帧关系与差异见 report.md"
+force_enemy_invulnerable_by_default = false

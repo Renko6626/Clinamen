@@ -28,6 +28,7 @@ uv run --frozen python transcribe/run.py transcribe/work/batch/tasks.json --ids 
   "reviewer": ["dsh", "--profile", "headless", "--json", "-"],
   "references": {
     "transcribe/th18": "../../th18",
+    "transcribe/contracts/killable.md": "../../contracts/killable.md",
     "engine/docs/ecl-lang.md": "/path/to/stg-engine/docs/ecl-lang.md",
     "engine/docs/ecl-lang": "/path/to/stg-engine/docs/ecl-lang",
     "engine/docs/xform-ops.md": "/path/to/stg-engine/docs/xform-ops.md"
@@ -63,9 +64,11 @@ batch/
 
 ## 可击破迁移
 
-本批用同一份 ECL 支持默认强制免伤和显式开启击破。stg_rl 0.4.11／ENGINE_VER39 已支持大血量的正确 HUD。子敌向本体的额外转伤统一省略，击破专属反击仅在实际击破后发出。各作品的血线、计时、死亡反击及双模式验证方法见[共用转写要求](contracts/killable.md)。
+现行原作卡在[统一卡库](../cards/README.md)中按 ECL 结算击破；禁射练习沿用同一份脚本。stg_rl 0.4.11／ENGINE_VER39 已支持大血量的正确 HUD。子敌向本体的额外转伤统一省略，击破专属反击仅在实际击破后发出。各作品的血线、计时、死亡反击及双模式验证方法见[共用转写要求](contracts/killable.md)。
 
-2026-11-25 核对。TH06/NC 七面 166 张工作稿已通过机器验收，正篇 129 张另通过独立 HP 快审。TH14／15／16／18 的现行迁移清单 471 张全部通过机器验收（124／128／110／109 张），TH18 一面第二波先导卡单计。TH15 Extra 第四波已停用并保留稿件。TH15 二面末符保持 Hard 每轮 1400 发，优化后 256 个种子空输入均未出现段池降级。七张死亡反击卡均已复验，强制免伤或放过目标时都不触发死亡反击。工作稿待整卡独立审核和正式收卡。[本机分组、逐卡报告与验收记录](work/hp-migration/README.md) · [TH15 搁置项](th15/README.md#本轮搁置的阻塞与暂缓项)
+2026-11-25 核对。TH06/NC 七面 166 张工作稿已通过机器验收，正篇 129 张另通过独立 HP 快审。TH14／15／16／18 的现行迁移清单 471 张全部通过机器验收（124／128／110／109 张），TH18 一面第二波先导卡单计。TH15 Extra 第四波已停用并保留稿件。TH15 二面末符保持 Hard 每轮 1400 发，优化后 256 个种子空输入均未出现段池降级。七张死亡反击卡均已复验，强制免伤或放过目标时都不触发死亡反击。上述工作稿已收进现行 full 池。verified 按原正式库成员初始化，工作稿的机器验收与整卡独立审核仍分列。[本机分组、逐卡报告与验收记录](work/hp-migration/README.md) · [TH15 搁置项](th15/README.md#本轮搁置的阻塞与暂缓项)
+
+新原作工作包同时附入[可击破约定](contracts/killable.md)及本卡需要的本作章节。旧作品手册的全场无敌示例用于阅读历史卡；现行卡保留源受击窗口和击破后果。
 
 ## 准备工作包
 
@@ -81,7 +84,7 @@ TH15 已于2026-11-08阶段性结束作者转写，该轮 129 个交付、1 个�
 
 - 给出入口、结束边界、难度、必要初始化的值或明确源位置；不预先替作者计算全卡答案。原文优先给本卡闭包，整文件可作为标明用途的备用上下文。boundary.md仅在有额外事实时使用，不要求作者通读整关split和主审履历。
 - 指定源/卡时间关系、开场缓冲、时限依据和一个适用外壳。TH18外壳见[卡格式附录](th18/validation.md#训练外壳)；不再把旧引擎rl-card-pool.md作为TH18默认参考。
-- task给出两本书在本批references中的实际路径及相关章节线索。通用角色说明已在stdin内，不再复制一份让worker重读；流程README、skill和研究记录不作为作者必读。
+- task给出本作规则书和引擎手册在本批 references 中的实际路径及相关章节线索。通用角色说明已在stdin内，不再复制一份让worker重读；流程README、skill和研究记录不作为作者必读。
 - 同批参考复制一次，保留相对结构。TH18默认提供下例文件；其他公开手册按实际使用附入。必要规则不能只在未随包提供的旧notes/研究链接中，缺口先补到规则书或明确交回。
 - 确认harness可运行、wheel及参考对应的能力版本，路径和结果在工作包/批次记录中给出。只做已有工具核验，不让每个作者查源码版本或重建工具。
 - 已解决的旧“待补”在新task中明确当前结论，真实缺口列影响；已批准简化引用规则书，本卡特殊取舍单列。原文和参考副本留work，不入库。
@@ -91,6 +94,7 @@ TH18清单的references示例（将来源路径替换为本机实际目录，目
 ```json
 {
   "transcribe/th18": "/path/to/Clinamen/transcribe/th18",
+  "transcribe/contracts/killable.md": "/path/to/Clinamen/transcribe/contracts/killable.md",
   "engine/docs/ecl-lang.md": "/path/to/stg-engine/docs/ecl-lang.md",
   "engine/docs/ecl-lang": "/path/to/stg-engine/docs/ecl-lang",
   "engine/docs/xform-ops.md": "/path/to/stg-engine/docs/xform-ops.md",

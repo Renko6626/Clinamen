@@ -1,0 +1,13 @@
+title = "Stage 4 中Boss 非符"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4，中Boss非符 MBoss1；入口 MBoss → MBoss1"
+source_ref = "st04mbs.ecl.txt:4-197"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2222
+original_time_limit = 2100
+tags = ["random", "ring", "aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲；源超时2100自M:11 timerReset起算并含M:25入场100帧；源/卡时轴与已接受差异见report.md"

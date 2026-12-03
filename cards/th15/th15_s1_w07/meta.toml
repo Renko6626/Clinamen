@@ -1,0 +1,13 @@
+title = "Stage 1 道中 Phantom02 五连编队与 GirlB01 增援"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中；MainSub05 及其依赖，具体入口见任务单"
+source_ref = "st01.ecl.txt:1047-1093"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "stream", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2400 是任务给出的排程/退场窗口估计，TIME_LIMIT=120 缓冲+2400+4。源/卡帧与近似见 report.md。"

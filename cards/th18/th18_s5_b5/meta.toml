@@ -1,0 +1,13 @@
+title = "Stage 5 关底 非符 Boss3"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 Boss3 non-spell; slot0 HP 3000/2400-frame timeout leads to BossCard3"
+source_ref = "st05bs.ecl.txt:294-468 (Boss3 294-348; Boss3_at 350-467)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2522
+original_time_limit = 2400
+tags = ["ring", "split", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲；源槽0超时2400帧；入口位置(0,128)取上游中心，差异与自检见report.md"

@@ -1,0 +1,13 @@
+title = "Stage 1 Boss 第 4 段（鱗符「スケールウェイブ」系）"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 BossCard2；st01bs.ecl 原行 422–486"
+source_ref = "st01bs.ecl.txt:422-486"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2884
+original_time_limit = 2400
+tags = ["random", "spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 timerReset 为源 t=0；卡帧0 起段计时，120 帧开场缓冲后开攻击；2400 帧后停止发射并在 60 帧后执行 BossDead 清弹；尾部余量见 report.md"
+force_enemy_invulnerable_by_default = false

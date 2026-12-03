@@ -1,0 +1,13 @@
+title = "Stage 1 关底第一非符"
+source = "th14"
+origin = "TH14 v1.00b Stage 1，关底第一非符 Boss1（非符，无卡名）"
+source_ref = "st01bs.ecl.txt:49-87；依赖 Boss1_at:89-121、Boss1_at2:123-164"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2584
+original_time_limit = 2100
+tags = ["aimed", "random", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0约在卡123；源2100帧在卡2223截止，余下约360帧尾弹；120帧开场在TIME_LIMIT内。源/卡帧关系与已接受差异见report.md。"
+force_enemy_invulnerable_by_default = false

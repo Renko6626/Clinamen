@@ -1,0 +1,13 @@
+title = "玉符「神々の弾冠」"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 BossCard3；Hard/Lunatic 为「神々の光り輝く弾冠」"
+source_ref = "st04bs.ecl.txt:1540-1645;645-712"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3125
+original_time_limit = 3000
+tags = ["spiral", "split", "dense"]
+laser_approx = false
+lower_half_blocked = false
+force_enemy_invulnerable_by_default = false
+notes = "BCirC03 为 100 HP，移动开始后保护 30 帧。击破才发一次死亡扇弹，自然退场静默。省略伤害回传。120 帧开场、4 帧清理和 1 帧模式派发计入目标时限。使用 TH15 已批准现代弹型映射。"

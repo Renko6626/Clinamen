@@ -1,0 +1,14 @@
+title = "TH15 Extra Stage 7 BossCard4 「袋の鼠を追い詰める為の単純な弾幕」"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7 BossCard4 (st07bs.ecl.txt:1822-1899), Extra 取源 O 位 / rank4"
+source_ref = "st07bs.ecl.txt:1822-1899; dependency BossCard4_at 1901-1922, BossCard4_at3 1949-1964; Boss 入口状态 8-39, HP 路径 538"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["aimed", "stream", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=段计时；真实Boss卡帧124生成并首跑（源 t=0），4800 源窗口自 t=4 timerReset 起，段在卡帧4927超时结束。TIME_LIMIT=120开场+4800+4启动余量。BossCard4_at 每波同帧20发自机狙、初速0.5、VELTIME 20帧线性变到 -0.8..8.7；etDist 32。BossCard4_at3 为同步调用，30000轮>=10帧的等待在4800帧内不返回，故外层moveRand/at2为不可达代码，未实现。差异见 report.md"
+
+force_enemy_invulnerable_by_default = false

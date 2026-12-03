@@ -112,17 +112,17 @@ async sub minion(dir: angle, inc: angle) {
 // Sub25：在 boss 位置出 4/6/8 只使魔（E/N 4，H 6，L 8）
 sub sub25() {
     var rank: int = global(GVAR_RANK);
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(8192bam, 6554bam));      // Sub27 45°
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(0deg, -3277bam));       // Sub28 0°
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(24576bam, -6554bam));   // Sub29 135°
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(32768bam, 3277bam));    // Sub30 180°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(8192bam, 6554bam));      // Sub27 45°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(0deg, -3277bam));       // Sub28 0°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(24576bam, -6554bam));   // Sub29 135°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(32768bam, 3277bam));    // Sub30 180°
     if rank >= RANK_HARD {
-        _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(4096bam, -3277bam));  // Sub33 22.5°
-        _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(28672bam, 3277bam));  // Sub34 157.5°
+        _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(4096bam, -3277bam));  // Sub33 22.5°
+        _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(28672bam, 3277bam));  // Sub34 157.5°
     }
     if rank >= RANK_LUNATIC {
-        _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(12288bam, 6554bam));  // Sub31 67.5°
-        _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(20480bam, -6554bam)); // Sub32 112.5°
+        _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(12288bam, 6554bam));  // Sub31 67.5°
+        _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(20480bam, -6554bam)); // Sub32 112.5°
     }
     wait(60);
 }
@@ -176,14 +176,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);                   // Sub23 enemy_set_hitbox(56, 56, 32) → 56/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1400);
     wait_spell();
+    set_invuln(65535);  // 独立练习段已结算，保留退场保护。
+    kill_all_enemies(KILL_SILENT);  // 本段结束，使魔停止发射。
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 128.0fx, 1000, 0, 0, 1, boss_main);   // Sub23 停在 (192, 128)
+    _ = spawn_enemy(0.0fx, 128.0fx, 19000, 0, 0, 1, boss_main);   // Sub23 停在 (192, 128)
     loop { wait(600); }
 }

@@ -1,0 +1,13 @@
+title = "Extra Stage 7 Boss10 「最初で最後の無名の弾幕」"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7 关底 Boss10 最终符；双 Boss 组合，主 Boss10 与副 BossB10"
+source_ref = "st07bs.ecl.txt:68-116,1385-1545; st07bs2.ecl.txt:62-82,131-250"
+ranks = [4, 4]
+marks = [0]
+time_limit = 7504
+original_time_limit = 7200
+force_enemy_invulnerable_by_default = false
+tags = ["ring", "random", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系与已接受差异见 report.md；双 Boss 同卡，rank4 取源 !O 分支"

@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 16 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中 第 16 波（ecldata4.ecl.txt timeline 6482–6870；Sub16 / Sub18 / Sub20 / Sub7）"
@@ -10,3 +11,4 @@ tags = ["aimed", "ring", "laser"]
 laser_approx = false
 lower_half_blocked = false
 notes = "真激光（90°下射，宽16/警90/生效120/收16）；Sub16 环形自机狙带出生冲刺；Sub7 不体碰、镜像只反水平速度。"
+force_enemy_invulnerable_by_default = false

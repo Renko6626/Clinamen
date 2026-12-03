@@ -5,13 +5,14 @@
 ```text
 cards/
   th06/<卡ID>/       东方红魔乡转写卡
-  th15/<卡ID>/       东方绀珠传训练卡（当前仅任务包，尚未收卡）
+  th14/<卡ID>/       东方辉针城训练卡
+  th15/<卡ID>/       东方绀珠传训练卡
   th16/<卡ID>/       东方天空璋训练卡
   th18/<卡ID>/       东方虹龙洞转写卡
   synthetic/<卡ID>/ 合成变体与从零设计的练习卡
 ```
 
-一张卡包含 `main.ecl`、必要的辅助 `.ecl` 与 `meta.toml`。生产资料与任务日志留在[transcribe](../transcribe/README.md)，不因训练用途再复制卡目录。源码路径改变，卡ID保持不变；评测清单仍按ID引用。
+原作卡只包含 `main.ecl`、必要的辅助 `.ecl` 与 `meta.toml`。生产资料与任务日志留在[transcribe](../transcribe/README.md)，不因训练用途再复制卡目录。源码路径改变，卡ID保持不变；评测清单仍按ID引用。
 
 ## 分类与选择
 
@@ -22,16 +23,29 @@ cards/
 ```toml
 [env]
 cards_dir = "cards"
+card_pool = "verified"
+shooting_enabled = true
 card_filter = { sources = ["th06", "synthetic"] }
 ```
 
-`card_filter` 可用 `sources`、`tags`、`ids`、`exclude_synthetic_kinds` 四个字符串列表；空列表不限制，tags为全部匹配。只选TH18可写 `sources=["th18"]`；指定tags/ids时须同步选择该卡集合适用的评测清单。旧T2–T4配置用 `exclude_synthetic_kinds=["laser_specialist"]` 保持只加30张变体的范围；T5及后续混合配置包括17张启用的专项卡。默认配置只加载TH06。
+`card_pool = "verified"` 只选择显式 `verified=true` 的卡；`card_pool = "full"` 也开放尚未独立审核的草稿，缺省标记视为未验证。两者均跳过 `enabled=false`。自机射击由 `shooting_enabled` 独立控制（默认 true）；原作 ECL 已统一成可击破版本，纯躲弹配置通过禁射保留原作自身的受击规则。默认配置选择 verified；历史配置或直接调用中显式指定 cards_dir、未写 card_pool 时，保持旧的全池行为，包括自定义卡库与旧打包目录。
 
-旧checkpoint中的已知 `cards` / `cards-synthetic` / `cards-laser-specialist` 配置由配置读取器转换，现行配置使用新路径与筛选项；没有旧路径软链。直接调用 `discover("cards")` 会发现全部启用卡，读取实验配置时应调用 `configured_cards(cfg["env"])`。`eval_ckpt --cards-dir` 显式覆盖目录时清空原筛选条件。
+| 来源 | 卡数（含暂停） | verified |
+|---|---:|---:|
+| TH06 | 166 | 166 |
+| TH14 | 124 | 0 |
+| TH15 | 128 | 0 |
+| TH16 | 110 | 0 |
+| TH18 | 110 | 6 |
+| synthetic | 50 | 50 |
 
-2026-11-05迁移时共216张：TH06 166张、合成50张，其中3张暂停；TH18尚无正式卡。旧卡ECL未修改，未启动训练。来源目录下面仍保留旧卡附带的TASK/machine-spec供追溯，它们不是新卡通用必填项。
+因此 verified 池实际启用219张，full 池启用685张；两者都扣除3张暂停合成卡。
 
-2026-11-05随后完成三张TH18真实转写卡[th18_s1_b2](th18/th18_s1_b2/notes.md)、[th18_s1_b4](th18/th18_s1_b4/notes.md)与[th18_s2_b2](th18/th18_s2_b2/notes.md)，当时卡库合计219张。2026-11-06又完成二面第二符、三面首符和五面首符，TH18共6张，卡库合计222张；已有训练配置不变。
+`card_filter` 可用 `sources`、`tags`、`ids`、`exclude_synthetic_kinds` 四个字符串列表；空列表不限制，tags为全部匹配。只选TH18可写 `sources=["th18"]`；指定tags/ids时须同步选择该卡集合适用的评测清单。旧T2–T4配置用 `exclude_synthetic_kinds=["laser_specialist"]` 保持只加30张变体的范围；T5及后续混合配置包括17张启用的专项卡。默认配置加载整个 verified 池。
+
+旧checkpoint中的已知 `cards` / `cards-synthetic` / `cards-laser-specialist` 配置由配置读取器转换，现行配置使用新路径与筛选项；没有旧路径软链。旧作业有多个输入目录时，复评须提供完整的历史卡树；要明确改用现行脚本，可在评测入口指定 `--cards-dir cards`。直接调用 `discover("cards")` 会发现全部启用卡，读取实验配置时应调用 `configured_cards(cfg["env"])`。`eval_ckpt --cards-dir` 显式覆盖目录时清空原筛选条件。
+
+本轮 `verified` 的初始成员沿用原正式库。TH06 与 TH18 的原独立审核笔记分别保存在各作的 `transcribe/<source>/notes/`；可击破迁移的机器验收范围见[迁移说明](../transcribe/README.md#可击破迁移)。后续新卡先进入 full 池，完成独立审核后在同一个 `meta.toml` 标记 `verified = true`。
 
 ## 使用与出处
 

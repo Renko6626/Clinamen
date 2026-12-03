@@ -51,7 +51,7 @@ async sub autoshoot() {
 
 // Sub2：move_velocity(0.0f, 4.2f) 平飞 → +30 起角速度 -0.06544985f 转 40 帧 → +70 归零 → +10000 退场
 async sub sub2(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                 // enemy_set_hitbox(28, 28, 32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);   // enemy_flag_collision(0)
     spawn oob_guard();
@@ -72,20 +72,20 @@ async sub sub2(mirror: int) {
 // 导演任务：原文第一只 timeline 帧 2024 ⇒ 卡帧 120（开场缓冲）。七对镜像每 10 帧。
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub2(1));   // 卡帧 250
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub2(1));   // 卡帧 250
     loop { wait(1); }
 }
 

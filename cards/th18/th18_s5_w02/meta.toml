@@ -1,0 +1,13 @@
+title = "TH18 Stage 5 道中 第 2 波（GirlB01 镜像编队）"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub01 / GirlB01"
+source_ref = "st05.ecl.txt:1059-1074; st05.ecl.txt:349-427"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2000
+original_time_limit = 1880
+tags = ["aimed", "stream", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无声明时限；120帧开场缓冲+局部1880帧窗口（10轮排程及末对敌完整在屏发弹）见report.md。"

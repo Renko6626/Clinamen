@@ -1,0 +1,13 @@
+force_enemy_invulnerable_by_default = false
+title = "Stage 1 道中 第 1 波"
+source = "th18"
+origin = "TH18 v1.00a Stage 1，道中 W00 MainSub00，20只 Cir00p/Cir00m"
+source_ref = "st01.ecl.txt:1430-1473,163-184,135-161,27-57"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1000
+original_time_limit = 880
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源计时；880为320帧编队加末批射击/飞行尾部的局部估计，1000含120帧外壳缓冲。r3共有死亡反击回调，差异见report.md。"

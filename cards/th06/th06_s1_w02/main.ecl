@@ -34,8 +34,8 @@ async sub pellet_autoshoot() {
 
 // Sub0：下落 → +40 左转（-π/128/帧 = -256bam）→ +120 右转（π/160/帧 = 205bam）→ +220 直飞
 async sub sub0(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     if global(GVAR_RANK) == RANK_LUNATIC { spawn pellet_autoshoot(); }
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.0f)；镜像 180°−90° 仍是 90°
@@ -54,8 +54,8 @@ async sub sub0(mirror: int) {
 
 // Sub2：下落 → +100 右转（π/160/帧 = 205bam）→ +200 直飞
 async sub sub2(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     if global(GVAR_RANK) == RANK_LUNATIC { spawn pellet_autoshoot(); }
     var ang: angle = 90deg;
@@ -72,43 +72,43 @@ async sub sub2(mirror: int) {
 async sub wave() {
     wait(120);
     // 1174 mirror Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(1)); wait(10);
     // 1184 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1194 mirror Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(1)); wait(10);
     // 1204 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1214 mirror Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(1)); wait(10);
     // 1224 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1234 mirror Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(1)); wait(10);
     // 1244 random Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(0)); wait(10);
     // 1254 mirror Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(1)); wait(10);
     // 1264 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1274 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1284 mirror Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(1)); wait(10);
     // 1294 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1304 mirror Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(1)); wait(10);
     // 1314 random Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(0)); wait(10);
     // 1324 mirror Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(1)); wait(10);
     // 1334 random Sub0
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub0(0)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub0(0)); wait(10);
     // 1344 mirror Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(1)); wait(10);
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(1)); wait(10);
     // 1354 random Sub2
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, sub2(0));
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 32, 0, 0, 0, sub2(0));
     loop { wait(1); }
 }
 

@@ -1,0 +1,13 @@
+title = "Stage 1 关底 Boss 第3攻击（Boss2 非符）"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 关底 Boss2 非符；入口见任务单"
+source_ref = "st01bs.ecl.txt:231-295 (deps: Boss2_at 297-339, Boss2_at2 341-406)"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2224
+original_time_limit = 2100
+tags = ["aimed", "ring", "random", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 t=0 为真实 Boss 主任务首帧(卡帧约121); timerReset 于源 t≈4, 2100 帧窗口从该基点计; TIME_LIMIT=120缓冲+2100+4。at2 每发 etAngle(RANDRAD,0) 覆盖层偏角, 层间仅速度不同。速度/路数按 rank 分支。差异见 report.md"

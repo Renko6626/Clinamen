@@ -1,0 +1,14 @@
+title = "Stage 7 Extra 符卡「人を殺める為の純粋な弾幕」"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7 BossCard8；源 entry st07bs.ecl.txt:2404-2469，依赖 BossCard8_at 2471-2506"
+source_ref = "st07bs.ecl.txt:2404-2469 (BossCard8), 2471-2506 (BossCard8_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 t=0 约 card 121，timerReset 约 card 125；源 4800 超时与卡段 4924 同在约 card 4925 收束。et1 的 ANIM 退位移折入 sh_dist=18；SETSPRITE 后目标保留出生半径 12（源换型为 8.5）。详见 report.md"
+
+force_enemy_invulnerable_by_default = false

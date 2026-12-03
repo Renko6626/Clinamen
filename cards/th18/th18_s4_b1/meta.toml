@@ -1,0 +1,13 @@
+title = "Stage 4 关底 Non-spell 1"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4，关底 Non-spell 1（Boss1）"
+source_ref = "st04bs.ecl.txt:56-189"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2400
+original_time_limit = 2400
+tags = ["random", "ring", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原作超时 2400 帧；练习维持含 120 帧开场缓冲的既有 2400 帧总时限。"

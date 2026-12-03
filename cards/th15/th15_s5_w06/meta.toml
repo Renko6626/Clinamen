@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 6 波 GirlD03 三只激光编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中；MainSub06 三只 GirlD03 顺序编队（间380）"
+source_ref = "st05.ecl.txt:1575-1596（依赖 GirlD03 1028-1052、GirlD03_at 1054-1095、GirlD03_at2 1097-1147）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["random", "stream", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无硬时限；2100 为源窗口估计，time_limit=120缓冲+2100+4启动余量。无限激光按固定线段/恒宽近似（expand 30帧提前扩满）。详见 report.md。"

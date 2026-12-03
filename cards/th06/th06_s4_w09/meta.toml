@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 9 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 2858–2988（Sub4），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 500
 tags = ["aimed", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "7 对镜像每 10 帧；自动射击首发 = S+(127−rand(128))（§4.3），第 70 帧停火，故每只最多发一轮自机狙扇。小怪无敌（D8）。"
+notes = "7 对镜像每 10 帧；自动射击首发 = S+(127−rand(128))（§4.3），第 70 帧停火，故每只最多发一轮自机狙扇。"
+force_enemy_invulnerable_by_default = false

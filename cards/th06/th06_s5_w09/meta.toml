@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 5 道中 第 9 波"
 source = "th06"
 origin = "东方红魔乡 Stage 5 关底前，timeline 帧 6734/6824/6914（Sub2 双翼 3 对，E–L 四档）"
@@ -10,3 +11,4 @@ tags = ["aimed", "ring"]
 laser_approx = false
 lower_half_blocked = false
 notes = "双翼小怪共用 Sub2（原文两侧均为 enemy_create，无镜像）；出生特效/音效不模拟。"
+force_enemy_invulnerable_by_default = false

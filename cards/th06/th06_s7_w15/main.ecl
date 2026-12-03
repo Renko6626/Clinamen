@@ -19,12 +19,15 @@ async sub oob_guard() {
 }
 
 // Sub10：16 向环 ×1 层、速度 1.2、基准角每轮随机，$I4=8 轮、间隔 11 帧
-async sub sub10() {
+async sub sub10(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28,28,32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);         // enemy_flag_interactable(0)
     wait(30);
+    set_invuln(0);
     set_enemy_flag(ENEMY_NO_BODY, 0);         // enemy_flag_interactable(1)
     for k in 0..8 {
         var a0: angle = rand(65536) as angle;  // set_float_rand_bound_min($F0, 2π, −π)
@@ -40,17 +43,21 @@ async sub sub10() {
         wait(11);
     }
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);
     wait(30);
     die();
 }
 
 // Sub11：20 颗随机角度 [−π,π) + 随机速度 [0.6,1.8)，$I4=7 轮、间隔 12 帧
-async sub sub11() {
+async sub sub11(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
     wait(30);
+    set_invuln(0);
     set_enemy_flag(ENEMY_NO_BODY, 0);
     for k in 0..7 {
         for i in 0..20 {
@@ -61,17 +68,21 @@ async sub sub11() {
         wait(12);
     }
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);
     wait(30);
     die();
 }
 
 // Sub12：自机狙 9 向扇、间隔 18°、速度 1.6、$I4=6 轮、间隔 20 帧
-async sub sub12() {
+async sub sub12(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
     wait(30);
+    set_invuln(0);
     set_enemy_flag(ENEMY_NO_BODY, 0);
     for k in 0..6 {
         sh_reset(0);
@@ -86,17 +97,21 @@ async sub sub12() {
         wait(20);
     }
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);
     wait(30);
     die();
 }
 
 // Sub13：自机狙单向 ×4 层速度 2.5→1.0、$I4=6 轮、间隔 20 帧
-async sub sub13() {
+async sub sub13(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
     wait(30);
+    set_invuln(0);
     set_enemy_flag(ENEMY_NO_BODY, 0);
     for k in 0..6 {
         sh_reset(0);
@@ -111,17 +126,21 @@ async sub sub13() {
         wait(20);
     }
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);
     wait(30);
     die();
 }
 
 // Sub14：10 向环 ×3 层速度 2.2→0.6、基准角每轮随机，$I4=4 轮、间隔 30 帧
-async sub sub14() {
+async sub sub14(entry_y: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);
     set_enemy_flag(ENEMY_NO_BODY, 1);
     wait(30);
+    set_invuln(0);
     set_enemy_flag(ENEMY_NO_BODY, 0);
     for k in 0..4 {
         var a0: angle = rand(65536) as angle;
@@ -137,6 +156,7 @@ async sub sub14() {
         wait(30);
     }
     set_enemy_flag(ENEMY_NO_BODY, 1);
+    set_invuln(65535);
     wait(30);
     die();
 }
@@ -144,15 +164,16 @@ async sub sub14() {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 6853)，每 30 帧一只随机 x 小怪
 async sub wave() {
     wait(120);
-    _ = spawn_enemy((rand(384) - 192) as fx, 64.0fx, 1, 0, 0, 0, sub10());
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy((rand(384) - 192) as fx, -128.0fx, 800, 0, 0, 0, sub10(64.0fx));
     wait(30);
-    _ = spawn_enemy((rand(384) - 192) as fx, 128.0fx, 1, 0, 0, 0, sub11());
+    _ = spawn_enemy((rand(384) - 192) as fx, -128.0fx, 800, 0, 0, 0, sub11(128.0fx));
     wait(30);
-    _ = spawn_enemy((rand(384) - 192) as fx, 96.0fx, 1, 0, 0, 0, sub12());
+    _ = spawn_enemy((rand(384) - 192) as fx, -128.0fx, 800, 0, 0, 0, sub12(96.0fx));
     wait(30);
-    _ = spawn_enemy((rand(384) - 192) as fx, 64.0fx, 1, 0, 0, 0, sub13());
+    _ = spawn_enemy((rand(384) - 192) as fx, -128.0fx, 800, 0, 0, 0, sub13(64.0fx));
     wait(30);
-    _ = spawn_enemy((rand(384) - 192) as fx, 32.0fx, 1, 0, 0, 0, sub14());
+    _ = spawn_enemy((rand(384) - 192) as fx, -128.0fx, 800, 0, 0, 0, sub14(32.0fx));
     loop { wait(1); }
 }
 

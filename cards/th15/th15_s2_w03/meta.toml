@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第3波 蓝幽灵三轮"
+source = "th15"
+origin = "TH15 v1.00b Stage 2，道中波次 MainSub02 蓝幽灵段（红幽灵为下一独立波）"
+source_ref = "st02.ecl.txt:973-992,1176-1234"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧缓冲(源局部wait2照留) + 2200帧排程/退场/尾弹估计 + 4启动余量。源无时限字段。死亡发弹回调不执行，详见report.md。"
+force_enemy_invulnerable_by_default = false

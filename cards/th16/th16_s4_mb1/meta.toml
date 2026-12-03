@@ -1,0 +1,13 @@
+title = "Stage 4 中Boss 非符1"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 中Boss 非符；st04mbs.ecl.txt MBoss1 及其 at/at1B/at2"
+source_ref = "st04mbs.ecl.txt:40-211"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["aimed", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡: 120外壳缓冲+1800源段+4；140入口移动与120等待在源段内。出生ANIM省略、-4v退位移保留；STEP段以极坐标减速+边界恢复v表达（15槽，探针核过）。详见report.md"

@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 6 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 2024–2154（小怪 sub Sub2，行 43–64），七对镜像每 10 帧"
@@ -9,4 +10,5 @@ original_time_limit = 500
 tags = ["aimed"]
 laser_approx = false
 lower_half_blocked = false
-notes = "自机狙扇 c1 随难度 1/3/5/8；小怪无敌（D8），出生特效 flags 4 不模拟。"
+notes = "自机狙扇 c1 随难度 1/3/5/8；出生特效 flags 4 不模拟。"
+force_enemy_invulnerable_by_default = false

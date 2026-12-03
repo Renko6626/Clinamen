@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 2 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 3 道中波次；入口 st03.ecl.txt MainSub01（GirlD01 双体 + GirlA02 四组）"
+source_ref = "st03.ecl.txt:1154-1210"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 974
+original_time_limit = 850
+tags = ["ring", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系、GirlA02_at 未被调用的说明见 report.md"

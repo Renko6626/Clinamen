@@ -104,14 +104,14 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);                           // 继承前段 Sub17 enemy_set_hitbox(56,56,32) → 56/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1200);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 13000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

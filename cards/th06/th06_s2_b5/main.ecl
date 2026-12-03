@@ -68,6 +68,7 @@ async sub pattern() {
     sh_ring(0, 0);
     sh_offset(0, 0.0fx, 8.0fx);                    // Sub37 shoot_offset(0, 8, 0)
     wait(120);
+    set_invuln(0);
 
     // ---- Sub38 ----
     var rank: int = global(GVAR_RANK);
@@ -114,6 +115,7 @@ async sub pattern() {
 
 async sub boss_main() {
     set_invuln(65535);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                             // Sub21 enemy_set_hitbox(48,56,32) → min/3
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -121,6 +123,9 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    // Sub46：N/H/L 的练习入口已扣除下一段保留的 1400。
+    var hp: int = 13500;
+    if global(GVAR_RANK) == RANK_EASY { hp = 10500; }
+    _ = spawn_enemy(0.0fx, 96.0fx, hp, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

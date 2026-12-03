@@ -1,0 +1,13 @@
+title = "TH18 Extra Stage 7 BossCard8 大蜈蚣「ドラゴンイーター」"
+source = "th18"
+origin = "TH18 v1.00a Extra stage07 BossCard8（st07bs.ecl.txt::BossCard8，源 spell ID 94）"
+source_ref = "st07bs.ecl.txt:2232-2293（依赖 BossCard8_at 2295-2311、BossCard8_et 2313-2355）"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 6120
+original_time_limit = 5940
+tags = ["random", "spiral", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源卡帧 T 约等于卡帧 T+124（120 缓冲+启动偏移）；攻击在源 5940 帧中断处停止，phase 6120 保留约 58 帧尾。源/卡差异与省略见 report.md。"

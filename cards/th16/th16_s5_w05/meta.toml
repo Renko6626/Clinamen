@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第5波 连续幽灵编队"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 道中；入口 MainSub04，40 只 Phantom02R 每 10 帧一只"
+source_ref = "st05.ecl.txt:1243-1254 (+Phantom02 1486-1505, Phantom02R 1518-1529, Phantom02_at 1531-1561)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 774
+original_time_limit = 650
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口=入口400帧生成+MainFront尾部250帧估计(650)；卡帧=120缓冲+650+4=774。出生动画省略但保留-4*velocity出生退位2px；F0相位按新敌槽初值0；见 report.md"
+force_enemy_invulnerable_by_default = false

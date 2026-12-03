@@ -1,0 +1,14 @@
+title = "Stage 7 Extra Boss8 非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 7 Extra，Boss8 非符（仅 rank4）"
+source_ref = "st07bs.ecl.txt:1100-1185；依赖 st07bs.ecl.txt:1187-1217,1260-1269、st07bs2.ecl.txt:84-106、default.ecl.txt:37-49"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["random", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源完整 Boss8 入口；卡帧0起，120帧开场缓冲+4帧入口准备，timerReset 后源窗口4200帧；首环约卡帧449，环基角先抽4次、其后每波加 pi/90。enm322(3,0) 未知省略，差异见 report.md。"
+
+force_enemy_invulnerable_by_default = false

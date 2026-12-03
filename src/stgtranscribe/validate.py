@@ -72,6 +72,8 @@ def lint(card: Path) -> tuple[list[str], dict]:
             errs.append(f"meta.toml 缺 {k}")
         elif not isinstance(meta[k], ty) or (ty is int and isinstance(meta[k], bool)):
             errs.append(f"meta.toml 的 {k} 应为 {ty.__name__}")
+    if "verified" in meta and not isinstance(meta["verified"], bool):
+        errs.append("meta.toml 的 verified 应为 bool")
     force_invulnerable = meta.get("force_enemy_invulnerable_by_default", False)
     if not isinstance(force_invulnerable, bool):
         errs.append("meta.toml 的 force_enemy_invulnerable_by_default 应为 bool")
@@ -94,8 +96,6 @@ def lint(card: Path) -> tuple[list[str], dict]:
     if not src:
         return errs + ["目录里没有 .ecl"], meta
     code = re.sub(r"//[^\n]*", "", src)
-    if force_invulnerable is not True and "set_invuln(65535)" not in code:
-        errs.append("没有 set_invuln(65535)（boss / 导演敌 / 小怪都要无敌）")
     if "phase_begin(" not in code and "spell_begin(" not in code:
         errs.append("没有 phase_begin / spell_begin（段必须以结束事件收尾）")
     if "$rank" in code:

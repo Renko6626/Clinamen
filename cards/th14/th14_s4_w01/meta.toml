@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 1 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；MainSub00 前两批 ECir00（入口 st04.ecl.txt:946-974）"
+source_ref = "st04.ecl.txt:946-974; ECir00:12-45; ECir00_at:47-146"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["aimed", "random", "laser"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0为段起点，开场120帧后首怪；源无硬时限，original_time_limit按420出怪排程+出生120+首发10+激光/慢弹与退场估计。激光按Line恒宽近似：整根飞棒参与判定，未复现源0.1L/0.9L内部裁边与L>16/宽度3门。差异见 report.md"
+force_enemy_invulnerable_by_default = false

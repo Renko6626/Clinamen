@@ -1,0 +1,13 @@
+force_enemy_invulnerable_by_default = false
+title = "TH18 Stage 1 道中第 4 波"
+source = "th18"
+origin = "TH18 v1.00a Stage01 MainSub03 / GirlD01"
+source_ref = "st01.ecl.txt:1562-1569; GirlD01 975-1059"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1200
+original_time_limit = 769
+tags = ["aimed", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "开场120帧缓冲；波次独立场景与本波尾部/时序见report.md"

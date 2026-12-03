@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 5 道中 第 7 波"
 source = "th06"
 origin = "东方红魔乡 Stage 5 道中，timeline 帧 3774–4959（Sub1/Sub9/Sub10/Sub11 循环），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 1565
 tags = ["aimed", "random", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；Sub1/Sub11 的随机弹逐颗用 fire() 手发；出界守卫 + 引擎越界回收退场。"
+notes = "Sub1/Sub11 的随机弹逐颗用 fire() 手发；出界守卫 + 引擎越界回收退场。"
+force_enemy_invulnerable_by_default = false

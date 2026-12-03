@@ -1,0 +1,13 @@
+title = "TH15 Stage 2 道中 GirlD01 六连编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 道中；六只 GirlD01 的自机狙交替层环"
+source_ref = "st02.ecl.txt:1011-1026 (MainSub03); 482-505 (GirlD01); 507-553 (GirlD01_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2124
+original_time_limit = 2000
+tags = ["aimed", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源局部帧0=卡帧120（开场缓冲）；TIME_LIMIT=120+2000+4。GirlD01_at 唯一 EX 为 type2 ANIM(a=1) 出生动画，按已批准省略；差异见 report.md。"
+force_enemy_invulnerable_by_default = false

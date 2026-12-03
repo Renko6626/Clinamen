@@ -22,8 +22,8 @@ async sub oob_guard() {
 // Sub8：下落 → +40 减速（−1/12 /帧 ×30 帧，到 +70 速度归零）→ +70 BALL 随机弹幕
 // （角度 [−180°, 0°)、速度 [0.3, 2.0)，逐颗独立随机）+ 新方向 1.5 飞出。
 async sub sub8(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.5f)
     var spd: fx = 2.5fx;
@@ -56,8 +56,8 @@ async sub sub8(mirror: int) {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 5334)；本单元只有一对双翼
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-132.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(132.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(-132.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(132.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     loop { wait(1); }
 }
 

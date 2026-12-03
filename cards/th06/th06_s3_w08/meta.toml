@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 3 道中 第 8 波"
 source = "th06"
 origin = "东方红魔乡 Stage 3 道中，timeline 帧 3898–4062（Sub8 双翼随机散射 ×3 批 + Sub2/Sub3 高速交替 26 只），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 604
 tags = ["aimed", "random", "ring"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub8 随机散射（角度上半、永久下向重力）；Sub2/Sub3 的 H 单发自机狙、L 双层自机狙环，E/N 完全不发弹（原文 !HL/!H/!L 粘滞）。小怪无敌。"
+notes = "Sub8 随机散射（角度上半、永久下向重力）；Sub2/Sub3 的 H 单发自机狙、L 双层自机狙环，E/N 完全不发弹（原文 !HL/!H/!L 粘滞）。"
+force_enemy_invulnerable_by_default = false

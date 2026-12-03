@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 符卡2 響符「エコーチェンバー」"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 Boss b-side; st04bs2.ecl BossBCard2 (SHOTTYPE not in {0,2,4})"
+source_ref = "st04bs2.ecl.txt:468-510; deps st04bs2.ecl.txt:512-557, default.ecl.txt:3-12,94-110,176-186"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3024
+original_time_limit = 2400
+tags = ["ring", "spiral", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Source 2400-frame interrupt is implemented internally (fire stops at T2400, BossB3 entry etClear(640) becomes clear_bullets); shell window 3024 = task-specified 120 opening + 2900 + 4. Spell declaration/score, drops, sounds and ANIM visuals omitted; ANIM birth displacement kept via sh_dist=32-4*speed. See report.md."
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,14 @@
+title = "Extra Boss7 非符"
+source = "th15"
+origin = "TH15 v1.00b Extra，关底 Boss7 非符；源入口见任务单"
+source_ref = "st07bs.ecl.txt:951-1098"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["random", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源入口120帧缓冲后于卡121起跑，timerReset在卡125，源4200帧窗口终点卡4325；phase名义终点4325，harness settle报PHASE_ENDED@4327。F0两档随机旋转环，TH15_KUNAI色13，出生ANIM的-4v位移并入sh_dist=16。差异见report.md"
+
+force_enemy_invulnerable_by_default = false

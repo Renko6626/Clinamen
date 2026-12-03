@@ -1,0 +1,13 @@
+title = "Extra Stage Boss 第10卡 秘儀「後戸の狂言」"
+source = "th16"
+origin = "TH16 v1.00a Extra，BossCard5（spellEx 113）；入口承接 st07bs.ecl.txt Boss 段"
+source_ref = "st07bs.ecl.txt:1572-1626 (BossCard5); deps st07bs.ecl.txt:1628-1679"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["ring", "spiral", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Extra only, no source difficulty branch. 120-frame shell buffer + 4800 source interrupt window + 4 slack; source/卡帧关系与差异见 report.md"
+force_enemy_invulnerable_by_default = false

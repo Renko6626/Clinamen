@@ -1,0 +1,13 @@
+title = "Stage 3 BossCard3 狼符「スターリングパウンス」/ 天狼「ハイスピードパウンス」"
+source = "th14"
+origin = "TH14 v1.00b Stage 3 BossCard3 (spell 36); entry st03bs.ecl.txt:744-949 with helpers 951-1116"
+source_ref = "st03bs.ecl.txt:744-949"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3484
+original_time_limit = 3000
+tags = ["ring", "random", "split", "spiral", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=源帧-120（120帧开场缓冲后生成Boss）；源3000帧超时由spell计器结束并停发射，超时后60帧清场。入场公共位置(0,128)、源HP1800折算等效HP12600、框48/48->r24。差异与近似见 report.md"

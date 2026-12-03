@@ -79,16 +79,17 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(160);
     set_enemy_flag(ENEMY_NO_BODY, 0);           // Sub22 enemy_flag_collision(1) / interactable(1)
     set_hitbox(18.67fx);                        // Sub21 enemy_set_hitbox(56, 56, 32) → 56/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    set_hurtbox(28.0fx);
+    phase_begin(0, pattern, TIME_LIMIT, 1900);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
     // Sub21 出场后停在 (192.0f, 150.0f)；Sub22 move_bounds_set(...,144) 把它夹到 y=144
-    _ = spawn_enemy(0.0fx, 144.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 144.0fx, 14000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

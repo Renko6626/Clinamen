@@ -1,0 +1,14 @@
+title = "Stage 7(Extra) 道中 第 10 波 GirlD04"
+source = "th15"
+origin = "TH15 v1.00b Stage 7(Extra) 道中；MainSub07 第三组单只 GirlD04（I0=14）；具体入口见任务单"
+source_ref = "st07.ecl.txt:1287-1290 entry; deps GirlD04 820-844, GirlD04_at 861-897"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2824
+original_time_limit = 2700
+tags = ["ring", "random", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原作无时限字段；2700 为本波排程/向上退场/尾弹的估计窗口，2824=120 开场+2700+4 启动余量。源/卡帧关系、已批准省略与近似见 report.md"
+
+force_enemy_invulnerable_by_default = false

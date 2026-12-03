@@ -1,0 +1,13 @@
+title = "TH16 Extra 最终Boss 第2非符"
+source = "th16"
+origin = "TH16 v1.00a Extra（Stage 7）最终Boss第2非符 Boss2，入口 st07bs.ecl.txt:218"
+source_ref = "st07bs.ecl.txt:218-277"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["aimed", "spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口3600帧从timerReset起算，含入口180帧等待；卡预算120外壳缓冲+3600+4。外观/掉落/清场省略，出生退位移与moveRand已保留，详见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -53,7 +53,7 @@ async sub fan_autoshoot() {
 
 // 原文 Sub3：斜向入场，-60° 4.2 速；+30 起 +3.75°/帧 转 40 帧 → +70 起 -7.5°/帧 转 80 帧 → +150 角速度归零
 async sub sub3(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);                        // enemy_set_hitbox(28, 28, 32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);          // enemy_flag_collision(0)
@@ -75,8 +75,11 @@ async sub sub3(mirror: int) {
 }
 
 // 原文 Sub16：定点，+30 开体碰后 10 轮环形自机狙（jump_dec 30, Sub16_144, $I4=10）
-async sub sub16() {
-    set_invuln(65535);
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub16(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
+    set_invuln(30);
     spawn oob_guard();
     set_hitbox(9.33fx);                        // enemy_set_hitbox(28, 28, 32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);          // enemy_flag_interactable(0)
@@ -103,6 +106,7 @@ async sub sub16() {
         sh_fire(0);
         wait(50);                              // +50 jump_dec(30, Sub16_144, $I4)
     }
+    set_invuln(30);
     set_enemy_flag(ENEMY_NO_BODY, 1);          // 循环结束后 enemy_flag_interactable(0)
     wait(30);                                  // +30 → 帧 560
     die();                                     // enemy_delete(0)
@@ -110,7 +114,7 @@ async sub sub16() {
 
 // 原文 Sub18：下落到 +70 停下，原地留一只站桩的 Sub20，再随机角 [45°,135°) 1.8 速飞走
 async sub sub18() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     set_hitbox(9.33fx);                        // enemy_set_hitbox(28, 28, 32)
     var ang: angle = 90deg;                    // move_velocity(1.5707964f, 2.0f)
@@ -121,7 +125,7 @@ async sub sub18() {
     acc = -0.06666667fx;                       // +40 move_acceleration(-0.06666667f)
     for k1 in 0..30 { spd = spd + acc; move_vel(0, ang, spd, 0); wait(1); }
     // +70：-0.06666667 * 30 恰好把速度降到 0
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub20());   // enemy_create("Sub20", %SELF_X, %SELF_Y, …)
+    _ = spawn_enemy($self_x, -224.0fx, 1000, 0, 0, 0, sub20($self_y));   // enemy_create("Sub20", %SELF_X, %SELF_Y, …)
     acc = 0fx;                                 // move_acceleration(0.0f)
     ang = 45deg + rand(16384) as angle;        // set_float_rand_bound_min($F0, π/2, π/4) → [45°,135°)
     spd = 1.8fx;
@@ -130,7 +134,9 @@ async sub sub18() {
 }
 
 // 原文 Sub20：不可交互的站桩激光（+120 建 90° 下射激光；H/L 追加环形苦无）
-async sub sub20() {
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub20(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
     set_invuln(65535);
     spawn oob_guard();
     set_hitbox(4.0fx);                         // 未设 hitbox ⇒ TH06 默认 12/3
@@ -164,25 +170,25 @@ async sub wave() {
     wait(120);
     // 5698–5828：Sub3 ×14，每 10 帧一只，镜像成对（×7）
     for i in 0..7 {
-        _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub3(0)); wait(10);
-        _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub3(1)); wait(10);
+        _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub3(0)); wait(10);
+        _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub3(1)); wait(10);
     }
     wait(50);                                  // 到相对 190 = 原文 5888
     // 5888：Sub16 ×2
-    _ = spawn_enemy(-144.0fx, 96.0fx, 1, 0, 0, 0, sub16());
-    _ = spawn_enemy(144.0fx, 96.0fx, 1, 0, 0, 0, sub16());
+    _ = spawn_enemy(-144.0fx, -224.0fx, 1500, 0, 0, 0, sub16(96.0fx));
+    _ = spawn_enemy(144.0fx, -224.0fx, 1500, 0, 0, 0, sub16(96.0fx));
     wait(60);
     // 5948：Sub18 ×2
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub18());
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub18());
+    _ = spawn_enemy(-160.0fx, -48.0fx, 400, 0, 0, 0, sub18());
+    _ = spawn_enemy(160.0fx, -48.0fx, 400, 0, 0, 0, sub18());
     wait(32);
     // 5980：Sub18 ×2
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub18());
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub18());
+    _ = spawn_enemy(-128.0fx, -32.0fx, 400, 0, 0, 0, sub18());
+    _ = spawn_enemy(128.0fx, -32.0fx, 400, 0, 0, 0, sub18());
     wait(32);
     // 6012：Sub18 ×2
-    _ = spawn_enemy(-64.0fx, -16.0fx, 1, 0, 0, 0, sub18());
-    _ = spawn_enemy(64.0fx, -16.0fx, 1, 0, 0, 0, sub18());
+    _ = spawn_enemy(-64.0fx, -16.0fx, 400, 0, 0, 0, sub18());
+    _ = spawn_enemy(64.0fx, -16.0fx, 400, 0, 0, 0, sub18());
     loop { wait(1); }
 }
 

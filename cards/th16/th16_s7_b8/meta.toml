@@ -1,0 +1,13 @@
+title = "Extra BossCard4 秘儀「穢那の火」"
+source = "th16"
+origin = "TH16 v1.00a Extra，关底 Boss 符卡；入口 st07bs.ecl.txt BossCard4"
+source_ref = "st07bs.ecl.txt:1482-1532,1534-1570"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["random", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧外壳缓冲后执行含 180 帧下移的源 4800 帧窗口；随机角、EX 链与省略项见 report.md"
+force_enemy_invulnerable_by_default = false

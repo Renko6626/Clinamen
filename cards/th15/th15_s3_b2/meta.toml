@@ -1,0 +1,13 @@
+title = "Stage 3 关底 第2攻击 夢符「藍色の愁夢」"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 BossCard1（普通中断链第2攻击）；入口见任务单"
+source_ref = "st03bs.ecl.txt:673-759（依赖 761-859 / 861-963）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2344
+original_time_limit = 2220
+tags = ["ring", "random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=源timerReset，开场120帧后首波；源时限2220按任务单另计，TIME_LIMIT=2344为外层窗口。实现差异见report.md"
+force_enemy_invulnerable_by_default = false

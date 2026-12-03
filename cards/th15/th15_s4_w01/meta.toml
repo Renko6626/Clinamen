@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 1 波 ECir00 五路自机狙环"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 道中波次；入口 st04.ecl.txt MainSub00 879-896"
+source_ref = "st04.ecl.txt:879-896 main entry; ECir00:8-42; ECir00_at:44-93"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1224
+original_time_limit = 1100
+tags = ["aimed", "ring", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段，开场120帧后进入源攻击；TIME_LIMIT=120+1100估计窗口+4启动余量。源无独立硬时限，1100为排程/退场/尾弹估计。出生滑入与ANIM出生动画省略，EX type2退位移保留。差异见report.md"

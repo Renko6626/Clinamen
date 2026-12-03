@@ -1,0 +1,14 @@
+title = "TH15 Extra Boss1 非符"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7 Boss1 (st07bs.ecl.txt:44-66)"
+source_ref = "st07bs.ecl.txt:44-66; dependency Boss1_at 118-153"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["random", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Card starts at Boss1 entry state (0,128), 120-frame opening buffer, source wait60 then 160-frame spawn/wait/move loop; timerReset/setInterrupt replaced by TIME_LIMIT=3724. See report.md."
+
+force_enemy_invulnerable_by_default = false

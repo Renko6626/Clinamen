@@ -1,0 +1,13 @@
+title = "Stage 3 Boss 非符 第 1 攻击"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 Boss1（非符）；入口 st03bs.ecl.txt:50-94，依赖 Boss1_at:96-193"
+source_ref = "st03bs.ecl.txt:50-94 (Boss1), 96-193 (Boss1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、F0/F1 死随机与出生退位移处理见 report.md"
+force_enemy_invulnerable_by_default = false

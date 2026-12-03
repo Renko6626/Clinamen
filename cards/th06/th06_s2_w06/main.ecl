@@ -16,7 +16,7 @@ async sub oob_guard() {
 
 // Sub7：随机 x 出生，随机下冲角 [45°,135°)，速度 3，全程不发弹，只有体碰；出界即退场
 async sub fairy() {
-    set_invuln(65535);
+    set_hurtbox(8.0fx);
     set_hitbox(5.33fx);                              // enemy_set_hitbox(16.0f, 16.0f, 32.0f) → 16/3
     spawn oob_guard();
     var ang: angle = 45deg + rand(16384) as angle;   // move_rand(0.7853982f, 2.3561945f) = [45°,135°)
@@ -29,7 +29,7 @@ async sub fairy() {
 async sub wave() {
     wait(120);
     for k1 in 0..184 {
-        _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, fairy());
+        _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 30, 0, 0, 0, fairy());
         if k1 < 183 { wait(5); }
     }
     loop { wait(1); }

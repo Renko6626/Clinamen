@@ -1,0 +1,14 @@
+title = "Extra Stage 道中 第2波 MainSub01"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 道中波次 MainSub01"
+source_ref = "st07.ecl.txt:1134-1147 (MainSub01); 661-684 (GirlD01); 686-709 (GirlD01_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1324
+original_time_limit = 1200
+tags = ["ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1200帧为本波排程、敌运动与尾弹的合成窗口估计。1324=120开场缓冲+1200+4启动余量。源/卡帧对应与近似见 report.md"
+
+force_enemy_invulnerable_by_default = false

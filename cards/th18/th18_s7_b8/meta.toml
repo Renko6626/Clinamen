@@ -1,0 +1,13 @@
+title = "Extra Stage 7 关底 第4符 採掘「積もり続けるマインダンプ」"
+source = "th18"
+origin = "TH18 v1.00a Extra Stage 7，关底 BossCard4（spell ID 90）；入口见任务单"
+source_ref = "st07bs.ecl.txt:1587-1692"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 4980
+original_time_limit = 4800
+tags = ["random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲+源4800帧槽0超时+60帧尾；源/卡帧关系与MOVE(mode9)等价写法见report.md"

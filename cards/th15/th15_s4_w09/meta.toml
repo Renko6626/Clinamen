@@ -1,0 +1,13 @@
+title = "TH15 Stage 4 道中 ECir05 直线激光扇"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 道中，MainSub05；ECir05 直线激光扇"
+source_ref = "st04.ecl.txt:1240-1286"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["aimed", "laser", "stream"]
+laser_approx = true
+lower_half_blocked = false
+notes = "无原生时限；2300为源排程1390加激光尾部估计。源/卡帧关系与近似见report.md。"

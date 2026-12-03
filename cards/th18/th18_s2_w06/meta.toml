@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 6 波"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 道中双 GirlD02 编队"
+source_ref = "st02.ecl.txt:799-865,1229-1234"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1400
+original_time_limit = 800
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源创建批作为本波t0；目标开场缓冲120帧。源无声明时限，局部练习窗估计800帧，涵盖发弹、退场与尾弹；详见report.md。"

@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 9 波 Cir03"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 道中，MainSub06 → Cir03"
+source_ref = "st04.ecl.txt:1010-1026；Cir03 st04.ecl.txt:216-282"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2100
+original_time_limit = 1980
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲；源时间轴与尾部估计、已接受差异见 report.md。"

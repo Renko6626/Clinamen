@@ -1,0 +1,13 @@
+title = "Stage 6 道中第 3 波"
+source = "th18"
+origin = "TH18 v1.00a Stage 6 MainSub02（GirlA03 镜像对×4）"
+source_ref = "st06.ecl.txt:1249-1261, 518-588"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1400
+original_time_limit = 1280
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无声明时限；1280 为末轮运动、发弹与尾弹的局部估计，详见 report.md"
+force_enemy_invulnerable_by_default = false

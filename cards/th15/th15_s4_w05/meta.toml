@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 5 波 ECir02 侧入曲折编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 道中 MainSub02，六排 ECir02 侧入；入口见任务单"
+source_ref = "st04.ecl.txt:1087-1152"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无原生独立时限；1500 为源排程(120+600)加发射/运动/尾弹估计。卡帧0为外壳开场，源1087段从卡帧120开始；出生坐标按阶段根(0,0)视作绝对。死亡发弹路径不触发，动画/掉落省略，ANIM 4倍初速出生位移保留。"

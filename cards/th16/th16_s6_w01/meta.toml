@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 1 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 道中波次 MainSub00；st06.ecl.txt:632-658"
+source_ref = "st06.ecl.txt:632-658 (ECir00:4-40, ECir00_at:95-144, ECir00DeadAttack1:42-50, ECir00DeadAttackEt1:52-93)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 960
+original_time_limit = 750
+tags = ["aimed", "random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "外壳120帧+源内wait(120)分开保留；强制免伤对照中，实敌按引擎离场回收：两档实测最后一只ECir00在卡帧约935消失，time_limit=960覆盖到该尾段。源/卡帧关系、死亡回调与离场边界差异见 report.md"
+force_enemy_invulnerable_by_default = false

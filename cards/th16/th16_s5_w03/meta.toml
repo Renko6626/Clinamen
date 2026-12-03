@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 3 波 四轮幽灵编队"
+source = "th16"
+origin = "TH16 v1.00a Stage 5，道中波次 MainSub02；具体入口见任务单"
+source_ref = "st05.ecl.txt:1094-1176"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1124
+original_time_limit = 1000
+tags = ["stream", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲+1000帧源段估计+4帧启动余量；源/卡帧关系与差异见 report.md"
+force_enemy_invulnerable_by_default = false

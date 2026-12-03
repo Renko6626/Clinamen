@@ -1,0 +1,13 @@
+title = "女王珠「虹の扉の向こうに」"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4，关底第三符 BossCard2（spell 36，2700）；E/N「玉将「クイーンオブインヤンスフィア」」，H/L「女王珠「虹の扉の向こうに」」"
+source_ref = "st04bs.ecl.txt:698-821"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2822
+original_time_limit = 2700
+tags = ["ring", "random", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 setInterrupt(0,0,2700)；120帧外壳后 TIME_LIMIT=2822。入口/闭包、EX 与差异见 report.md"

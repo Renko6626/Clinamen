@@ -1,0 +1,13 @@
+title = "Stage 5 中Boss 非符1"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 中Boss，MBoss 登场前奏 + MBoss1 非符；源入口见 task.md"
+source_ref = "st05mbs.ecl.txt:10-39,54-90"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2194
+original_time_limit = 1500
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "1500原生槽0时限 + 70帧登等 + 500收尾 = 2070窗口；TIME_LIMIT另含120开场与4帧启动余量。差异见 report.md"

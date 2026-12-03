@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 5 波 GirlB01 五轮编队"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 道中，MainSub03 五轮 GirlB01 编队"
+source_ref = "st04.ecl.txt:1545-1564; deps GirlB01:854-878, GirlB01_at:880-930"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口按五轮各5只×70帧约1750帧加尾弹估计2100；卡时限120开场缓冲+2100+4启动余量。源/卡帧关系与差异见 report.md"

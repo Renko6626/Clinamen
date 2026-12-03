@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 4 波 ECir00"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 道中，MainSub03 三对 ECir00（源帧 0/120/240），E–L 四档"
+source_ref = "st02.ecl.txt:707-718, 8-43, 45-64"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["ring", "laser"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无自有超时字段；2200 为 240 帧排程加 5 轮×100 帧、退场与尾弹的准备估计，time_limit 另含 120 开场与 4 启动余量。激光按 Line 判定段（0.1L–0.9L、宽 w/4）与 lz_speed 生长/平移近似，详见 report.md。"
+force_enemy_invulnerable_by_default = false

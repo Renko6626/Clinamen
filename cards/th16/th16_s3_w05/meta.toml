@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 5 波 GirlA03 对称编队"
+source = "th16"
+origin = "TH16 v1.00a Stage 3，道中波次；入口 st03.ecl.txt MainSub03"
+source_ref = "st03.ecl.txt:1246-1266（依赖 GirlA03:463-469 / GirlA03F:471-491 / GirlA03_at:493-540）"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1724
+original_time_limit = 1600
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程 650 帧；最后危险发射在源 910（Hard），最慢 1.0px/帧 弹满屏穿越约 680 帧，源窗口估计 1600。卡帧 = 120 外壳缓冲 + 源 1600 + 4 启动余量，详见 report.md"

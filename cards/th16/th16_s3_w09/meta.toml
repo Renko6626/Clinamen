@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 9 波 Phantom01 三轮交错"
+source = "th16"
+origin = "TH16 v1.00a Stage 3 道中波次 MainSub07：三轮 Phantom01R/B，对称交错随机偏移"
+source_ref = "st03.ecl.txt:MainSub07:1337-1371；依赖 Phantom01:1393-1412、Phantom01B:1414-1423、Phantom01R:1425-1434、Phantom01_at:1436-1456"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1330
+original_time_limit = 1185
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程630帧（三轮各两组10对）；加最后敌/弹离场约555帧，源段约1185帧。卡帧=源帧+124，见 report.md"

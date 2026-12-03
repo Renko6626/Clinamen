@@ -110,6 +110,8 @@ def discover(cards_dir: str | Path | list[str | Path], *, include_disabled: bool
         return discover(sorted(p for p in root.iterdir() if p.is_dir()), include_disabled=include_disabled)
     meta_path = root / "meta.toml"
     meta = tomllib.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    if "verified" in meta and not isinstance(meta["verified"], bool):
+        raise ValueError(f"{root.name}: verified 须为布尔值")
     if not include_disabled and meta.get("enabled", True) is False:
         return {}
     card = Card(id=root.name, path=root, meta=meta)
@@ -126,14 +128,23 @@ def discover(cards_dir: str | Path | list[str | Path], *, include_disabled: bool
 
 
 def configured_cards(env: dict) -> dict[str, Card]:
-    """按实验配置中的来源、标签和ID选择成品卡。标签采用全部匹配。"""
+    """选择启用的池成员，再按来源、标签和 ID 筛选。显式旧目录保持全目录加载。"""
+    root = env.get("cards_dir", "cards")
+    if isinstance(root, list):
+        for path in root:
+            if not Path(path).is_dir():
+                raise FileNotFoundError(f"env.cards_dir 中的目录不存在：{path}")
+    pool = env.get("card_pool", "full" if "cards_dir" in env else "verified")
+    if pool not in ("verified", "full"):
+        raise ValueError("env.card_pool 须为 verified/full")
     filters = env.get("card_filter", {})
     sources = filters.get("sources", [])
     tags = set(filters.get("tags", []))
     ids = set(filters.get("ids", []))
     excluded = set(filters.get("exclude_synthetic_kinds", []))
-    selected = {cid: card for cid, card in discover(env["cards_dir"]).items()
-            if (not sources or card.meta.get("source") in sources)
+    selected = {cid: card for cid, card in discover(root).items()
+            if (pool == "full" or card.meta.get("verified") is True)
+            and (not sources or card.meta.get("source") in sources)
             and tags.issubset(card.meta.get("tags", []))
             and (not ids or cid in ids)
             and card.meta.get("synthetic_kind") not in excluded}

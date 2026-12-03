@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 8 波"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 GirlD03 三只"
+source_ref = "st02.ecl.txt:866-930,1053-1062,1267-1273,1721-1722"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1400
+original_time_limit = 1000
+tags = ["ring", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无声明时限；1000为独立波及尾弹局部估计。开场120帧缓冲，源清场和其他波隔离差异见报告。"

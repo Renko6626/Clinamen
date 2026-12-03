@@ -1,0 +1,13 @@
+force_enemy_invulnerable_by_default = false
+title = "TH18 Stage 1 道中第 7 波"
+source = "th18"
+origin = "TH18 v1.00a Stage01 MainSub06"
+source_ref = "st01.ecl.txt:619-715,1111-1185,1671-1701"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2200
+original_time_limit = 2080
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源声明时限；2080为本波运动及尾弹局部估计，另加120帧开场缓冲。"

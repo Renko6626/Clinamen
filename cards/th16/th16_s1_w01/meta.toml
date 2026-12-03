@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 1 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 道中波次；st01.ecl.txt MainSub00:1115-1141（子敌 GirlA01/GirlA01_at）"
+source_ref = "st01.ecl.txt:1115-1141"
+ranks = [2, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程590帧（13×15+290+7×15）；120帧开场缓冲后攻击起点在卡帧约122，time_limit=120+2200+4。差异见 report.md"
+force_enemy_invulnerable_by_default = false

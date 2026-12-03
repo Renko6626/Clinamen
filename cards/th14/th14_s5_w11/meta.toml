@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 11 波"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；st05.ecl.txt MainSub06 871 起的六批 ECir00"
+source_ref = "st05.ecl.txt:871-944 (entry); st05.ecl.txt:14-47 ECir00; st05.ecl.txt:49-81 ECir00_at"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1724
+original_time_limit = 1600
+tags = ["random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无时限字段：original_time_limit=1600 为排程 462+出生/helper 170+ACCEL 120+出界尾弹估计；卡帧 0 段计时，120 帧缓冲后进入源 871 行，time_limit=120+1600+4。源/卡换算、近似与缺口见 report.md"

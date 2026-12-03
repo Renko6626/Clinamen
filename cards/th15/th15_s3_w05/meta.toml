@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 5 波 GirlD01 奖励编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 MainSub03 奖励编队（8 只 GirlD01）及其 GirlD01_at 发弹"
+source_ref = "st03.ecl.txt:1437-1453; deps 841-865, 867-913"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2824
+original_time_limit = 2700
+tags = ["aimed", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立硬时限；2700 为排程(40+4*440=1800)+最后出生后发弹/移动与尾弹的估计，卡时限含 120 帧开场缓冲。章节与 -9905/存活的刷怪门控删除，坐标仍为绝对 (96,-24)/(-96,-24)。"
+force_enemy_invulnerable_by_default = false

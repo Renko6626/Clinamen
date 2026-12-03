@@ -20,7 +20,7 @@ async sub oob_guard() {
 
 // Sub8–Sub11：随机 x 出生，随机下冲角 [45°,135°)，速度 5，不发弹；出界即退场
 async sub fairy() {
-    set_invuln(65535);
+    set_hurtbox(11.0fx);
     set_hitbox(7.33fx);                              // enemy_set_hitbox(22, 22, 32) → 22/3
     spawn oob_guard();
     var ang: angle = 45deg + rand(16384) as angle;   // move_rand(0.7853982f, 2.3561945f)
@@ -30,7 +30,7 @@ async sub fairy() {
 
 // Sub12：垂直下落 2.0 → +60 停住 → +70 自机狙扇 → +130 加速 + 3°/帧转向 → +190 停转继续加速
 async sub shooter() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                              // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     sh_reset(0);
@@ -77,10 +77,10 @@ async sub wave() {
     wait(120);
     var s12: int = 0;
     for k1 in 0..48 {
-        _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, fairy());
+        _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 50, 0, 0, 0, fairy());
         if s12 < 11 && k1 == 7 + s12 * 4 {
             var sx: fx = (s12 * 32 + 32 - 192) as fx;
-            _ = spawn_enemy(sx, -32.0fx, 1, 0, 0, 0, shooter());
+            _ = spawn_enemy(sx, -32.0fx, 80, 0, 0, 0, shooter());
             s12 = s12 + 1;
         }
         if k1 < 47 { wait(10); }

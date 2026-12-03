@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 6 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 道中；MainSub05 编队及 MainSub05b/c 异步侧翼，依赖 GirlD01/at/at2 与 GirlA01c"
+source_ref = "st01.ecl.txt:934-950"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3324
+original_time_limit = 3200
+tags = ["aimed", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；original_time_limit 采用任务给出的排程/尾弹窗口估计。卡帧=源帧+120。DeadAttack1 死亡回调为 Lunatic 专属且需玩家击破，只在小妖精遭击破时触发。"
+force_enemy_invulnerable_by_default = false

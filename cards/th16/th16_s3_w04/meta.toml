@@ -1,0 +1,13 @@
+title = "Stage 3 道中 GirlD01 双体环弹波"
+source = "th16"
+origin = "TH16 v1.00a Stage 3 道中，MainSub02 末端的 GirlD01 双体波；入口见任务单 st03.ecl.txt:MainSub02:1241-1243"
+source_ref = "st03.ecl.txt:793-817,819-882,1241-1243"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1260
+original_time_limit = 1140
+tags = ["ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t=0为双体出生；卡帧0为外壳control，真实敌在120帧开局缓冲后创建，故卡帧≈源帧+122（实测首波母弹在卡帧~184、末波在~844），TIME_LIMIT=1260覆盖末波子弹出屏。第12波起敌人已离屏但源脚本仍继续发弹，按自然退场保留。细节见 report.md。"

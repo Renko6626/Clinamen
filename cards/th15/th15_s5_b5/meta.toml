@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 非符3（Boss3）"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 关底 Boss 第三段非符；入口 st05bs.ecl::Boss3"
+source_ref = "st05bs.ecl.txt:331-397（闭包 Boss3_at 399-433、Boss3_at2 435-483；入口状态 8-34）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2944
+original_time_limit = 2820
+tags = ["aimed", "laser", "stream", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0起120帧外壳缓冲后生成Boss，源timerReset基点折算在该处；源准备180帧后开始攻击。TIME_LIMIT=120+2820+4。EX无限激光按恒宽目标激光近似，expand段30帧提前满宽；源LASER角哨兵1000000.56的0.56分量未解，按朝自机实现。详见report.md。"

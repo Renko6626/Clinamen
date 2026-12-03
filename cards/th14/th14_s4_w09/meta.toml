@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 9 波 ECir03 奖励编队"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；入口 st04.ecl.txt:1175-1187 MainSub05，依赖 ECir03(363-394) 与 ECir03_at(396-437)"
+source_ref = "st04.ecl.txt:1175-1187; 363-394; 396-437"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3024
+original_time_limit = 2900
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立时限，2900为排程+出生+变速+退场估计；卡帧=源帧+122（phase/pattern启动偏移），首怪卡182、末怪卡1517；难度分支E1×1/N2×2/H5×3/L8×4组，间隔60/30/10/8；F门控与章节/掉落/表现按批准省略，差异见 report.md"
+force_enemy_invulnerable_by_default = false

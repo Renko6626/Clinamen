@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 非符 3"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 关底，Boss2 非符实战（Boss2_at + Boss2_at2 循环）；入口见任务单"
+source_ref = "st05bs.ecl.txt:166-329"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2644
+original_time_limit = 2520
+tags = ["aimed", "stream", "laser"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源/卡帧换算、Infinite 激光 expand 恒宽近似与已接受省略见 report.md"

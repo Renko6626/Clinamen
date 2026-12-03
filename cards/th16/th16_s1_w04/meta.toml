@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 4 波（提前击破奖励编队）"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 道中；MainSub03 提前击破奖励编队（Phantom01 x80）"
+source_ref = "st01.ecl.txt:1218-1257"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2600
+tags = ["stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 MainSub03 入口对应卡帧 120（开场缓冲）；wait180+4轮编队+wait50 约1158帧，余量为子敌出界退场与尾弹估计；FINAL_ANGLE 按合成移动方向处理，详见 report.md"
+force_enemy_invulnerable_by_default = false

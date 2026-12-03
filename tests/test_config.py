@@ -105,3 +105,22 @@ def test_hold6_q12_u4000_pair_configs_load():
     assert mixed["intent"]["name"] == "mixed_v1"
     assert mixed["intent"]["interval"] == [360, 720]
     assert mixed["reward"]["mask_free_position_terms"] is True
+
+
+def test_pool_and_shooting_defaults_and_legacy_directory(tmp_path, monkeypatch):
+    assert DEFAULTS['env']['card_pool'] == 'verified'
+    assert DEFAULTS['env']['shooting_enabled'] is True
+    assert from_dict({})['env']['card_filter']['sources'] == []
+    monkeypatch.chdir(tmp_path)
+    legacy = from_dict({'env': {'cards_dir': 'cards'}})['env']
+    assert legacy['card_pool'] == 'full'
+    explicit = from_dict({'env': {'cards_dir': 'cards', 'card_pool': 'verified', 'shooting_enabled': False}})['env']
+    assert explicit['card_pool'] == 'verified'
+    assert explicit['card_filter']['sources'] == []
+    assert explicit['shooting_enabled'] is False
+
+
+@pytest.mark.parametrize("field,value", [('card_pool', 'draft'), ('shooting_enabled', 1)])
+def test_invalid_pool_and_shooting(field, value):
+    with pytest.raises(ValueError, match=field):
+        from_dict({'env': {field: value}})

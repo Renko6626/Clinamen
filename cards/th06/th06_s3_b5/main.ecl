@@ -134,16 +134,19 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
     set_hitbox(18.67fx);                          // Sub21 enemy_set_hitbox(56,56,32) → 56/3（§8）
+    set_hurtbox(28.0fx);
     kill_all_enemies(KILL_SILENT);                // Sub30 enemy_kill_all()：跳过调用者自己
     set_enemy_flag(ENEMY_NO_BODY, 0);             // Sub30 enemy_flag_collision(1)+interactable(1)（§8）
-    phase_begin(0, pattern, TIME_LIMIT, 0);       // 非符段（§9）
+    var hp_floor: int = 3400;
+    if global(GVAR_RANK) == RANK_EASY { hp_floor = 1400; }
+    phase_begin(0, pattern, TIME_LIMIT, hp_floor);       // 非符段（§9）
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // 段起点未知，按 §13.2 默认 (0,96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 16500, 0, 0, 1, boss_main);   // 段起点未知，按 §13.2 默认 (0,96)
     loop { wait(600); }
 }

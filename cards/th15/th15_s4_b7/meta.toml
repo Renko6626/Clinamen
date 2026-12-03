@@ -1,0 +1,13 @@
+title = "Stage 4 关底第七攻击 「片翼の白鷺」"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 BossCard4（普通中断链第7攻击）"
+source_ref = "st04bs.ecl.txt:1667-1760 + 1762-1812"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["laser", "spiral", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "120开场缓冲+3600源时限+4启动余量；Line恒宽与判定段[64,576]，激光WAIT60/ACCEL120用lz_origin近似移动；差异见report.md。"

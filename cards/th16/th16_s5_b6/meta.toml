@@ -1,0 +1,13 @@
+title = "Stage 5 关底符卡3 舞符「ビハインドフェスティバル」"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 关底双Boss符卡3；主Boss BossCard3(+64)与BossB BossCard3B(-64)并行"
+source_ref = "st05bs.ecl.txt:2099-2434"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["random", "stream", "mixed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口3000帧(两Boss各自setInterrupt)；卡帧=源帧+120外壳缓冲，源wrapper自带+120开场保留；差异见report.md"
+force_enemy_invulnerable_by_default = false

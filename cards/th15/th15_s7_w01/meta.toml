@@ -1,0 +1,14 @@
+title = "Extra Stage 7 道中 第 1 波"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7，道中波次 MainSub00；GirlA01 左右交替编队"
+source_ref = "st07.ecl.txt:1118-1132（依赖 93-141）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1824
+original_time_limit = 1820
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限：1820=120开场+1700本波排程/尾弹估计，卡时限另加4启动余量。卡帧0=MainSub00入口；源wait(120)保留。普通掉落/出生动画省略，ANIM退位移4×速度保留。"
+
+force_enemy_invulnerable_by_default = false

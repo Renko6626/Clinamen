@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 3 波：GirlD 编队与 ECir 激光"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；MainSub00 入口 1000-1021，依赖 ECir00/ECir00_at、GirlD01/GirlD01_at"
+source_ref = "st04.ecl.txt:1000-1021"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "random", "laser", "stream"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无原生时限；2200为出怪排程520+发射后续/出界/尾弹的估计，time_limit=120开场+2200+4。源t=0约在卡帧121（spawn次帧首跑）。直线激光按恒宽与Line判定段近似，见report。"
+force_enemy_invulnerable_by_default = false

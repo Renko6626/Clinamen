@@ -72,7 +72,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
+    set_hurtbox(24.0fx);
     var sid: int = SPELL_ID_H;              // H→53、L→54（source.txt:19-20）
     if global(GVAR_RANK) >= RANK_LUNATIC { sid = SPELL_ID_L; }
     spell_begin(0, sid, pattern, TIME_LIMIT, 0, 0, 0);
@@ -81,6 +82,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 12000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

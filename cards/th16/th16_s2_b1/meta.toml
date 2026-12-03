@@ -1,0 +1,13 @@
+title = "Stage 2 关底 第 1 段 非符"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 关底 Boss1 首段非符；Boss 由 st02 MainBoss 创建，入口状态见 Boss:8-52"
+source_ref = "st02bs.ecl.txt:54-79 (Boss1) + 81-124 (Boss1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+1500帧源中断窗口+4启动余量；源内60帧开场等待保留。源/卡帧关系与省略项见 report.md"

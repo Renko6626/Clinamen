@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第4波 GirlBlueA02/GirlRedA02 三段创建"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 MainSub03；6轮×2对40帧、10轮×2对30帧、6轮×2对10帧，共88只"
+source_ref = "st03.ecl.txt:1142-1180; st03.ecl.txt:568-575; st03.ecl.txt:918-925; st03.ecl.txt:189-289"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1900
+original_time_limit = 1780
+tags = ["random", "ring", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无显式时限；1780为局部估计（1280创建排程+末敌约169帧首发/二发+约180帧冻结再瞄+尾弹），加120缓冲得1900。详见report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 8 波"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 MainSub07 的 GirlD02（五向半径64偏移环，随机相位；四档弹数/间隔）"
+source_ref = "st03.ecl.txt:1244-1248,813-892"
+ranks = [0, 3]
+marks = [0]
+time_limit = 4600
+original_time_limit = 4180
+tags = ["ring", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲 + 源 wait(4000)+moveSpeedTime(120)+wait(60) + 300帧尾弹；五向偏移与每环随机相位按 etOffsetRad/etAngle 逐环恢复，见 main.ecl 注释。"
+force_enemy_invulnerable_by_default = false

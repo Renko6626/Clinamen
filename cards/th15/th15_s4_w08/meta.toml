@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 8 波（中Boss奖励编队）"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 中Boss期间奖励编队；入口 MainSub04"
+source_ref = "st04.ecl.txt:1220-1238 (GirlD01 607-632, GirlD01_at 634-684)"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0=卡帧约120（开场缓冲120）；TIME_LIMIT=120+2400窗口+4。源无硬时限，original_time_limit为源段估计。差异见report.md"

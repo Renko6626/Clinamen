@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 2 波（GirlD01 四只 + ECir01 六排）"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 道中 MainSub01；入口与闭包见任务单"
+source_ref = "st03.ecl.txt:1256-1267（依赖 ECir01 114-148/150-190、GirlD01 841-865/867-913、MainSub01b 1269-1340）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["aimed", "ring", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧 = 源帧 + 120 开场缓冲；1800 为排程/退场/尾弹估计，非原作硬时限。差异见 report.md"
+force_enemy_invulnerable_by_default = false

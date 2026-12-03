@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 1 boss 露米娅 非符 2"
 source = "th06"
 origin = "东方红魔乡 Stage 1 boss 露米娅 非符 2（Sub19 + Sub22/23/24/25 尾调用链），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 1800
 tags = ["aimed", "ring", "stream", "laser"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌，按原作 1800 帧超时收段；Sub22 的六条自机狙激光按 mapping §14 逐条转写（宽 16 原作值→8fx）。"
+notes = "Sub22 的六条自机狙激光按 mapping §14 逐条转写（宽 16 原作值→8fx）。 非符血线 800，准备保护 200 帧。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 7 Extra 第 8 波 ECir01 激光编队"
+source = "th14"
+origin = "TH14 v1.00b Stage 7 (Extra)，MainSub04 D 组 ECir01；入口见任务单"
+source_ref = "st07.ecl.txt:831-842（依赖 94-127、129-157）"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2024
+original_time_limit = 1900
+tags = ["laser", "spiral", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源 MainSub04 831-842 为卡帧 0 起点，开场缓冲 120 帧；目标时限 2024=120+1900+4。702 Line 以目标飞棒（增长后按 etSpeed=5 平移、start>640 自动回收）近似，宽 14<32 按 Line 半高 w/4 折算全宽 7；源 lengthLimit=0 的裁剪/寿命语义见 report.md。"

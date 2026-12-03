@@ -364,15 +364,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                    // Sub98 enemy_set_hitbox(48,56,32) → min/3 = 16
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1500);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
     // Sub98 move_position(192,128) → (0,128)；本段从 +120 的中段接上，位置取该值
-    _ = spawn_enemy(0.0fx, 128.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 128.0fx, 16000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

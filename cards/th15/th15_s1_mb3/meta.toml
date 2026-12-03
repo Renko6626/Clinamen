@@ -1,0 +1,13 @@
+title = "Stage 1 中Boss 凶弾「スピードストライク」"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 中Boss，MBossCardB1（凶弾「スピードストライク」）"
+source_ref = "st01mbs2.ecl.txt:288-352,399-448"
+ranks = [2, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1624
+original_time_limit = 1500
+tags = ["spiral", "random", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳后保留源1500帧；源帧0=timerReset，首发源帧90。金角扇形与随机移动按已核配方；差异见report.md"

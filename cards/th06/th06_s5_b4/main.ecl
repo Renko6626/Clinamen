@@ -57,10 +57,10 @@ async sub minion(dir_angle: angle, inc: angle, color: int) {
 
 // Sub37：在 boss 当前位置生成四只使魔（Sub38–41），60 帧后返回
 sub sub37() {
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(8192bam, 6554bam, 2));    // Sub38 45°,  +36°
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(0bam, -2048bam, 6));      // Sub39 0°,   −11.25°
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(24576bam, -6554bam, 6));  // Sub40 135°, −36°
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, minion(32768bam, 2048bam, 2));   // Sub41 180°, +11.25°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(8192bam, 6554bam, 2));    // Sub38 45°,  +36°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(0bam, -2048bam, 6));      // Sub39 0°,   −11.25°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(24576bam, -6554bam, 6));  // Sub40 135°, −36°
+    _ = spawn_enemy($self_x, $self_y, 100, 0, 0, 0, minion(32768bam, 2048bam, 2));   // Sub41 180°, +11.25°
     wait(60);
 }
 
@@ -159,14 +159,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);                      // §6.1b：上游 Sub23 enemy_set_hitbox(56,56,32) → 56/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1400);
     wait_spell();
+    set_invuln(65535);  // 独立练习段已结算，保留退场保护。
+    kill_all_enemies(KILL_SILENT);  // 本段结束，使魔停止发射。
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 17000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

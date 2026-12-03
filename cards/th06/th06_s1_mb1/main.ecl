@@ -126,14 +126,17 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(61); // 模式任务次帧开始计原生准备期
     set_hitbox(16.0fx);                    // enemy_set_hitbox(48, 56, 32) → min(48,56)/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    set_hurtbox(24.0fx);
+    var hp_threshold: int = 0;
+    if global(GVAR_RANK) >= RANK_HARD { hp_threshold = 500; }
+    phase_begin(0, pattern, TIME_LIMIT, hp_threshold);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, -32.0fx, 1000, 0, 0, 1, boss_main);   // move_position(192.0f, -32.0f, 0.0f)
+    _ = spawn_enemy(0.0fx, -32.0fx, 6000, 0, 0, 1, boss_main);   // move_position(192.0f, -32.0f, 0.0f)
     loop { wait(600); }
 }

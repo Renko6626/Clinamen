@@ -1,3 +1,4 @@
+verified = true
 title = "奇術「ミスディレクション」"
 source = "th06"
 origin = "东方红魔乡 Stage 5 中 boss 符卡 奇術「ミスディレクション」（Sub18/Sub19/Sub20/Sub21/Sub22），E/N 两档"
@@ -9,4 +10,5 @@ original_time_limit = 1800
 tags = ["aimed", "ring"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌，按原作 1800 帧超时收段（SPELL_FAILED）。左右镜像攻击的弹型节奏完全一致，仅平移方向镜像。"
+notes = "超时 1800 帧。左右镜像攻击的弹型节奏完全一致，仅平移方向镜像。"
+force_enemy_invulnerable_by_default = false

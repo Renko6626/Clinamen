@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 6 波 GirlD01"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 道中 MainSub05；4×GirlD01（F 门按完整独立波固定）"
+source_ref = "st03.ecl.txt:1201-1211; GirlD01 734-812"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1700
+original_time_limit = 1580
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源超时；1580为局部估计（860四次创建+末敌三轮弹与离场），另加120开场缓冲。差异见report.md"
+force_enemy_invulnerable_by_default = false

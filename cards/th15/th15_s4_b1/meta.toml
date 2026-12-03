@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 第1非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 Boss1 nonspell 1；入口 st04bs.ecl.txt::Boss1，原行769–793"
+source_ref = "st04bs.ecl.txt:769-793（依赖 st04bs.ecl.txt:10-178、795-853）"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段计时，120帧缓冲后创建Boss，源t=0约在卡帧123；TIME_LIMIT=120+源窗口2400+4启动余量。子敌死亡回调/BI3/flagExtDmg与音效表现省略，出生ANIM退位移保留；源与卡的对应及@异步判读见 report.md"

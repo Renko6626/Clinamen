@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 2 波（GirlC01 双炮台 + GirlA01 左右镜像编队）"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 道中波次，入口 MainSub01"
+source_ref = "st02.ecl.txt:912-928; 依赖 6-22, 24-70, 297-307, 337-356, 358-410, 698-708, 930-960"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["ring", "aimed", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=120外壳缓冲+源MainSub01(0..360)+排程/退场/尾弹估计；源窗口2200，见report.md"

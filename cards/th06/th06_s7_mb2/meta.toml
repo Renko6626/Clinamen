@@ -1,5 +1,7 @@
+verified = true
 title = "日符「ロイヤルフレア」"
 source = "th06"
+force_enemy_invulnerable_by_default = false
 origin = "东方红魔乡 Extra（Stage 7）中 boss 帕秋莉·诺蕾姬 符卡「日符「ロイヤルフレア」」（Sub18/25/26/27），Extra 档"
 source_ref = "ecldata7.ecl.txt:474-495, 600-606, 608-625, 627-696"
 ranks = [4, 4]

@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 7 波 GirlA05 左右编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中 MainSub07 前半（GirlA05 左右成对编队）"
+source_ref = "st05.ecl.txt:1598-1610; dependencies 466-475, 477-492, 494-537"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1324
+original_time_limit = 1200
+tags = ["ring", "laser", "stream", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源帧0=卡帧约124（外壳120帧缓冲），首次spawn源帧80=卡帧204；TIME_LIMIT=120+1200+4。源无硬时限，original_time_limit为排程/退场/尾弹窗口估计。右侧enmCreateM以镜像速度角表达；原生屏外回收按±224包络离场模拟；EX线激光用恒宽目标激光近似（见report）。"

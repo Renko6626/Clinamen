@@ -1,0 +1,14 @@
+title = "Stage 7 Extra 道中 第 6 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 7 Extra，MainSub04 的 GirlA03 编队；具体入口见任务单"
+source_ref = "st07.ecl.txt:1206-1221 (MainSub04)；依赖 219-266 (GirlA03/GirlA03_at/GirlA03_at2)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2300 为波次/尾弹窗口估计，不是原作时限。卡窗口 2424 含 120 帧开场与 4 帧启动余量。源/卡帧关系与实际近似见 report.md"
+
+force_enemy_invulnerable_by_default = false

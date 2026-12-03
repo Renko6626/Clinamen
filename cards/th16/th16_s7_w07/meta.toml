@@ -1,0 +1,13 @@
+title = "Extra 道中 第7波 GirlA04 六段队列"
+source = "th16"
+origin = "TH16 v1.00a Extra（Stage 7）道中波次 MainSub06；入口与依赖见 source_ref"
+source_ref = "st07.ecl.txt:1292-1356（GirlA04 326-335、GirlA04_at 337-354、GirlA04_at2 356-381）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["aimed", "random", "stream", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源/卡帧换算、EX-Line判定段与长度上限近似、尾段预算见 report.md"
+force_enemy_invulnerable_by_default = false

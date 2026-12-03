@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 5 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 1794–1924（Sub3），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 500
 tags = ["aimed", "spiral"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；出弹口默认敌中心；flags 4 出生特效不模拟；指向扇的难度差在 c1 与张角。"
+notes = "出弹口默认敌中心；flags 4 出生特效不模拟；指向扇的难度差在 c1 与张角。"
+force_enemy_invulnerable_by_default = false

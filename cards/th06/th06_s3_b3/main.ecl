@@ -149,22 +149,22 @@ sub sub28() {
 
 // Sub25：一次生成 6 只使魔（x = 32/352/96/288/160/224，y = -32），+30/+30 两批
 sub sub25() {
-    _ = spawn_enemy(-160.0fx, -32.0fx, 1, 0, 0, 0, familiar);
-    _ = spawn_enemy(160.0fx, -32.0fx, 1, 0, 0, 0, familiar);
+    _ = spawn_enemy(-160.0fx, -32.0fx, 2000, 0, 0, 0, familiar);
+    _ = spawn_enemy(160.0fx, -32.0fx, 1000, 0, 0, 0, familiar);
     wait(30);
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, familiar);
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, familiar);
+    _ = spawn_enemy(-96.0fx, -32.0fx, 500, 0, 0, 0, familiar);
+    _ = spawn_enemy(96.0fx, -32.0fx, 2000, 0, 0, 0, familiar);
     wait(30);
-    _ = spawn_enemy(-32.0fx, -32.0fx, 1, 0, 0, 0, familiar);
-    _ = spawn_enemy(32.0fx, -32.0fx, 1, 0, 0, 0, familiar);
+    _ = spawn_enemy(-32.0fx, -32.0fx, 1000, 0, 0, 0, familiar);
+    _ = spawn_enemy(32.0fx, -32.0fx, 500, 0, 0, 0, familiar);
 }
 
 // Sub29：使魔。竖直下移 1.5 并以 -0.05/帧 减速 30 帧到静止（逐帧积分），
 // 之后 4 轮：H/L 每轮 16 路自机狙环 + 30 发苦无扇（E/N 各 1 颗、H/L 各 3 颗，速度 +0.18/发）。
 async sub familiar() {
-    set_invuln(65535);
     spawn oob_guard();
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28,28,32) → 28/3
+    set_hurtbox(14.0fx);
     var rank: int = global(GVAR_RANK);
     var ang: angle = 90deg;
     var spd: fx = 1.5fx;
@@ -229,16 +229,22 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
     set_hitbox(18.67fx);                   // enemy_set_hitbox(56,56,32) → 56/3
+    set_hurtbox(28.0fx);
     set_enemy_flag(ENEMY_NO_BODY, 0);      // enemy_flag_collision(1) + interactable(1)
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    // E/N 用 12001→1 的等效血线，保证收段任务能清退使魔。
+    var hp_floor: int = 1;
+    if global(GVAR_RANK) >= RANK_HARD { hp_floor = 1400; }
+    phase_begin(0, pattern, TIME_LIMIT, hp_floor);
     wait_spell();
     kill_all_enemies(KILL_SILENT);         // 原作收段 Sub30 的 enemy_kill_all()：清掉残留使魔
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    var hp: int = 12000;
+    if global(GVAR_RANK) <= RANK_NORMAL { hp = 12001; }
+    _ = spawn_enemy(0.0fx, 96.0fx, hp, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

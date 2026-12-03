@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 7 波（ECir00 三组螺旋编队）"
+source = "th16"
+origin = "TH16 v1.00a Stage 3，道中击破速度奖励波；主入口 MainSub05，子敌 ECir00/ECir00_at"
+source_ref = "st03.ecl.txt:1282-1325（依赖 8-43、45-107）"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1884
+original_time_limit = 1745
+tags = ["aimed", "random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源段从 MainSub05 起：120 帧外壳缓冲后三组 32 只 ECir00，组间 20/160、末 160；实测最后子弹离场约在卡帧 1865，故预算 1884。源/卡帧关系与已批准差异见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 1 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 道中；MainSub00 四只 GirlD01/GirlD01b 由两侧及上方交错入场"
+source_ref = "st02.ecl.txt:624-634"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2200 为任务单给出的入场/发射/尾弹估计窗口，120 帧外壳缓冲与 4 帧启动余量合计 2324。源帧0约在卡帧122，源 MainSub00 的 0/60/120/180 排程与 closure 等待原样保留。"
+force_enemy_invulnerable_by_default = false

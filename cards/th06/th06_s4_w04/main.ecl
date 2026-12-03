@@ -16,7 +16,9 @@ async sub oob_guard() {
 }
 
 // Sub1：+30 起 12 轮环形弹，每轮随机出弹口偏移与随机初角；+156 退场
-async sub sub1() {
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub1(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
     set_invuln(65535);
     set_hitbox(4.0fx);                       // 段内无 enemy_set_hitbox，TH06 默认 (12,12,12) → 12/3
     set_enemy_flag(ENEMY_NO_BODY, 1);        // enemy_flag_interactable(0)
@@ -56,7 +58,7 @@ async sub sub1() {
 // Sub10：水平直飞 40 帧 → 30 帧减速 → +70 在当前位置生成 Sub1，随机下向角 1.8 飞走
 // 镜像只取反水平速度（mapping §6.1）
 async sub sub10(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                      // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var ang: angle = 0deg;                   // move_velocity(0.0f, 2.0f)
@@ -68,7 +70,7 @@ async sub sub10(mirror: int) {
     acc = -0.06666667fx;                     // +40 move_acceleration(-0.06666667f)
     for k1 in 0..30 { spd = spd + acc; move_vel(0, ang, spd, 0); wait(1); }
     // +70：enemy_create("Sub1", ...) 生成子敌（不继承父敌状态，mapping §6.1b）
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub1());
+    _ = spawn_enemy($self_x, -224.0fx, 1000, 0, 0, 0, sub1($self_y));
     acc = 0fx;                               // move_acceleration(0.0f)
     var an2: angle = 8192bam + rand(16384) as angle;   // set_float_rand_bound_min($F0, π/2, π/4) → [45°,135°)
     if mirror != 0 { an2 = 180deg - an2; }
@@ -81,16 +83,16 @@ async sub sub10(mirror: int) {
 async sub wave() {
     wait(120);
     // 1430：Sub10 三对之第一对（y=48）
-    _ = spawn_enemy(-224.0fx, 48.0fx, 1, 0, 0, 0, sub10(0));
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub10(1));
+    _ = spawn_enemy(-224.0fx, 48.0fx, 400, 0, 0, 0, sub10(0));
+    _ = spawn_enemy(224.0fx, 48.0fx, 400, 0, 0, 0, sub10(1));
     wait(32);
     // 1462：第二对（y=96）
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub10(0));
-    _ = spawn_enemy(224.0fx, 96.0fx, 1, 0, 0, 0, sub10(1));
+    _ = spawn_enemy(-224.0fx, 96.0fx, 400, 0, 0, 0, sub10(0));
+    _ = spawn_enemy(224.0fx, 96.0fx, 400, 0, 0, 0, sub10(1));
     wait(32);
     // 1494：第三对（y=160）
-    _ = spawn_enemy(-224.0fx, 160.0fx, 1, 0, 0, 0, sub10(0));
-    _ = spawn_enemy(224.0fx, 160.0fx, 1, 0, 0, 0, sub10(1));
+    _ = spawn_enemy(-224.0fx, 160.0fx, 400, 0, 0, 0, sub10(0));
+    _ = spawn_enemy(224.0fx, 160.0fx, 400, 0, 0, 0, sub10(1));
     loop { wait(1); }
 }
 

@@ -1,0 +1,13 @@
+title = "TH14 Stage 6 道中 第4波 Phantom02 左右交错编队"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 道中；st06.ecl.txt MainSub04 入口（含 MainSub04b async）"
+source_ref = "st06.ecl.txt:697-737, 1069-1132"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["random", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源末出生1410、左右排程1440；2300为排程/退场/尾弹估计，原卡无硬时限。time_limit=120开场缓冲+2300+4启动余量；async与目标次帧首跑带来的约2帧偏移见report.md"
+force_enemy_invulnerable_by_default = false

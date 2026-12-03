@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 6 波 左右 ECir03 交错入场"
+source = "th15"
+origin = "TH15 v1.00b Stage 4，道中波次 MainSub03 前两组 ECir03；入口见任务单"
+source_ref = "st04.ecl.txt:1154-1187; ECir03 291-315; ECir03_at1 317-348"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1524
+original_time_limit = 1400
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 t0=MainSub03 入口，保留源 wait(120)；1400 为 120+100+180+100 排程加约 900 帧开火/尾弹估计，1524=120+1400+4。省略项与帧关系见 report.md。"

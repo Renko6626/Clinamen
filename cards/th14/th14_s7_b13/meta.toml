@@ -1,0 +1,13 @@
+title = "Extra Boss7 第7非符"
+source = "th14"
+origin = "TH14 v1.00b Stage Extra Boss7 非符；入口见任务单"
+source_ref = "st07bs.ecl.txt:676-729"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["ring", "random", "spiral", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=外壳control生成，120帧缓冲后真实Boss出生；源时钟0=Boss7入口timerReset，slot0超时3000停发。源/卡帧换算、零位移入口移动与ANIM出生位移见report.md"

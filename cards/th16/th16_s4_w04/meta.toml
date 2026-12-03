@@ -1,0 +1,13 @@
+title = "Stage 4 道中 GirlA04 三组波次"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4，道中波次；入口与依赖见任务单与 source.txt"
+source_ref = "st04.ecl.txt:1512-1543（MainSub02）；依赖 GirlA04:709-717 / GirlA04F:719-740 / GirlA04_at:742-813"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2400
+original_time_limit = 2280
+tags = ["ring", "random", "dense", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限：2280 为排程+自然出界退场+尾弹的源窗口（源清场点约源帧1500，按公共口径不复现清场）。2026-11-08修正B=1的先条件循环，每轮只发一次并保留wait(3)；验收见report.md。"

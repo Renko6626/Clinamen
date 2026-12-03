@@ -1,0 +1,13 @@
+title = "TH18 Extra 道中 第6波 GirlD01 编队"
+source = "th18"
+origin = "TH18 v1.00a Stage 7 Extra，道中波次；入口见 st07.ecl.txt MainSub05"
+source_ref = "st07.ecl.txt:1290-1304; st07.ecl.txt:718-741; st07.ecl.txt:743-767"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2780
+original_time_limit = 2600
+tags = ["aimed", "ring", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲+TIME_LIMIT=2780；最后一波在源帧900出生，实测尾弹在卡帧1848前清空。源/卡帧关系与已接受差异见 report.md"

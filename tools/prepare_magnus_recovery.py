@@ -77,12 +77,11 @@ def add_file(tf: tarfile.TarFile, path: Path, name: str, *, private: bool = Fals
 
 def input_files(root: Path, config: str = CONFIG) -> list[Path]:
     # Use the same discovery/filtering logic as training, not a separate card list.
-    import tomllib
-
     sys.path.insert(0, str(root / "src"))
     from stgtrain.cards import configured_cards
+    from stgtrain.config import load_config
 
-    cfg = tomllib.loads((root / config).read_text())
+    cfg = load_config(root / config)
     env = cfg["env"]
     paths = [root / config, *(root / "src/stgtrain").rglob("*.py")]
     paths.extend(root / "magnus" / name for name in (
@@ -90,8 +89,13 @@ def input_files(root: Path, config: str = CONFIG) -> list[Path]:
         "wheels/SHA256SUMS", "preflight.py",
     ))
     paths.extend((root / "magnus/wheels").glob("*.whl"))
-    paths.extend(root / env[field] for field in ("shot_profile", "eval_splits"))
-    resolved_env = dict(env, cards_dir=str(root / env["cards_dir"]))
+    paths.extend(root / env[field] for field in ("shot_profile", "eval_splits") if env[field])
+    card_roots = env["cards_dir"]
+    if isinstance(card_roots, list):
+        card_roots = [str(root / path) for path in card_roots]
+    else:
+        card_roots = str(root / card_roots)
+    resolved_env = dict(env, cards_dir=card_roots)
     cards = configured_cards(resolved_env)
     if not cards:
         raise ValueError("Configured card pool is empty")

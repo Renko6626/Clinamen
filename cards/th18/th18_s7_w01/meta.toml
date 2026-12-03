@@ -1,0 +1,13 @@
+title = "Stage 7 Extra 道中 第 1 波"
+source = "th18"
+origin = "TH18 v1.00a Extra stage07，道中波次 MainSub00"
+source_ref = "st07.ecl.txt:1148-1171（依赖 GirlA01:229-246、GirlA01_at:248-272、GirlBlueA01:567-573）"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2180
+original_time_limit = 2000
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 MainSub00 排程 720 帧；卡内含 120 帧开场缓冲。36 只蓝妖精按左右各 3 只、间隔 20 帧创建，各 30 发自机狙。时限按最后发弹与飞行尾迹保守取 2180。"

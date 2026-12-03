@@ -16,6 +16,7 @@ async sub pattern() {
     // Sub31：move_position_time_decelerate(120, 192.0f, 96.0f, 0.0f)，+120 ret（boss 起点取 (192,96)）
     move_to(120, 0.0fx, 96.0fx, 2);
     wait(120);
+    set_invuln(0);
 
     // ── Sub32 状态初始化（set_int($I7,0) 之前的一次性设置）────────────────────
     var i0: int = 0;                       // $I0：是否发自机狙（0 = 发）
@@ -96,6 +97,7 @@ async sub pattern() {
 
 async sub boss_main() {
     set_invuln(65535);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                    // Sub21 enemy_set_hitbox(48, 56, 32) → min/3 = 16
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -103,6 +105,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 11250, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

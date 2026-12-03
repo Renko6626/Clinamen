@@ -4,14 +4,45 @@ const TIME_LIMIT: int = 676;
 const BULLET: int = 128;   // TH06 弹型 0 PELLET 小玉
 const KUNAI: int = 80;     // TH06 弹型 4 KUNAI 苦无
 
+// 每只 Sub0/2/4 占四个槽：退场标记、最后一帧积分后的 x/y（1/32 px）、敌句柄。
+sub save_death_position(slot: int) {
+    if slot == 0 { return; }
+    var x: fx = $self_x + $self_vx;
+    var y: fx = $self_y + $self_vy;
+    // 引擎兜底边界也会回收从未进入守卫内圈的敌人。
+    if x < -448.0fx || x >= 449.0fx || y < -256.0fx || y >= 705.0fx {
+        set_global(slot, 1);
+    }
+    set_global(slot + 1, (x * 32) as int);
+    set_global(slot + 2, (y * 32) as int);
+}
+
+// 敌任务在击破当帧被回收。导演次帧在该位置执行 Sub5 +1。
+sub death_reply(slot: int) {
+    var x: fx = global(slot + 1) as fx / 32;
+    var y: fx = global(slot + 2) as fx / 32;
+    var rank: int = global(GVAR_RANK);
+    var count: int = 2;
+    var speed: fx = 1.2fx;
+    if rank == RANK_NORMAL { count = 4; }
+    else if rank == RANK_HARD { count = 6; speed = 1.8fx; }
+    else if rank == RANK_LUNATIC { count = 10; speed = 2.0fx; }
+    var step: angle = (65536 / count) as angle;
+    var aim: angle = atan2($player_y - y, $player_x - x) + (32768 / count) as angle;
+    _ = batch(64, 2, x, y, count, aim, step, 1, speed, 0.0fx); // TH06 Rice 色 2，偏移自机狙环
+}
+
 // TH06 敌进过场地再出界即删（mapping §6.2）
-async sub oob_guard() {
+async sub oob_guard(death_slot: int) {
     var been_in: int = 0;
     loop {
         var inside: int = 0;
         if $self_x > -208.0fx && $self_x < 208.0fx && $self_y > -16.0fx && $self_y < 464.0fx { inside = 1; }
         if inside == 1 { been_in = 1; }
-        if been_in == 1 && inside == 0 { die(); }
+        if been_in == 1 && inside == 0 {
+            if death_slot != 0 { set_global(death_slot, 1); }
+            die();
+        }
         wait(1);
     }
 }
@@ -62,10 +93,10 @@ async sub autoshoot(kind: int, interval: int, until: int) {
 // Sub0 / Sub2 / Sub4（l_only = 0）与 Sub1 / Sub3（l_only = 1）：同一套结构。
 // l_only 只区分自动射击的难度范围（前者 !NHL，后者 !L）；stop 是原文 +N shoot_interval(0)
 // 的停止帧（Sub0 = 180，Sub1/2/3/4 = 200），与难度范围互相独立，不能由 l_only 推出。
-async sub popcorn(a: angle, l_only: int, stop: int) {
-    set_invuln(65535);
+async sub popcorn(a: angle, l_only: int, stop: int, death_slot: int) {
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
-    spawn oob_guard();
+    spawn oob_guard(death_slot);
     var rank: int = global(GVAR_RANK);
     var ang: angle = a;
     var spd: fx = 3.0fx;
@@ -74,14 +105,19 @@ async sub popcorn(a: angle, l_only: int, stop: int) {
     if rank >= RANK_LUNATIC { spawn autoshoot(1, 180, stop); }
     else if rank != RANK_EASY && l_only == 0 { spawn autoshoot(0, 180, stop); }
     // +stop 之后原文只等 enemy_delete；加速继续，出界由守卫退场
-    loop { spd = spd + acc; move_vel(0, ang, spd, 0); wait(1); }
+    loop {
+        spd = spd + acc;
+        move_vel(0, ang, spd, 0);
+        save_death_position(death_slot);
+        wait(1);
+    }
 }
 
 // Sub6：move_at_player(0.0f, 2.4f) → +180 起以 -256bam/帧 转向 → +280 停（!L 粘滞使其仅 Lunatic 发弹）
 async sub sub6() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);
-    spawn oob_guard();
+    spawn oob_guard(0);
     var rank: int = global(GVAR_RANK);
     var ang: angle = aim_player();
     var spd: fx = 2.4fx;
@@ -98,51 +134,59 @@ async sub sub6() {
 async sub wave() {
     wait(120);
     // 894–1150：Sub6 横扫编队（每 16 帧一只，x 由 −160 递增到 +112），穿插 6 只随机 Sub0–Sub4
-    _ = spawn_enemy(-160.0fx, -32.0fx, 1, 0, 0, 0, sub6());            // 894
+    _ = spawn_enemy(-160.0fx, -32.0fx, 60, 0, 0, 0, sub6());            // 894
     wait(16);
-    _ = spawn_enemy(-144.0fx, -32.0fx, 1, 0, 0, 0, sub6());            // 910
+    _ = spawn_enemy(-144.0fx, -32.0fx, 60, 0, 0, 0, sub6());            // 910
     wait(6);
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, popcorn(24576bam, 0, 200));  // 916 Sub4 (!NHL, stop 200)
+    var death_slot_1: int = 16;
+    var target_1: int = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 70, 0, 0, 0, popcorn(24576bam, 0, 200, death_slot_1));
+    set_global(death_slot_1 + 3, target_1 + 1);  // 916 Sub4 (!NHL, stop 200)
     wait(10);
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub6());            // 926
+    _ = spawn_enemy(-128.0fx, -32.0fx, 60, 0, 0, 0, sub6());            // 926
     wait(16);
-    _ = spawn_enemy(-112.0fx, -32.0fx, 1, 0, 0, 0, sub6());            // 942
+    _ = spawn_enemy(-112.0fx, -32.0fx, 60, 0, 0, 0, sub6());            // 942
     wait(16);
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 958
+    _ = spawn_enemy(-96.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 958
     wait(16);
-    _ = spawn_enemy(-80.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 974
+    _ = spawn_enemy(-80.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 974
     wait(6);
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, popcorn(8192bam, 0, 180));   // 980 Sub0 (!NHL, stop 180)
+    var death_slot_2: int = 20;
+    var target_2: int = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 70, 0, 0, 0, popcorn(8192bam, 0, 180, death_slot_2));
+    set_global(death_slot_2 + 3, target_2 + 1);   // 980 Sub0 (!NHL, stop 180)
     wait(10);
-    _ = spawn_enemy(-64.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 990
+    _ = spawn_enemy(-64.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 990
     wait(16);
-    _ = spawn_enemy(-48.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 1006
+    _ = spawn_enemy(-48.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 1006
     wait(16);
-    _ = spawn_enemy(-32.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 1022
+    _ = spawn_enemy(-32.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 1022
     wait(16);
-    _ = spawn_enemy(-16.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 1038
+    _ = spawn_enemy(-16.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 1038
     wait(16);
-    _ = spawn_enemy(0.0fx, -32.0fx, 1, 0, 0, 0, sub6());               // 1054
+    _ = spawn_enemy(0.0fx, -32.0fx, 60, 0, 0, 0, sub6());               // 1054
     wait(16);
-    _ = spawn_enemy(16.0fx, -32.0fx, 1, 0, 0, 0, sub6());              // 1070
+    _ = spawn_enemy(16.0fx, -32.0fx, 60, 0, 0, 0, sub6());              // 1070
     wait(6);
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, popcorn(12288bam, 1, 200));  // 1076 Sub1 (!L, stop 200)
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 70, 0, 0, 0, popcorn(12288bam, 1, 200, 0));  // 1076 Sub1 (!L, stop 200)
     wait(10);
-    _ = spawn_enemy(32.0fx, -32.0fx, 1, 0, 0, 0, sub6());              // 1086
+    _ = spawn_enemy(32.0fx, -32.0fx, 60, 0, 0, 0, sub6());              // 1086
     wait(16);
-    _ = spawn_enemy(64.0fx, -32.0fx, 1, 0, 0, 0, sub6());              // 1102
+    _ = spawn_enemy(64.0fx, -32.0fx, 60, 0, 0, 0, sub6());              // 1102
     wait(6);
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, popcorn(16384bam, 0, 200));  // 1108 Sub2 (!NHL, stop 200)
+    var death_slot_3: int = 24;
+    var target_3: int = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 70, 0, 0, 0, popcorn(16384bam, 0, 200, death_slot_3));
+    set_global(death_slot_3 + 3, target_3 + 1);  // 1108 Sub2 (!NHL, stop 200)
     wait(10);
-    _ = spawn_enemy(80.0fx, -32.0fx, 1, 0, 0, 0, sub6());              // 1118
+    _ = spawn_enemy(80.0fx, -32.0fx, 60, 0, 0, 0, sub6());              // 1118
     wait(6);
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, popcorn(20480bam, 1, 200));  // 1124 Sub3 (!L, stop 200)
+    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 70, 0, 0, 0, popcorn(20480bam, 1, 200, 0));  // 1124 Sub3 (!L, stop 200)
     wait(10);
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, sub6());              // 1134
+    _ = spawn_enemy(96.0fx, -32.0fx, 60, 0, 0, 0, sub6());              // 1134
     wait(6);
-    _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, popcorn(8192bam, 0, 180));   // 1140 Sub0 (!NHL, stop 180)
+    var death_slot_4: int = 28;
+    var target_4: int = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 70, 0, 0, 0, popcorn(8192bam, 0, 180, death_slot_4));
+    set_global(death_slot_4 + 3, target_4 + 1);   // 1140 Sub0 (!NHL, stop 180)
     wait(10);
-    _ = spawn_enemy(112.0fx, -32.0fx, 1, 0, 0, 0, sub6());             // 1150
+    _ = spawn_enemy(112.0fx, -32.0fx, 60, 0, 0, 0, sub6());             // 1150
     loop { wait(1); }
 }
 
@@ -150,7 +194,17 @@ async sub director() {
     set_invuln(65535);
     set_enemy_flag(ENEMY_NO_BODY, 1);
     phase_begin(0, wave, TIME_LIMIT, 0);
-    wait_spell();
+    while spell_timer() >= 0 {
+        for i in 0..4 {
+            var slot: int = 16 + i * 4;
+            var handle: int = global(slot + 3) - 1;
+            if handle >= 0 && enemy_alive(handle) == 0 {
+                if global(slot) == 0 { death_reply(slot); }
+                set_global(slot + 3, 0);
+            }
+        }
+        wait(1);
+    }
     loop { wait(1); }
 }
 

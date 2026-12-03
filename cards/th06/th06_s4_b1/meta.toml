@@ -1,3 +1,4 @@
+verified = true
 laser_intent_mix = { follow = 0.3, anchor = 0.3, free = 0.4 }
 title = "Stage 4 boss 帕秋莉 非符 1"
 source = "th06"
@@ -10,4 +11,5 @@ original_time_limit = 2400
 tags = ["aimed", "ring", "laser", "mixed"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌；四向激光逐帧 lz_rotate 照翻，ex_ins_call(12) 用 lz_* 读口在激光上开火；shoot_interval(40) 用伴生任务近似。"
+notes = "四向激光逐帧 lz_rotate 照翻，ex_ins_call(12) 用 lz_* 读口在激光上开火；shoot_interval(40) 用伴生任务近似。"
+force_enemy_invulnerable_by_default = false

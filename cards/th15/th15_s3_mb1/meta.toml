@@ -1,0 +1,13 @@
+title = "Stage 3 中Boss 第 1 攻击"
+source = "th15"
+origin = "TH15 v1.00b Stage 3，中Boss MBoss1；入口与公共MBoss上下文见任务单"
+source_ref = "st03mbs.ecl.txt:48-83"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1444
+original_time_limit = 1320
+tags = ["ring", "spiral", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源0为公共MBoss timerReset；卡帧0段起，120帧缓冲后生成真实Boss（任务次帧首跑偏移见report）。MBoss1于源40开始、wait(160)后首发。卡TIME_LIMIT=120+1320+4启动余量；结束走超时，HP路径在无DPS外壳不可达。"
+force_enemy_invulnerable_by_default = false

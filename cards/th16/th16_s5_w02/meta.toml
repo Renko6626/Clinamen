@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 2 波：ECir01 三轮双侧编队"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 道中 MainSub01（st05.ecl.txt:1053-1092），依赖 ECir01 及其击破攻击"
+source_ref = "st05.ecl.txt:1053-1092"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2280
+original_time_limit = 2160
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、击破反击与默认弹幕差异见 report.md"
+force_enemy_invulnerable_by_default = false

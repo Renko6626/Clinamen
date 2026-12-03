@@ -1,0 +1,13 @@
+title = "Stage 3 Boss 非符 1"
+source = "th14"
+origin = "TH14 v1.00b Stage 3 Boss；入口 st03bs.ecl.txt::Boss1，依赖 Boss1_at；公共入口 Boss"
+source_ref = "st03bs.ecl.txt:54-81"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2884
+original_time_limit = 2400
+tags = ["ring", "random", "split", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场+2400源中断+360尾部；源/卡帧换算、出生阶段省略与解释性差异见 report.md"

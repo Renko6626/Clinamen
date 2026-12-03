@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 3 波 GirlA03 四组左右双体"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 MainFront -> MainSub01 道中波次（四组 GirlA03 左右双体）"
+source_ref = "st04.ecl.txt:MainSub01:1463-1510 (+GirlA03:582-590; GirlA03F:592-613; GirlA03_at:615-668)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1930
+original_time_limit = 1800
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程1090帧；最后出生在源帧1070，Easy末轮发射在源帧1416、慢速尾弹离屏约源帧1800，故original_time_limit=1800，卡=120缓冲+1800+10余量。源/卡帧关系与差异见report.md"

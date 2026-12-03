@@ -1,0 +1,13 @@
+title = "Stage 6 关底第三符 「弾幕自由市場」"
+source = "th18"
+origin = "TH18 v1.00a Stage 6 关底 BossCard3（spell id 68）；Easy/Normal「バレットマーケット」、Hard「密度の高いバレットマーケット」、Lunatic「弾幕自由市場」"
+source_ref = "st06bs.ecl.txt:911-1084"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3420
+original_time_limit = 3300
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算与已接受差异见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 5 关底 并行Boss非符3"
+source = "th16"
+origin = "TH16 v1.00a Stage 5，关底并行双Boss非符3（Boss3p / Boss3Bp）；入口见任务单"
+source_ref = "st05bs.ecl.txt:1122-1179,923-980（依赖805-891,982-1090）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2944
+original_time_limit = 2820
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口=setInterrupt超时2820帧，外壳缓冲120帧；源/卡时间关系与省略项见report.md"
+force_enemy_invulnerable_by_default = false

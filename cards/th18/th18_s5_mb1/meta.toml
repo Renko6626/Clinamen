@@ -1,0 +1,13 @@
+title = "Stage 5 中Boss 非符"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 中Boss MBoss/MBoss1"
+source_ref = "st05mbs.ecl.txt:6-110"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1622
+original_time_limit = 1500
+tags = ["aimed", "wall", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源时轴、入口位置和已接受差异见任务 report.md；尚未训练。"

@@ -41,8 +41,9 @@ async sub minion_gun() {
 }
 
 // Sub90：小怪。enemy_create("Sub90", …, life, …)，life 决定追击段数（math_int_mod($I4,$SELF_LIFE,10)）。
-async sub minion(life: int) {
+async sub minion(entry_y: fx, life: int) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);
     set_hitbox(18.67fx);           // enemy_set_hitbox(56,56,32) → min(56,56)/3
@@ -475,17 +476,18 @@ async sub pattern() {
     set_enemy_flag(ENEMY_NO_BODY, 1);          // Sub83 +120 invisible/interactable/collision = 0
 
     loop {
-        _ = spawn_enemy(0.0fx, 96.0fx, 1, 0, 0, 0, minion(4));      // Sub84 t=0
+        // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+        _ = spawn_enemy(0.0fx, -128.0fx, 1, 0, 0, 0, minion(96.0fx, 4));      // Sub84 t=0
         wait(800);
-        _ = spawn_enemy(0.0fx, 96.0fx, 1, 0, 0, 0, minion(4));      // t=800
+        _ = spawn_enemy(0.0fx, -128.0fx, 1, 0, 0, 0, minion(96.0fx, 4));      // t=800
         wait(64);
-        _ = spawn_enemy(-192.0fx, 0.0fx, 1, 0, 0, 0, minion(4));    // t=864
+        _ = spawn_enemy(-192.0fx, -128.0fx, 1, 0, 0, 0, minion(0.0fx, 4));    // t=864
         wait(64);
-        _ = spawn_enemy(192.0fx, 0.0fx, 1, 0, 0, 0, minion(3));     // t=928
+        _ = spawn_enemy(192.0fx, -128.0fx, 1, 0, 0, 0, minion(0.0fx, 3));     // t=928
         wait(64);
-        _ = spawn_enemy(-192.0fx, 448.0fx, 1, 0, 0, 0, minion(3));  // t=992
+        _ = spawn_enemy(-192.0fx, -128.0fx, 1, 0, 0, 0, minion(448.0fx, 3));  // t=992
         wait(64);
-        _ = spawn_enemy(192.0fx, 448.0fx, 1, 0, 0, 0, minion(2));   // t=1056
+        _ = spawn_enemy(192.0fx, -128.0fx, 1, 0, 0, 0, minion(448.0fx, 2));   // t=1056
         wait(800);
         spawn wave85(0); spawn wave85(1); spawn wave85(2); spawn wave85(3); wait(320);   // t=1856
         spawn wave86(0); spawn wave86(1); spawn wave86(2); spawn wave86(3); wait(320);   // t=2176

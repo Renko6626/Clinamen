@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 1 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 3 道中波次，入口 st03.ecl.txt::MainSub00（任务单 th14_s3_w01）"
+source_ref = "st03.ecl.txt:485-497；闭包 8-31, 33-87, 499-524, 832-915"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["stream", "laser", "aimed", "spiral"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0=phase开始，源帧0在卡帧120；源无计时器，original_time_limit为排程/尾弹准备估计。Line激光按恒宽近似，见 report.md"

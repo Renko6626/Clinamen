@@ -1,0 +1,13 @@
+title = "TH16 Extra 最终Boss符卡 秘儀「リバースインヴォーカー」"
+source = "th16"
+origin = "TH16 v1.00a Stage Extra，最终Boss SPELL_ID 109；入口与依赖见任务单"
+source_ref = "st07bs.ecl.txt:894-955; BossCard1_at:1153-1196"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["spiral", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧与EX近似见 report.md：120外壳缓冲+源段约4204帧；反弹后减速取wait(58)近似，反弹前无判定窗无法表达"
+force_enemy_invulnerable_by_default = false

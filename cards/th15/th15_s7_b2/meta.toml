@@ -1,0 +1,14 @@
+title = "Extra Boss 第1符 異界「逢魔ガ刻」"
+source = "th15"
+origin = "TH15 v1.00b Extra（stage 7）；st07bs.ecl.txt BossCard1 与 BossCard1_at；独立无敌合成外壳"
+source_ref = "st07bs.ecl.txt:1323-1383 (BossCard1), st07bs.ecl.txt:1547-1584 (BossCard1_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["spiral", "dense", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧从 BossCard1 入口起算，timerReset 在源帧4；卡帧120缓冲后运行源时间线。ANIM出生动画省略、其-4*初速退位移并入 sh_dist(16=24-8)；显式WAIT60与ANGLE_ACCEL 100帧保留。差异见 report.md"
+
+force_enemy_invulnerable_by_default = false

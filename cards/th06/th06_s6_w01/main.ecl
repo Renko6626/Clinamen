@@ -57,7 +57,7 @@ async sub autoshoot(kind: int) {
 //        kind 1 = Sub3/Sub4（move_velocity -60°,4.0；+30 起 +2°/帧 ×60）
 // mirror != 0：水平速度取反 ⇒ 角度 180°−a、角速度取反（弹角度不镜像）
 async sub fairy(kind: int, mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                            // enemy_set_hitbox(28,28,32) → 28/3
     spawn oob_guard();
     spawn autoshoot(kind);
@@ -80,10 +80,10 @@ async sub fairy(kind: int, mirror: int) {
 async sub wave() {
     wait(120);
     for c in 0..26 {
-        _ = spawn_enemy(-224.0fx, 128.0fx, 1, 0, 0, 0, fairy(0, 0)); wait(8);   // Sub1
-        _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, fairy(1, 0)); wait(8);   // Sub3
-        _ = spawn_enemy(224.0fx, 128.0fx, 1, 0, 0, 0, fairy(0, 1)); wait(8);    // Sub2 (mirror)
-        _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, fairy(1, 1)); wait(8);    // Sub4 (mirror)
+        _ = spawn_enemy(-224.0fx, 128.0fx, 80, 0, 0, 0, fairy(0, 0)); wait(8);   // Sub1
+        _ = spawn_enemy(-224.0fx, 192.0fx, 80, 0, 0, 0, fairy(1, 0)); wait(8);   // Sub3
+        _ = spawn_enemy(224.0fx, 128.0fx, 80, 0, 0, 0, fairy(0, 1)); wait(8);    // Sub2 (mirror)
+        _ = spawn_enemy(224.0fx, 192.0fx, 80, 0, 0, 0, fairy(1, 1)); wait(8);    // Sub4 (mirror)
     }
     loop { wait(1); }
 }

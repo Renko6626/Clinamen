@@ -1,0 +1,13 @@
+title = "Stage 1 关底 第2符 蝶符「ミニットスケールス」／「アゲハの鱗粉」"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 BossCard1（spell 0）；Easy/Normal 为ミニットスケールス，Hard/Lunatic 为アゲハの鱗粉"
+source_ref = "st01bs.ecl.txt:318-469"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["random", "ring", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 t=0 对应卡帧约125（main→control→pattern→真实敌逐级次帧首跑）；+90 首发准备与1500帧时限保留；阶段与血线由真实 Boss 承载。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 2 Boss Card 3 尽符「マウンテンマーダー」"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 Boss spell 16 (BossCard3)；Boss3 过渡后由本卡重置"
+source_ref = "st02bs.ecl.txt:632-698 (deps: BossCard3_at 700-742, BossCard3_at2 744-785)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["ring", "spiral", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口为 setInterrupt(0,0,1800)；TIME_LIMIT=120外壳缓冲+1800+4。内部1800帧截止后停发，段由spell超时结束。差异见 report.md"

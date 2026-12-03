@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 2 波（两轮 GirlA02 编队）"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 道中；MainSub00 第二组 GirlA02 两轮，见 source.txt"
+source_ref = "st04.ecl.txt:MainSub00:1427-1461（GirlA02 依赖 453-580）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1240
+original_time_limit = 1120
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲对应源 wait(120)；源无硬时限，1120为末轮敌自然退场与屏内尾弹估计；详见 report.md"

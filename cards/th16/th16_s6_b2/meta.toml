@@ -1,0 +1,13 @@
+title = "Stage 6 BossCard1 後符「秘神の後光」"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 boss spell ids 70-73 (BossCard1); entry scope per task.md"
+source_ref = "st06bs.ecl.txt:757-821 (BossCard1), 823-877 (BossCard1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2824
+original_time_limit = 2700
+tags = ["random", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Source/card frame mapping, omitted hand-off and non-judging bullet line-laser child are documented in report.md"
+force_enemy_invulnerable_by_default = false

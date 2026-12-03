@@ -103,50 +103,53 @@ async sub pattern() {
     var i7: int = 0;                             // Sub39 set_int($I7,0)（原文仅 math_inc）
     loop {
         // Sub41 s=0（P=120）
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(20));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(22));
+        // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(20));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(22));
         wander(2.5fx, 90, -160.0fx, 48.0fx, 160.0fx, 120.0fx);
         wait(160);
         // s=160
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(1121));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(1123));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(1121));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(1123));
         wander(2.5fx, 90, -160.0fx, 48.0fx, 160.0fx, 120.0fx);
         wait(160);
         // s=320
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(20));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(22));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(20));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(22));
         wait(80);
         // s=400
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(111));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(113));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(111));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(113));
         wander(2.5fx, 90, -160.0fx, 48.0fx, 160.0fx, 120.0fx);
         wait(200);
         // s=600
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(1111));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(1113));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(1010));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(1012));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(1111));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(1113));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(1010));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(1012));
         wander(2.5fx, 90, -160.0fx, 48.0fx, 160.0fx, 120.0fx);
         wait(200);
         // s=800
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(111));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(123));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(10));
-        _ = spawn_enemy(-190.7fx, 0.0fx, 1, 0, 0, 0, familiar(22));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(111));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(123));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(10));
+        _ = spawn_enemy(-190.7fx, -128.0fx, 1, 0, 0, 0, familiar(22));
         i7 = i7 + 1;
         wait(7);                                 // +7: //807 jump(0, Sub41_36)
     }
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(121);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);                         // Sub37 enemy_set_hitbox(56,56,32) → 56/3
-    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
+    // 正值血线让本体活到结算后，清除独立发射体。
+    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 1);
     wait_spell();
-    loop { wait(1); }
+    kill_all_enemies(KILL_SILENT);
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 13501, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

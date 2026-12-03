@@ -9,7 +9,7 @@ The current standard-fire Hard study uses an 18-action MQ4-GRU policy at 10 Hz w
 | Results and performance | [Experiment results](docs/experiments.md), [performance baselines](docs/perf-baseline.md), [individual reports](docs/practice-cards/README.md) |
 | Attention and activation inspection | [MQ4 attention probe](docs/mq-attention-probe.md) |
 | Training and reproduction | [Configurations](configs/README.md), [scripts](scripts/README.md), [training workflow](docs/agent-memory/training-workflow.md), [Magnus compatibility](docs/magnus-migration.md) |
-| Scenario library and sources | [Scenario catalog](cards/README.md), [transcription workflow](transcribe/README.md), and source-specific guides. TH14 and TH15 authoring has ended. Deferred and excluded scenarios retain their existing status. |
+| Scenario library and sources | The verified and full pools share one [scenario catalog](cards/README.md). Set `env.shooting_enabled = false` for dodge-only play. [Transcription workflow](transcribe/README.md), and source-specific guides. TH14 and TH15 authoring has ended. Deferred and excluded scenarios retain their existing status. |
 | Checkpoints and archived runs | [Artifact index](docs/training-archive.md) |
 
 ## Training implementation

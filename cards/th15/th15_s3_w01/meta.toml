@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 1 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 道中，MainSub00 四排 ECir00 编队；入口见任务单"
+source_ref = "st03.ecl.txt:1206-1254 (MainSub00), 8-42 (ECir00), 44-102 (ECir00_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1324
+original_time_limit = 1200
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生独立时限；original_time_limit 为排程400+退场/尾弹的估计窗口。120帧开场缓冲已含在 time_limit 内；源/卡帧换算与近似见 report.md"
+force_enemy_invulnerable_by_default = false

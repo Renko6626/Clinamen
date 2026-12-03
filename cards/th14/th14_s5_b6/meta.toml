@@ -1,0 +1,13 @@
+title = "Stage 5 Boss Card3 逆弓「天壌夢弓」"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 Boss，BossCard3 符卡；入口 st05bs.ecl.txt::BossCard3"
+source_ref = "st05bs.ecl.txt:819-865; MBossCard3_at st05bs.ecl.txt:1126-1218"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2100
+tags = ["random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0为空壳入场，源timerReset在卡帧120；原作2100帧时限由spell_begin承载。BOUNCE/ACCEL/换色链与反弹次数的近似见 report.md"

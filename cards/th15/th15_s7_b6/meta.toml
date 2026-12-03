@@ -1,0 +1,14 @@
+title = "Extra BossCard3 月「アポロ反射鏡」"
+source = "th15"
+origin = "TH15 v1.00b Extra，BossCard3；入口 st07bs.ecl.txt:1736-1795，依赖 BossCard3_at 1797-1820"
+source_ref = "st07bs.ecl.txt:1736-1795"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["random", "ring", "wall", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源 timerReset 在入口第4帧，setInterrupt 4200；卡帧=120开场缓冲+4204源帧。弹型16映射TH15_STAR_R(608)/色6。反弹由任务弹检测屏幕边（U/L/R，一次），到墙后创建直线激光并消去母弹。Line长度/宽度按公开手册换算，详见 report.md。"
+
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "TH15 Stage 6 三轮幽灵扫列"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 MainSub00 / Phantom02"
+source_ref = "st06.ecl.txt:569-604,1045-1099"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["wall", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+force_enemy_invulnerable_by_default = false
+notes = "练习波次窗口为估计值。保留练习开场120帧及原入口wait120。Phantom02仅被击破时向下发射，存活至敌龄260帧开始向上加速离场。保留圆轨道定点近似和ANIM的-4v退位移，省略出生阶段。"

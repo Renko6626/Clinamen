@@ -37,7 +37,7 @@ async sub sub1_shoot(n: int, interval: int) {
 // Sub1：左侧 x=-224 入场，向右直飞 2.5/frame，边飞边随机散射，出界即删。
 //   bullet_random 总数 c1×c2 = E 3 / N 6 / H 8 / L 10。
 async sub sub1() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);                                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -56,7 +56,7 @@ async sub sub1() {
 //   之后 +74 起以 1.8 继续下落，出界即删。
 //   bullet_circle_aimed 环数 = E 12 / N 24 / H 32 / L 32。
 async sub sub2() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -93,17 +93,17 @@ async sub sub2() {
 async sub wave() {
     wait(120);                                             // 开场缓冲
     // 原文帧 590/610/…/730：x=-32 → -224，y 128→184，每 20 帧一只
-    _ = spawn_enemy(-224.0fx, 128.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 136.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 144.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 152.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 160.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 168.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 176.0fx, 1, 0, 0, 0, sub1()); wait(20);
-    _ = spawn_enemy(-224.0fx, 184.0fx, 1, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 128.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 136.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 144.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 152.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 160.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 168.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 176.0fx, 200, 0, 0, 0, sub1()); wait(20);
+    _ = spawn_enemy(-224.0fx, 184.0fx, 200, 0, 0, 0, sub1()); wait(20);
     // 原文帧 750：x=32 → -160 与 x=352 → 160，y=-48，同时出现
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub2());
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub2());
+    _ = spawn_enemy(-160.0fx, -48.0fx, 900, 0, 0, 0, sub2());
+    _ = spawn_enemy(160.0fx, -48.0fx, 900, 0, 0, 0, sub2());
     loop { wait(1); }
 }
 

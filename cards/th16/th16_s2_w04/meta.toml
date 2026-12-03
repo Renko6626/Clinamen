@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 4 波 三只 GirlD01 交替环"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 道中波次；入口 st02.ecl.txt MainSub03:1013-1028"
+source_ref = "st02.ecl.txt:1013-1028; GirlD01:488-511; GirlD01_at:513-554"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲 + 2400帧源窗口估计；三只D01相隔300帧；源/卡帧关系见 report.md"

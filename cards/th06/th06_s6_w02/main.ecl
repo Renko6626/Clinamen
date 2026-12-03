@@ -21,6 +21,7 @@ async sub oob_guard() {
 async sub sub0() {
     set_invuln(65535);
     set_enemy_flag(ENEMY_NO_BODY, 1);   // enemy_flag_invisible(1) + enemy_flag_interactable(0)（§8）
+    move_to(0, $self_x, -48.0fx, EASE_LINEAR);
     spawn oob_guard();
     for k1 in 0..18 {
         wait(120);
@@ -28,16 +29,17 @@ async sub sub0() {
     die();                              // enemy_delete(0)，帧 2160
 }
 
+// 装饰敌先在弹道范围外生成，首帧主任务设置免伤后归位。
 // 导演：开场缓冲 120 帧；原文四只同点 (160,-48)→x=-32，相隔 10 帧出（timeline 1174/1184/1194/1204）
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-32.0fx, -128.0fx, 900, 0, 0, 0, sub0);
     wait(10);
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-32.0fx, -128.0fx, 900, 0, 0, 0, sub0);
     wait(10);
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-32.0fx, -128.0fx, 900, 0, 0, 0, sub0);
     wait(10);
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, sub0);
+    _ = spawn_enemy(-32.0fx, -128.0fx, 900, 0, 0, 0, sub0);
     loop { wait(1); }
 }
 

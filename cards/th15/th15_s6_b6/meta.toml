@@ -1,0 +1,13 @@
+title = "Stage 6 关底 BossCard3「原始の神霊界」/「現代の神霊界」"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 BossCard3；普通实战中断链 hp/time 入口"
+source_ref = "st06bs.ecl.txt:1207-1289 (entry), 1291-1483 (BossCard3_at/at2/at3/at4/at5)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲后生成源 Boss，由本体开段；源 setInterrupt 窗口 3600，TIME_LIMIT=120+3600+4。难度分支 E/N/H/L 按源掩码保留；L 的 at5 外圈 18、速度 1.8，其余 16/1.4。ANIM 出生退位移 0.8px 保留。差异见 report.md"
+force_enemy_invulnerable_by_default = false

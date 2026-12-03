@@ -1,0 +1,13 @@
+title = "Stage 2 道中第五波 Cir01 F 族"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 MainSub04，Cir01 的 F 族创建"
+source_ref = "st02.ecl.txt:72-130,1208-1227"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2400
+original_time_limit = 2400
+tags = ["aimed", "stream", "random", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无声明时限；2400 为覆盖 15 轮创建、最后一只完整发射与尾弹的局部估计。F 门按已批准击破速度奖励波固定为完整 75 次计划创建。"

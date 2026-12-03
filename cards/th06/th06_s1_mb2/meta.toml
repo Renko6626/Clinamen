@@ -1,3 +1,4 @@
+verified = true
 laser_intent_mix = { follow = 0.3, anchor = 0.3, free = 0.4 }
 title = "月符「ムーンライトレイ」"
 source = "th06"
@@ -10,4 +11,5 @@ original_time_limit = 1320
 tags = ["aimed", "ring", "laser"]
 laser_approx = false
 lower_half_blocked = false
-notes = "中 boss 无敌；Sub9 遗留 shoot_offset(0,-12) 使环与激光原点下移 12；激光逐帧转角 86bam 取整、flags=4 出生特效不模拟。"
+notes = "Sub9 遗留 shoot_offset(0,-12) 使环与激光原点下移 12；激光逐帧转角 86bam 取整、flags=4 出生特效不模拟。 符卡等效 HP 3750，准备保护 120 帧。"
+force_enemy_invulnerable_by_default = false

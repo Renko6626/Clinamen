@@ -1,0 +1,13 @@
+force_enemy_invulnerable_by_default = false
+title = "Stage 1 道中 第3波"
+source = "th18"
+origin = "TH18 v1.00a Stage 1 道中 MainSub02：8×GirlB01、MainSub02b 三轮共24×Red/BlueA01n"
+source_ref = "st01.ecl.txt:1512-1560; st01mbs.ecl.txt:619-716,359-438,786-798,1246-1255"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1620
+original_time_limit = 1500
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲；源t0≈卡帧122，末弹≈1494，尾段约126帧。控制敌(0,0)无敌禁体碰；真实敌保留源16/24判定框与镜像运动。省略出生ANIM、掉落与纯表现。"

@@ -44,7 +44,9 @@ sub sub22(f0: angle) {
 }
 
 // Sub1：子敌。随机出弹口 + 随机相位环弹，6 帧一发 × 12，再等 120 帧退场
-async sub sub1() {
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub1(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
     set_invuln(65535);
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);       // enemy_flag_interactable(0)
@@ -78,9 +80,9 @@ async sub sub1() {
 
 // Sub23：在 boss 当前位置造 2 只 Sub1，间隔 30 帧
 sub sub23() {
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub1);
+    _ = spawn_enemy($self_x, -224.0fx, 1000, 0, 0, 0, sub1($self_y));
     wait(30);
-    _ = spawn_enemy($self_x, $self_y, 1, 0, 0, 0, sub1);
+    _ = spawn_enemy($self_x, -224.0fx, 1000, 0, 0, 0, sub1($self_y));
 }
 
 // move_bounds_set(32, 48, 352, 176) → 我方 (−160, 48)–(160, 176)（mapping §7.3）
@@ -121,7 +123,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
+    set_hurtbox(20.0fx);
     kill_all_enemies(KILL_SILENT);          // enemy_kill_all()
     clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);  // bullet_cancel()
     set_hitbox(13.33fx);                    // enemy_set_hitbox(40, 56, 32) → min(40,56)/3
@@ -132,6 +135,6 @@ async sub boss_main() {
 
 sub main() {
     // 原文 Sub21 move_position(192.0f, 128.0f) → 我方 (0, 128)
-    _ = spawn_enemy(0.0fx, 128.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 128.0fx, 7000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

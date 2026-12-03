@@ -1,0 +1,14 @@
+title = "TH15 Extra 道中 第 8 波 GirlD03 八只对称编队"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 道中波次 MainSub06（源 O 位，仅 rank4）"
+source_ref = "st07.ecl.txt:1253-1272（GirlD03 767-793、GirlD03_at 795-818）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["ring", "spiral", "dense", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2100 为本波排程+尾弹的合成窗口估计，time_limit=120+2100+4。源/卡帧、出生 ANIM 退位移合成与 spawn 首跑偏移见 report.md"
+
+force_enemy_invulnerable_by_default = false

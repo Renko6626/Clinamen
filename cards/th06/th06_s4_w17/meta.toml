@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 17 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 7380（Sub11 单只旋转米弹环 + Sub17 双只自机狙环），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 420
 tags = ["aimed", "ring", "spiral"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub11 旋转环每 8 帧转 ±13.85°（±2521bam）；Sub17 双环 50 帧一轮、%F1 未赋值按 0。小怪无敌；flags 0x4 出生特效不模拟。"
+notes = "Sub11 旋转环每 8 帧转 ±13.85°（±2521bam）；Sub17 双环 50 帧一轮、%F1 未赋值按 0。flags 0x4 出生特效不模拟。"
+force_enemy_invulnerable_by_default = false

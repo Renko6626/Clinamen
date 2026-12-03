@@ -1,0 +1,13 @@
+title = "Stage 6 第五符 距离迟滞"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 Boss5 / BossCard5"
+source_ref = "st06bs.ecl.txt:612-664,1418-1577"
+ranks = [0, 3]
+marks = [0]
+time_limit = 4204
+original_time_limit = 3600
+tags = ["ring", "mixed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "完整迟滞标记弹合成；999按已核TH14效果进入自机角。完整wrapper180单独计时；不延长源发射。"
+force_enemy_invulnerable_by_default = false

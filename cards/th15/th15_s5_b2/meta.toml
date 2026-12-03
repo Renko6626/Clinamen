@@ -1,0 +1,13 @@
+title = "獄符「ヘルエクリプス」／獄符「地獄の蝕」"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 BossCard1"
+source_ref = "st05bs.ecl.txt:571-816"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1926
+original_time_limit = 1800
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "funcSet2 approximated with mark-0-only per-bullet xform distance checks; moon coordinates shared at 1/64px precision. Cancellation retires at cleanup."

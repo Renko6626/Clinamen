@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 2 波"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4，道中 MainSub01 首组；Cir01 S:68-139"
+source_ref = "st04.ecl.txt:867-879,68-139"
+ranks = [0, 3]
+marks = [0]
+time_limit = 720
+original_time_limit = 360
+tags = ["random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳 + MainSub01 首组四对(0/40/80/120) + 240帧尾部估计；ABS 80帧减速与 REL 椭圆按逐帧位置表达。差异见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 6 中Boss 第2非符"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 midboss non-spell 2; MBoss2 (st06mbs.ecl.txt:141-193), firing loop MBoss2_at:195-250"
+source_ref = "st06mbs.ecl.txt:141-193"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2100
+tags = ["ring", "random", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Source t0 = card frame 120 (plus one startup frame). Native slot-0 timeout 2100; 2400-frame window gives tail. Per-volley count 12/30/36/48 by rank; see report.md."
+force_enemy_invulnerable_by_default = false

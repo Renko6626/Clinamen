@@ -1,0 +1,13 @@
+title = "Stage 4 道中 幽灵编队"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 道中 MainSub04 幽灵编队（Phantom01）"
+source_ref = "st04.ecl.txt:947-1002,1057-1156"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1700
+original_time_limit = 1580
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无超时；1700=120帧缓冲+源段640+尾弹估计。入口/时序与已接受差异见 report.md"

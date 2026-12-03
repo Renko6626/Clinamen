@@ -1,0 +1,13 @@
+title = "Stage 5 中Boss 第 1 攻击"
+source = "th16"
+origin = "TH16 v1.00a Stage 5，中Boss MBoss1；st05mbs.ecl.txt:40-72"
+source_ref = "st05mbs.ecl.txt:40-72"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1504
+original_time_limit = 1380
+tags = ["ring", "spiral", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧与异步启动偏移、etDist(0)例外见 report.md"
+force_enemy_invulnerable_by_default = false

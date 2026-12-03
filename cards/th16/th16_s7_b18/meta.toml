@@ -1,0 +1,13 @@
+title = "Extra 最终Boss 符卡「アナーキーバレットヘル」"
+source = "th16"
+origin = "TH16 v1.00a Extra，关底最终符卡；Boss10 转场 + BossCard10 及其四个发射 sub"
+source_ref = "st07bs.ecl.txt:142-191,957-1020（依赖 1022-1151）"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 9304
+original_time_limit = 9000
+tags = ["ring", "spiral", "wall", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=120外壳缓冲+180源Boss10等待+9000源计时窗口+4启动余量；源窗口见report.md"

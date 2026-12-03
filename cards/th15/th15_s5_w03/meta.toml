@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 3 波"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中；5只GirlD01与MainSub02b并行刷GirlA03对"
+source_ref = "st05.ecl.txt:1487-1502 (MainSub02); 1504-1526 (MainSub02b); 262-330 (GirlA03); 872-923 (GirlD01)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 1320
+tags = ["aimed", "laser", "stream", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0=MainSub02排程起点，壳前120帧缓冲；原作无时限，1320为入口到return的排程跨度。激光为恒宽近似（expand并入active）；源LASER速度8/附加浮点512在规则书中未定义映射，按静止光束实现。详见report.md"

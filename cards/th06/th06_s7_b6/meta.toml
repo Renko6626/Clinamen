@@ -1,5 +1,7 @@
+verified = true
 title = "禁忌「フォーオブアカインド」"
 source = "th06"
+force_enemy_invulnerable_by_default = false
 origin = "东方红魔乡 Stage 7(Extra) boss 芙兰朵露 符卡 3 禁忌「フォーオブアカインド」（Sub49→Sub50→Sub51 + Sub52/53/54 三只分身），原作时限 3900"
 source_ref = "ecldata7.ecl.txt:1320-1326, 1328-1344, 1346-1386, 1388-1427, 1429-1468, 1470-1509"
 ranks = [4, 4]

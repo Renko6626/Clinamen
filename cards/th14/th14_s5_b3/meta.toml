@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 非符 第3段"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 Boss，非符第3段（st05bs.ecl.txt::Boss2）；入口锚点与边界见任务单"
+source_ref = "st05bs.ecl.txt:186-243"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2100
+tags = ["ring", "random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0开段，120帧开场后由(0,144)入场；源T0为本段timerReset，2100后停止发射，余下约500帧留给尾弹。源/卡关系与省略项见 report.md"

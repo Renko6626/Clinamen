@@ -160,13 +160,14 @@ async sub pattern() {
 
 async sub boss_main() {
     set_hitbox(18.67fx);   // 段外继承：boss 初始化 Sub21 (56,56,32) → §6.1b
-    set_invuln(65535);
+    set_hurtbox(28.0fx);
+    set_invuln(180);
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 15000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

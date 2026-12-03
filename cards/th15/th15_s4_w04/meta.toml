@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 4 波 镜像激光扇"
+source = "th15"
+origin = "TH15 v1.00b Stage 4，道中 MainSub01:960-1012 末三组镜像激光扇；ECir01:105-139 / ECir01_at:141-175"
+source_ref = "st04.ecl.txt:960-1012"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1424
+original_time_limit = 1300
+tags = ["laser", "aimed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无独立时限，1300为三组排程(450)+激光发射/运动/尾部(约850)的准备估计，不是原作硬时限；卡内120帧开场缓冲后源攻击开始。激光按Line恒宽近似：判定段0.1L-0.9L、w=16->宽8；源线长由0长到128后再平移，本卡在源累计128px后以全长杆沿射线外移并保留WAIT60/ACCEL120(0.1)速度曲线，初期生长段以全长杆近似。详见 report.md"

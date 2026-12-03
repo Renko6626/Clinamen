@@ -55,6 +55,7 @@ async sub pattern() {
     var f2: int = 0;                // $F2（BAM 累加器），每发 ±4096
     move_to(120, 0.0fx, 96.0fx, 2); // Sub34 move_position_time_decelerate(120, 192, 96)
     wait(120);                      // Sub34 +120 ret → Sub35
+    set_invuln(0);
     loop {                          // Sub35_60
         var n: int = wave + 8;      // H：$I2 = $I7 + 8
         if rank >= RANK_LUNATIC { n = wave + 13; }   // L：$I2 = $I7 + 13
@@ -84,6 +85,7 @@ async sub pattern() {
 
 async sub boss_main() {
     set_invuln(65535);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);             // Sub42 enemy_set_hitbox(48, 56, 32) → min(48,56)/3
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -91,6 +93,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 11250, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 12 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 4858–4988（Sub6 七对镜像，共 14 只），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 500
 tags = ["curve"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub6 原文无发弹指令（shoot_interval_delayed(0)），只有 14 只镜像小怪曲线飞过；小怪无敌（D8）。"
+notes = "Sub6 原文无发弹指令（shoot_interval_delayed(0)），只有 14 只镜像小怪曲线飞过。"
+force_enemy_invulnerable_by_default = false

@@ -1,3 +1,5 @@
+verified = true
+force_enemy_invulnerable_by_default = false
 title = "Stage 2 道中 第 3 波"
 source = "th06"
 origin = "东方红魔乡 Stage 2 道中，timeline 帧 1250–1506（Sub6 横扫编队 + 随机 Sub0–Sub4 散兵），E–L 四档"
@@ -9,4 +11,4 @@ original_time_limit = 676
 tags = ["aimed", "ring", "stream", "curve"]
 laser_approx = false
 lower_half_blocked = false
-notes = "E 档整波无弹（原文 E 无 bullet_*）；N/H 只有 Sub0/2/4 发 4 向 offset 环，Sub1/3、Sub6 仅 Lunatic 发弹；小怪无敌（D8）。"
+notes = "E 档整波无弹（原文 E 无 bullet_*）；N/H 只有 Sub0/2/4 发 4 向 offset 环，Sub1/3、Sub6 仅 Lunatic 发弹；Sub0/2/4 击破后一帧发米弹反击。"

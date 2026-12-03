@@ -1,0 +1,13 @@
+title = "TH16 Extra 最终Boss 第5非符"
+source = "th16"
+origin = "TH16 v1.00a Extra Stage，Boss5（第5非符）；入口与依赖见任务单"
+source_ref = "st07bs.ecl.txt:477-559"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["aimed", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=120外壳缓冲+源段4200(+4启动余量)；源$I0=50/100交替、两组±8°反转螺旋。moveRandRel(413)的TH16选择规则在规则书中标为部分，按movement.md的moveRand口径实现。ANIM出生退位移保留、动画省略。差异见report.md。"
+force_enemy_invulnerable_by_default = false

@@ -90,7 +90,7 @@ async sub sub11_shot() {
 
 // 小怪主任务：move_velocity(0, 2.5) 水平穿越场地。镜像只取反水平速度（mapping §6.1），弹角度不镜像。
 async sub sub1(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     spawn sub1_shot();
@@ -101,7 +101,7 @@ async sub sub1(mirror: int) {
 }
 
 async sub sub9(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     spawn sub9_shot();
@@ -112,7 +112,7 @@ async sub sub9(mirror: int) {
 }
 
 async sub sub10(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     spawn sub10_shot();
@@ -123,7 +123,7 @@ async sub sub10(mirror: int) {
 }
 
 async sub sub11(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     spawn sub11_shot();
@@ -135,37 +135,37 @@ async sub sub11(mirror: int) {
 
 // 一个 16 只的组（原文每 15 帧一只；Sub1/9/10/11 循环）。x 已按注释换算（x−192），mirror 只影响速度。
 sub group_w08() {
-    _ = spawn_enemy(224.0fx, 80.0fx, 1, 0, 0, 0, sub1(1));
+    _ = spawn_enemy(224.0fx, 80.0fx, 150, 0, 0, 0, sub1(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0));
+    _ = spawn_enemy(-224.0fx, 96.0fx, 150, 0, 0, 0, sub9(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 64.0fx, 1, 0, 0, 0, sub10(1));
+    _ = spawn_enemy(224.0fx, 64.0fx, 150, 0, 0, 0, sub10(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 64.0fx, 1, 0, 0, 0, sub11(0));
+    _ = spawn_enemy(-224.0fx, 64.0fx, 150, 0, 0, 0, sub11(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 96.0fx, 1, 0, 0, 0, sub9(1));
+    _ = spawn_enemy(224.0fx, 96.0fx, 150, 0, 0, 0, sub9(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 64.0fx, 1, 0, 0, 0, sub10(0));
+    _ = spawn_enemy(-224.0fx, 64.0fx, 150, 0, 0, 0, sub10(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 96.0fx, 1, 0, 0, 0, sub11(1));
+    _ = spawn_enemy(224.0fx, 96.0fx, 150, 0, 0, 0, sub11(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 64.0fx, 1, 0, 0, 0, sub1(0));
+    _ = spawn_enemy(-224.0fx, 64.0fx, 150, 0, 0, 0, sub1(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 64.0fx, 1, 0, 0, 0, sub1(1));
+    _ = spawn_enemy(224.0fx, 64.0fx, 150, 0, 0, 0, sub1(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub11(0));
+    _ = spawn_enemy(-224.0fx, 96.0fx, 150, 0, 0, 0, sub11(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 72.0fx, 1, 0, 0, 0, sub9(1));
+    _ = spawn_enemy(224.0fx, 72.0fx, 150, 0, 0, 0, sub9(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 80.0fx, 1, 0, 0, 0, sub10(0));
+    _ = spawn_enemy(-224.0fx, 80.0fx, 150, 0, 0, 0, sub10(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 32.0fx, 1, 0, 0, 0, sub9(1));
+    _ = spawn_enemy(224.0fx, 32.0fx, 150, 0, 0, 0, sub9(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 80.0fx, 1, 0, 0, 0, sub1(0));
+    _ = spawn_enemy(-224.0fx, 80.0fx, 150, 0, 0, 0, sub1(0));
     wait(15);
-    _ = spawn_enemy(224.0fx, 64.0fx, 1, 0, 0, 0, sub11(1));
+    _ = spawn_enemy(224.0fx, 64.0fx, 150, 0, 0, 0, sub11(1));
     wait(15);
-    _ = spawn_enemy(-224.0fx, 128.0fx, 1, 0, 0, 0, sub10(0));
+    _ = spawn_enemy(-224.0fx, 128.0fx, 150, 0, 0, 0, sub10(0));
 }
 
 // 导演任务：原文第一只在帧 5049，卡帧 = 120（开场缓冲）+ (原文帧 − 5049)。

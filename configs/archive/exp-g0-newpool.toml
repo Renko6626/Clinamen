@@ -17,6 +17,9 @@ ckpt_every = 100
 eval_every = 200
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
+card_filter = { sources = ["th06"] }
 num_envs = 4096
 threads = 63           # scripts/run-exp.sh 会按机器改写（EPYC 7742 → 32）
 

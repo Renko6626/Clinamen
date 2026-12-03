@@ -1,0 +1,13 @@
+title = "Stage 3 关底 第6攻击 夢符「ドリームキャッチャー」"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 BossCard3 符卡；入口与依赖见 task/source"
+source_ref = "st03bs.ecl.txt:1230-1450"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["laser", "spiral", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "首字面量 TIME_LIMIT=3124=120开场+3000窗口+4启动；激光沿射线恒宽近似、漂移0.3px/帧，见 report.md"
+force_enemy_invulnerable_by_default = false

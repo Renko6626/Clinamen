@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 3 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中；MainFront:832-833 同帧启动 MainSub01/MainSub01b"
+source_ref = "st01.ecl.txt:958-982"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1924
+original_time_limit = 1800
+tags = ["aimed", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "单卡排程与尾弹准备估计 1800 帧，加 120 帧开场缓冲与 4 帧启动余量；源无硬时限。源/卡帧换算与近似见 report.md"

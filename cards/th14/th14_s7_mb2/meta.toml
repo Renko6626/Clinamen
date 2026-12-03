@@ -1,0 +1,13 @@
+title = "Extra 中Boss 第2组合 弦楽「嵐のアンサンブル」"
+source = "th14"
+origin = "TH14 v1.00b Extra，st07mbs.ecl MBoss2/MBoss2B（第2组合 spellEx108）；入口与依赖见任务单"
+source_ref = "st07mbs.ecl.txt:252-324 (MBoss2/MBoss2B); 464-561 (MBossCard2/2B/_at)"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2944
+original_time_limit = 2400
+tags = ["random", "curve", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系与已接受差异见 report.md；主侧卡内2400帧、副侧沿wrapper 2400帧，GI0>=2屏障结束"

@@ -1,0 +1,13 @@
+title = "Stage 7 道中 第 12 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 7（Extra），道中 MainSub07 A组4轮 GirlA01 左右各8"
+source_ref = "st07.ecl.txt:939-961; deps GirlA01:159-167, GirlA01_at:169-184, GirlA01_at2:186-205"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2524
+original_time_limit = 2085
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2085为入口起末次源发射计划（末出生1095+990），2524=120开场+2400估计窗口+4。源/卡帧与差异见report.md。"

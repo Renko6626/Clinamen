@@ -1,0 +1,13 @@
+title = "Stage 7 Extra Boss 非符 5"
+source = "th18"
+origin = "TH18 v1.00a Stage 7 Extra，Boss3 非符；入口 st07bs.ecl.txt:317-375，依赖 Boss3_at:377-402"
+source_ref = "st07bs.ecl.txt:317-402"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3780
+original_time_limit = 3600
+tags = ["ring", "spiral", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源活动槽0超时3600帧；120帧外壳缓冲+源内wait(120)/wait(60)，首弹约源t=181；TIME_LIMIT=3780含约58帧尾余。省略前段清弹/奖励/表现/中断交接；Boss3_at两路反向环及EX链保留，出生退位移32-4v。详见report.md"

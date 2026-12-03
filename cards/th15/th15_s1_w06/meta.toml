@@ -1,0 +1,13 @@
+title = "Stage 1 道中 中Boss后 GirlC01 奖励编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中，中Boss后奖励编队（17只GirlC01）；入口 st01.ecl.txt MainSub04"
+source_ref = "st01.ecl.txt:1016-1045; GirlC01 415-438; GirlC01_at 440-495"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 1724
+tags = ["random", "stream", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原作时限字段；1724为源段估计（最后出生1280+GirlC01_at最长444），2524=120缓冲+2400排程/退场/尾弹估计+4。卡帧120对应MainSub04入口帧0；F门、-9905门控、掉落与纯表现已删。发弹偏移量等细节见 report.md。"

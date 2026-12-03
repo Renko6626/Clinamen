@@ -1,0 +1,13 @@
+title = "TH14 四面B 关底 非符 BossB2"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 route B (BossB) 关底非符；入口 st04bs2.ecl.txt:138-191，波次 helper BossB2_at:193-224"
+source_ref = "st04bs2.ecl.txt:138-191"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3324
+original_time_limit = 2700
+tags = ["ring", "random", "fast", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧：卡帧120起源T0(timerReset)，源内wait(120)后首波；原生槽0超时2700帧即停发射、不接BossBCard2；窗口3200=2700+500尾弹，TIME_LIMIT=120+3200+4。已省略掉落/anm/音效/血条/记账与外部清场；出生ANIM 4*velocity并入sh_dist(32-1.6=30.4)。详见 report.md"
+force_enemy_invulnerable_by_default = false

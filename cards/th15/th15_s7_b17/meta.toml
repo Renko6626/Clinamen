@@ -1,0 +1,14 @@
+title = "Extra 关底 第17攻击「トリニタリアンラプソディ」"
+source = "th15"
+origin = "TH15 v1.00b Extra (stage 7) Boss9 -> BossCard9; spell id 117"
+source_ref = "st07bs.ecl.txt:1271-1321, 2508-2615, 2657-2757"
+ranks = [4, 4]
+marks = [0]
+time_limit = 5684
+original_time_limit = 5400
+tags = ["random", "ring", "aimed", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "source frame 0 = Boss9 entry at card ~124; BossCard9's timerReset at card ~284; 5684 = 120 opening + 160 wrapper wait + 5400 spell + 4 slack. Birth ANIM retreat, EX WAIT/VELTIME/DELETE and README-approved omissions are documented in report.md and next to the code."
+
+force_enemy_invulnerable_by_default = false

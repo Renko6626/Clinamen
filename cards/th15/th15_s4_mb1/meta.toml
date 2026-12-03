@@ -1,0 +1,13 @@
+title = "Stage 4 中Boss 第1非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 中Boss MBoss1；入口与依赖见任务单"
+source_ref = "st04mbs.ecl.txt:38-58 (MBoss1); deps 60-131, 201-359; default.ecl.txt:186-198"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1924
+original_time_limit = 1800
+tags = ["spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡0=外壳起点；首波在卡224=源100，故源帧≈卡帧-124；MBoss1在源40进入，公共100帧入场移动保留。源/卡帧关系、近似与缺口见report.md"

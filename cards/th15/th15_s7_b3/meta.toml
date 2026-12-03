@@ -1,0 +1,14 @@
+title = "Stage 7 Extra 关底 第3非符"
+source = "th15"
+origin = "TH15 v1.00b Extra st07bs.ecl.txt Boss2（原行 194-262），rank4"
+source_ref = "st07bs.ecl.txt:194-262; deps st07bs.ecl.txt:264-333; entry st07bs.ecl.txt:8-39"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["random", "ring", "dense", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 t0 为 Boss2 首跑；卡帧 120 缓冲后出生于(0,128)，实测首跑卡帧 124。3600 为 timerReset(src:212) 后 setInterrupt(src:233) 超时；TIME_LIMIT=120+3600+4，实测 PHASE_ENDED@3727。"
+
+force_enemy_invulnerable_by_default = false

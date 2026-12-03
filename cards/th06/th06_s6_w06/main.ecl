@@ -17,7 +17,7 @@ async sub oob_guard() {
 
 // Sub5：从场外水平飞入 → +40 一发整周自机狙环弹 → 随机 [45°,135°) 方向 1.8 速飞出
 async sub sub5(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -54,20 +54,20 @@ async sub sub5(mirror: int) {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 1973)，每 20 帧一对
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-224.0fx, 92.0fx, 1, 0, 0, 0, sub5(0));   // 1973
-    _ = spawn_enemy(224.0fx, 92.0fx, 1, 0, 0, 0, sub5(1));
+    _ = spawn_enemy(-224.0fx, 92.0fx, 500, 0, 0, 0, sub5(0));   // 1973
+    _ = spawn_enemy(224.0fx, 92.0fx, 500, 0, 0, 0, sub5(1));
     wait(20);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, sub5(0));  // 1993
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, sub5(1));
+    _ = spawn_enemy(-224.0fx, 192.0fx, 500, 0, 0, 0, sub5(0));  // 1993
+    _ = spawn_enemy(224.0fx, 192.0fx, 500, 0, 0, 0, sub5(1));
     wait(20);
-    _ = spawn_enemy(-224.0fx, 128.0fx, 1, 0, 0, 0, sub5(0));  // 2013
-    _ = spawn_enemy(224.0fx, 128.0fx, 1, 0, 0, 0, sub5(1));
+    _ = spawn_enemy(-224.0fx, 128.0fx, 500, 0, 0, 0, sub5(0));  // 2013
+    _ = spawn_enemy(224.0fx, 128.0fx, 500, 0, 0, 0, sub5(1));
     wait(20);
-    _ = spawn_enemy(-224.0fx, 64.0fx, 1, 0, 0, 0, sub5(0));   // 2033
-    _ = spawn_enemy(224.0fx, 64.0fx, 1, 0, 0, 0, sub5(1));
+    _ = spawn_enemy(-224.0fx, 64.0fx, 500, 0, 0, 0, sub5(0));   // 2033
+    _ = spawn_enemy(224.0fx, 64.0fx, 500, 0, 0, 0, sub5(1));
     wait(20);
-    _ = spawn_enemy(-224.0fx, 48.0fx, 1, 0, 0, 0, sub5(0));   // 2053
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub5(1));
+    _ = spawn_enemy(-224.0fx, 48.0fx, 500, 0, 0, 0, sub5(0));   // 2053
+    _ = spawn_enemy(224.0fx, 48.0fx, 500, 0, 0, 0, sub5(1));
     loop { wait(1); }
 }
 

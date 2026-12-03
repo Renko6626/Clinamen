@@ -1,5 +1,7 @@
+verified = true
 title = "秘弾「そして誰もいなくなるか？」"
 source = "th06"
+force_enemy_invulnerable_by_default = false
 origin = "东方红魔乡 Stage 7(Extra) boss 芙兰朵露 符卡 秘弾「そして誰もいなくなるか？」（Sub81/Sub82/Sub83/Sub84 + Sub85–Sub90 小怪），ENHL 全档"
 source_ref = "ecldata7.ecl.txt:2446-2486, 2488-2494, 2496-2519, 2521-2568, 2967-2993, 2570-2650, 2652-2728, 2730-2806, 2808-2885, 2887-2965"
 ranks = [4, 4]

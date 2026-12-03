@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 2 波（GirlA02 镜像对 7 轮）"
+source = "th18"
+origin = "TH18 v1.00a Stage 6，道中第 2 波（MainSub01）"
+source_ref = "st06.ecl.txt:1233-1247 (MainSub01), 447-517 (GirlA02/GirlA02_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1400
+original_time_limit = 1280
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳后保留7轮镜像对；源段估计1280帧（末对约1222离场，弹约1237清空，尾部约43）。详见report.md。"
+force_enemy_invulnerable_by_default = false

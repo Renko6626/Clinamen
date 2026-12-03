@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 第5符卡 裏春「エイプリルウィザード」"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 boss BossCard5（spell 86）；原文 st06bs.ecl.txt:1411-1487"
+source_ref = "st06bs.ecl.txt:1411-1487（依赖 BossCard5_at 1489-1546、BossCard5_at2 1548-1572）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["random", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡：120帧外壳缓冲+4帧入口准备+3600源窗口；入场移动(0,128)->(0,192) 60帧二次减速；源$I0/%F0在本卡无消费者；SETSPRITE在目标只换图、半径仍为rice(2.4)；详见report.md"
+force_enemy_invulnerable_by_default = false

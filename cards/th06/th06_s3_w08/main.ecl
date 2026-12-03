@@ -29,8 +29,8 @@ async sub oob_guard() {
 // （角度 [-180°,0)、速度 [0.3,2.0)，E/N/H/L 弹数 8/14/20/22），随后以 1.5 随机角逃离。
 // 镜像 Sub8 的 move_velocity(90°) 不变；随机逃离角镜像后分布同区间。
 async sub sub8(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);                        // enemy_set_hitbox(28,28,32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     var n: int = 8;                            // !E bullet_random(3,15,8,…)
@@ -93,8 +93,8 @@ async sub autofire_circle() {
 // 初角 ∓60°，+30→+90 以 ±2°/帧 转 120°，之后直飞。E/N 没有任何发弹指令（`!HL`/`!H`/`!L` 粘滞）：
 // 一颗弹都不发。
 async sub attacker(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     if rank == RANK_HARD { spawn autofire_fan(); }
@@ -117,69 +117,69 @@ async sub attacker(mirror: int) {
 async sub wave() {
     wait(120);
     // 3898：Sub8 双翼（x 64/320 → -128/128）
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(-128.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(128.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     wait(30);
     // 3928：Sub8 双翼（x 128/256 → -64/64）
-    _ = spawn_enemy(-64.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(64.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(-64.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(64.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     wait(30);
     // 3958：Sub8 双翼（x 192/192 → 0/0）
-    _ = spawn_enemy(0.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(0.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(0.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(0.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     wait(4);
     // 3962–4062：Sub2/Sub3 从左右两侧交替，每 4 帧一只，共 26 只（mirror 只影响水平速度）
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 3962 Sub2 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 3962 Sub2 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 3966 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 3966 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 3970 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 3970 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 3974 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 3974 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 3978 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 3978 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 3982 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 3982 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 3986 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 3986 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 3990 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 3990 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 3994 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 3994 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 3998 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 3998 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4002 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4002 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4006 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4006 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4010 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4010 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4014 Sub2 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4014 Sub2 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4018 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4018 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4022 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4022 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4026 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4026 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4030 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4030 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4034 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4034 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4038 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4038 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4042 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4042 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4046 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4046 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4050 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4050 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4054 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4054 Sub3 mirror
     wait(4);
-    _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, attacker(0));   // 4058 Sub2
+    _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, attacker(0));   // 4058 Sub2
     wait(4);
-    _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, attacker(1));    // 4062 Sub3 mirror
+    _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, attacker(1));    // 4062 Sub3 mirror
     loop { wait(1); }
 }
 

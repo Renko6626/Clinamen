@@ -1,0 +1,13 @@
+title = "Extra 道中 第 2 波 GirlA02 双侧编队"
+source = "th16"
+origin = "TH16 v1.00a Extra 道中波次；st07.ecl.txt MainSub01 1174-1187，子敌 GirlA02/GirlA02F/GirlA02_at"
+source_ref = "st07.ecl.txt:1174-1187"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1324
+original_time_limit = 1200
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口1200帧按完整排程(800帧内40轮左右各一)加敌退场与尾弹估计；源/卡帧关系与镜像处理见report.md"
+force_enemy_invulnerable_by_default = false

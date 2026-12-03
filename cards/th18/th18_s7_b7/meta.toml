@@ -1,0 +1,13 @@
+title = "TH18 Extra Stage 7 Boss4 nonspell"
+source = "th18"
+origin = "TH18 v1.00a Extra Stage 7, Boss4 non-spell; independent (0,128) scene"
+source_ref = "st07bs.ecl.txt:404-463, st07bs.ecl.txt:465-490; default.ecl.txt:2-14"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3780
+original_time_limit = 3600
+tags = ["ring", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Source slot0 timeout 3600; 120-frame opening buffer plus 60-frame tail. Spawn-next-frame offsets put the real boss ~3 frames after phase start; see report.md."

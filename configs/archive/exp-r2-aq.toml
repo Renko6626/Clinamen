@@ -11,6 +11,9 @@ ckpt_every = 100
 eval_every = 250
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
+card_filter = { sources = ["th06"] }
 num_envs = 4096
 threads = 0
 

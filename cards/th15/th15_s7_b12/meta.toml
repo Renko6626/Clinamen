@@ -1,0 +1,14 @@
+title = "Extra 关底 BossCard6 地球「地獄に降る雨」"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 关底 BossCard6；rank4 (!O)"
+source_ref = "st07bs.ecl.txt:2096-2157; dependencies 2159-2211 (BossCard6_at), 2213-2233 (BossCard6_at2)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["aimed", "ring", "random", "laser"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧=源timerReset帧+120；EX LASER按恒宽下落线近似，详见 report.md"
+
+force_enemy_invulnerable_by_default = false

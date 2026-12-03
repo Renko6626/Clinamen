@@ -1,0 +1,14 @@
+title = "Stage 7 Extra 道中 第 11 波（GirlD04 第三编队）"
+source = "th15"
+origin = "TH15 v1.00b Stage 7 Extra，道中 GirlD04 第三编队；入口见任务单 st07.ecl.txt:1298-1301"
+source_ref = "st07.ecl.txt:1298-1301; deps 820-844,861-897"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2824
+original_time_limit = 2700
+tags = ["ring", "random", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Extra 取 !O→rank4；无原作硬时限，2700 为排程/运动/尾弹估计窗口，TIME_LIMIT=120+2700+4；出生动画、死亡掉落、章节/ENM_CNT 门控省略；ANIM 退位移折入 sh_dist(16=24-4*2.0)；异步发弹任务首跑晚1帧"
+
+force_enemy_invulnerable_by_default = false

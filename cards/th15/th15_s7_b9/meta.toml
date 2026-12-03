@@ -1,0 +1,14 @@
+title = "TH15 Extra 关底 Boss5 非符"
+source = "th15"
+origin = "TH15 v1.00b Extra，关底 Boss5 非符；入口 st07bs.ecl.txt Boss5"
+source_ref = "st07bs.ecl.txt:654-726; st07bs2.ecl.txt:108-129; default.ecl.txt:37-49"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=phase_begin，+120为源Boss5入口；源timerReset窗口4200帧。BossB5闭包以第二只无敌敌表达；出生ANIM退位移保留；差异见 report.md"
+
+force_enemy_invulnerable_by_default = false

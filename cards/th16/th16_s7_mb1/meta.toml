@@ -1,0 +1,13 @@
+title = "Stage 7 Extra 中Boss符卡1 鼓舞「パワフルチアーズ」"
+source = "th16"
+origin = "TH16 v1.00a Stage 7 Extra (rank 4), dual midboss; entries st07mbs.ecl.txt MBossCard1 and st07mbs2.ecl.txt MBossBCard1"
+source_ref = "st07mbs.ecl.txt:156-193; st07mbs2.ecl.txt:145-179"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Source card timer 3000 frames from card entry; card target starts after 120-frame opening buffer, TIME_LIMIT=120+3000+4. Extra source mask O implemented as target rank 4. Two true bosses at (80,128)/(-80,128), hurtbox 24/hitbox 20; MBoss runs the ECir00 spawner, MBossB idles. See report.md for omitted presentation/interrupt details."
+force_enemy_invulnerable_by_default = false

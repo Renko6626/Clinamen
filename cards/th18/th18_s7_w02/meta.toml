@@ -1,0 +1,13 @@
+title = "TH18 Extra 道中 第2波 Cir00 四组编队"
+source = "th18"
+origin = "TH18 v1.00a Extra (stage07) 道中波次；入口见任务单"
+source_ref = "st07.ecl.txt:1173-1216 (依赖 Cir00:8-29, Cir00_at:31-51)"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1580
+original_time_limit = 1400
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲 + 460帧四组排程(最晚出生446)；每只Cir00保留moveVelTime往返与350帧五轮环形弹。源/卡帧关系与已接受差异见 report.md"

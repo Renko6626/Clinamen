@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 3 波 蓝红 Phantom 双列 + C02"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 道中；MainSub02 两组 9×Phantom 双列，排程末段 async 追加两只 GirlC02"
+source_ref = "st02.ecl.txt:962-1003"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2924
+original_time_limit = 2800
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、按源内部分支恢复的难度参数与已接受差异见 report.md"

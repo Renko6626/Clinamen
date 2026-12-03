@@ -1,0 +1,13 @@
+title = "Extra 关底 Boss 第 17 攻击（「ブルーレディショー」）"
+source = "th14"
+origin = "TH14 v1.00b Extra 关底 Boss9 → BossCard9（spellEx 118）；入口见任务单"
+source_ref = "st07bs.ecl.txt:913-951,2129-2476"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 5044
+original_time_limit = 4500
+tags = ["ring", "spiral", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 Boss9 入口为卡帧0；120 外壳开场 + 120 wrapper wait 后 BossCard9 起算原生 4500；at3 的 4800 帧排程在原生时限处截断，余量用于尾弹。差异见 report.md"

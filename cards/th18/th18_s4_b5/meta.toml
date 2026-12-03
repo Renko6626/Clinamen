@@ -1,0 +1,13 @@
+title = "Stage 4 关底第三非符（Boss3）"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 Boss3 非符；B::Boss3 B:355–515，ranks 0–3"
+source_ref = "st04bs.ecl.txt:355-515"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2522
+original_time_limit = 2400
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、已接受差异与自检见 report.md"

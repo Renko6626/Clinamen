@@ -77,14 +77,15 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(31);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);                   // Sub37 enemy_set_hitbox(56,56,32) → 56/3（mapping §6.1b/§8）
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1800);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // Sub37 move_position_time_decelerate(120, 192, 96) 后停在 (192,96) → 我方 (0,96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 10000, 0, 0, 1, boss_main);   // Sub37 move_position_time_decelerate(120, 192, 96) 后停在 (192,96) → 我方 (0,96)
     loop { wait(600); }
 }

@@ -1,0 +1,13 @@
+title = "TH16 Extra 最终Boss 第6非符"
+source = "th16"
+origin = "TH16 v1.00a Extra（Stage 7）最终Boss 第6非符；入口 Boss6，见任务单"
+source_ref = "st07bs.ecl.txt:594-654（依赖 Boss6_at:656-679）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=外壳启动，源帧0=timerReset(607)；120帧外壳缓冲+源内120/60帧等待；4200帧为setInterrupt(0,3000,4200,\"BossCard6\")中断窗口。moveRand按movement.md配方逐帧限位；出生ANIM a=1的4*speed退位移并入sh_dist；入口清弹/清场/掉落/音效/血条按公共口径省略。差异见report.md"
+force_enemy_invulnerable_by_default = false

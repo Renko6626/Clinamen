@@ -1,0 +1,13 @@
+title = "Stage 6 BossCard4 「震え凍える星」"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 BossCard4 (spell); entry st06bs.ecl.txt:1485-1551"
+source_ref = "st06bs.ecl.txt:1485-1551,1553-1578"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["ring", "random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段计时，开场120帧后开始攻击（源脚本时间94）；环形弹幕按 rank 分支。差异见 report.md"
+force_enemy_invulnerable_by_default = false

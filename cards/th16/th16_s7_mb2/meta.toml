@@ -1,0 +1,13 @@
+title = "Extra 中Boss 第2符 狂舞「クレイジーバックダンス」"
+source = "th16"
+origin = "TH16 v1.00a Stage Extra 双中Boss第2符；MBoss/MBossB 同帧创建并行"
+source_ref = "st07mbs.ecl.txt:293-330; st07mbs2.ecl.txt:235-269; deps st07mbs.ecl.txt:332-429"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["aimed", "random", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+3000帧源段+4。源入口约在卡帧122，源+90开始每30帧生成一对ECir00；见report.md"
+force_enemy_invulnerable_by_default = false

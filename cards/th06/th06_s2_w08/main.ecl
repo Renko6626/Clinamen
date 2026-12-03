@@ -21,8 +21,8 @@ async sub oob_guard() {
 // Sub8 / Sub9 / Sub10 / Sub11：随机 x 出现，move_rand(45°,135°) + speed 5 斜向下穿场，不发弹。
 // 四个 sub 只差 anm_set_main（丢弃），行为完全相同，故合并。
 async sub fairy() {
-    set_invuln(65535);
     spawn oob_guard();
+    set_hurtbox(11.0fx);
     set_hitbox(7.33fx);                               // enemy_set_hitbox(22, 22, 32) → 22/3
     var ang: angle = 45deg + rand(16384) as angle;    // move_rand(0.7853982f, 2.3561945f) = [45°,135°)
     move_vel(0, ang, 5.0fx, 0);                       // move_speed(5.0f)
@@ -31,8 +31,8 @@ async sub fairy() {
 
 // Sub12：垂直下落 60 帧 → 停住 → +70 自机狙扇（按难度分档）→ +130 加速 + 回转 → +190 直飞加速
 async sub shooter() {
-    set_invuln(65535);
     spawn oob_guard();
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                               // enemy_set_hitbox(28, 28, 32) → 28/3
     var ang: angle = 90deg;                           // move_velocity(1.5707964f, 2.0f)
     var spd: fx = 2.0fx;
@@ -75,10 +75,10 @@ async sub wave() {
     wait(120);
     var i: int = 0;
     loop {
-        _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 1, 0, 0, 0, fairy());
+        _ = spawn_enemy((rand(384) - 192) as fx, -32.0fx, 50, 0, 0, 0, fairy());
         if i >= 7 && (i - 7) % 4 == 0 {
             // k = (i−7)/4 = 0..10 → x(TH06) = 352 − 32k → x(卡) = 160 − 32k
-            _ = spawn_enemy((160 - 32 * ((i - 7) / 4)) as fx, -32.0fx, 1, 0, 0, 0, shooter());
+            _ = spawn_enemy((160 - 32 * ((i - 7) / 4)) as fx, -32.0fx, 80, 0, 0, 0, shooter());
         }
         i = i + 1;
         if i >= 48 { break; }

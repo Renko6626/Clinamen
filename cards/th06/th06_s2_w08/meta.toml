@@ -1,3 +1,5 @@
+verified = true
+force_enemy_invulnerable_by_default = false
 title = "Stage 2 道中 第 8 波"
 source = "th06"
 origin = "东方红魔乡 Stage 2 道中，timeline 帧 5123–5593（Sub8/Sub9/Sub10/Sub11/Sub12），E–L 四档"
@@ -9,4 +11,4 @@ original_time_limit = 890
 tags = ["aimed", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub8–Sub11 只随机斜飞不发弹；Sub12 每 40 帧一只、+70 自机狙扇（E3 / N7x2 / H9x3 / L11x5，flags 3 出生冲刺），小怪无敌（D8）。"
+notes = "Sub8–Sub11 只随机斜飞不发弹；Sub12 每 40 帧一只、+70 自机狙扇（E3 / N7x2 / H9x3 / L11x5，flags 3 出生冲刺）。"

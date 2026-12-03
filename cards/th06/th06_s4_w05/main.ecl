@@ -41,7 +41,7 @@ async sub autoshoot(n: int, spread: angle) {
 
 // 原文 Sub3：move_velocity(-60°, 4.2)；+30 角速度 +3.75°/帧；+70 角速度 -7.5°/帧；+150 归零；+10000 删除
 async sub sub3(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                // enemy_set_hitbox(28,28,32) → 28/3
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);  // enemy_flag_collision(0)
@@ -73,9 +73,9 @@ async sub sub3(mirror: int) {
 async sub wave() {
     wait(120);
     for i in 0..7 {
-        _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub3(0));   // enemy_create(-32) → x−192
+        _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub3(0));   // enemy_create(-32) → x−192
         wait(10);
-        _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub3(1));     // enemy_create_mirror(416) → x−192
+        _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub3(1));     // enemy_create_mirror(416) → x−192
         if i < 6 { wait(10); }
     }
     loop { wait(1); }

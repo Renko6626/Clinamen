@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 5 boss 十六夜咲夜 非符 3"
 source = "th06"
 origin = "东方红魔乡 Stage 5 boss 十六夜咲夜 非符 3（Sub43 + Sub44/Sub45 交替随机游走），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 2700
 tags = ["random", "ring", "curve"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌；2560 flags 的左右上反弹用 bounce_arm(7, i0) 近似（f0=-1 保持原速），32px 弹色号按表映射。"
+notes = "2560 flags 的左右上反弹用 bounce_arm(7, i0) 近似（f0=-1 保持原速），32px 弹色号按表映射。"
+force_enemy_invulnerable_by_default = false

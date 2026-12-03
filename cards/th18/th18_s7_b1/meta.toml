@@ -1,0 +1,13 @@
+title = "TH18 Extra Stage 7 Boss 第1非符"
+source = "th18"
+origin = "TH18 v1.00a Extra Stage 7，Boss1 非符；入口 st07bs.ecl.txt::Boss1:128-155"
+source_ref = "st07bs.ecl.txt:128-155,2641-2666"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3780
+original_time_limit = 3600
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源0帧对应卡帧见report.md；120帧为外壳缓冲，3780=120+3600+60尾部。ANIM出生退位移已折入出生点。"

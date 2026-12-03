@@ -1,0 +1,13 @@
+title = "Stage 2 Boss 非符 1（Boss1）"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 关底 Boss 非符；入口 st02bs.ecl.txt::Boss1，普通流程 $SPELL_ID=-1"
+source_ref = "st02bs.ecl.txt:50-112"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral", "random", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0为外部120帧缓冲，源帧0对应卡帧约121（新敌任务次帧首跑）；源 timerReset→2400 帧中断折算 TIME_LIMIT=2524。以固定方向整周环逐波发射，环数/速度/间隔按 rank 分支；moveRand(60,4,speed) 按已核线性降速配方重建，限位 x±140、y96..160。TH15 type5 映射 TH15_BALL2，颜色4；出生 ANIM 的 -4*velocity 位移并入 sh_dist，出生动画/无判定窗口/音效/章节状态按批准口径省略。"
+force_enemy_invulnerable_by_default = false

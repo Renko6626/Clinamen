@@ -94,6 +94,7 @@ async sub pattern() {
     // Sub19：move_position_time_decelerate(120, 192.0f, 144.0f) + +120 ret
     move_to(120, 0.0fx, 144.0fx, 2);
     wait(120);
+    set_invuln(0);
     // Sub20：i0 = rand(2)；0 → Sub21、否则 Sub22；math_int_sub($I0, 1, $I0) 即 i0 = 1 − i0 → 左右交替
     i0 = rand(2);
     loop {
@@ -104,13 +105,14 @@ async sub pattern() {
 
 async sub boss_main() {
     set_hitbox(13.33fx);   // 段外继承：boss 初始化 Sub13 (40,56,32) → §6.1b
-    set_invuln(65535);
+    set_invuln(TIME_LIMIT);  // 前奏结束时由 pattern 解除。
+    set_hurtbox(20.0fx);
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 5325, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

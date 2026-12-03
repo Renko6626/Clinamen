@@ -1,0 +1,13 @@
+title = "Stage 6 关底「掌の純光」"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 BossCard1；符卡78「掌の純光」"
+source_ref = "st06bs.ecl.txt:738-833（依赖 835-907；入口状态 8-34,53）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3424
+original_time_limit = 3300
+tags = ["ring", "laser", "random", "dense"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源/卡帧换算、激光移动与长度/宽度近似见 report.md；自检 checks/check.log、checks/run_rank3.log。"
+force_enemy_invulnerable_by_default = false

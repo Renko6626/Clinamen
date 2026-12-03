@@ -52,8 +52,11 @@ def prepare(args) -> None:
 
     repo = Path.cwd()
     cfg = load_config("configs/exp-density-cnn.toml")
-    import tomllib
-    cfg["env"].update(tomllib.loads(Path("runs/modern-drafts/data.toml").read_text())["env"])
+    cfg["env"].update(
+        card_pool="full",
+        card_filter={"sources": ["th06", "th14", "th15", "th16", "th18", "synthetic"]},
+        eval_splits="eval/splits-laser.toml",
+    )
     cards = configured_cards(cfg["env"])
     destination = args.out / "payload"
     destination.mkdir(parents=True, exist_ok=False)
@@ -69,16 +72,20 @@ def prepare(args) -> None:
         target = destination / "cards" / card.meta["source"] / cid
         target.mkdir(parents=True)
         # Only rewritten target scripts and metadata: no original ECL excerpts or logs.
-        for source in card.path.rglob("*"):
-            if source.is_file() and (source.suffix == ".ecl" or source.name == "meta.toml"):
-                copy = target / source.relative_to(card.path)
-                copy.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, copy)
+        for source in [*card.path.glob("*.ecl"), card.path / "meta.toml"]:
+            if not source.is_file() or source.is_symlink() or source.resolve() != source.absolute():
+                raise ValueError(f"Missing or non-regular card file: {source}")
+            shutil.copy2(source, target / source.name)
         stg_rl.compile_dir(target)
-    (destination / "eval").mkdir()
-    shutil.copy2(cfg["env"]["eval_splits"], destination / cfg["env"]["eval_splits"])
+    for field in ("eval_splits", "shot_profile"):
+        if cfg["env"][field]:
+            source = Path(cfg["env"][field])
+            target = destination / source
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
     specs = load_splits(cfg["env"]["eval_splits"], 1)
-    starts = train_starts(cards, {s.card for s in specs}, cfg["env"]["ranks"])
+    starts = train_starts(cards, {s.card for s in specs}, cfg["env"]["ranks"],
+                          strict_ranks=cfg["env"]["strict_ranks"])
     cfg["env"]["cards_dir"] = "cards"
     # Fixed sampling for a hardware comparison; this is not a learning experiment.
     cfg["curriculum"]["enabled"] = False

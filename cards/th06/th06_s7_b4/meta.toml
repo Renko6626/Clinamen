@@ -1,6 +1,8 @@
+verified = true
 laser_intent_mix = { follow = 0.3, anchor = 0.3, free = 0.4 }
 title = "禁忌「レーヴァテイン」"
 source = "th06"
+force_enemy_invulnerable_by_default = false
 origin = "东方红魔乡 Extra（Stage 7）boss 芙兰朵露 符卡 2「禁忌「レーヴァテイン」」（Sub44–Sub47），仅 Extra"
 source_ref = "ecldata7.ecl.txt:1148-1154, 1156-1175, 1177-1240, 1242-1272"
 ranks = [4, 4]

@@ -6,6 +6,9 @@ ckpt_every = 100
 eval_every = 200       # 评测集 9 卡 × 32 局，一轮约 2 分钟；默认 50 会多出 1 个多小时
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
+card_filter = { sources = ["th06"] }
 num_envs = 4096
 threads = 63           # 4090 / EPYC 255 核实测最快档；换机器先 bash run.sh <本配置> x --bench
 

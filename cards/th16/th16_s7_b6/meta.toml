@@ -1,0 +1,13 @@
+title = "Extra 关底 Boss 第3符 秘儀「弾幕の玉繭」"
+source = "th16"
+origin = "TH16 v1.00a Extra Stage（st07bs）关底 Boss BossCard3；入口与依赖见任务单"
+source_ref = "st07bs.ecl.txt:1371-1422；依赖 BossCard3_at 1424-1452、BossCard3_at2 1454-1480"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["ring", "spiral", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+4200帧源符卡窗口；Boss从(0,128)以60帧二次减速移至(0,224)；at每2帧2发、at2每30帧1发；差异见report.md"
+force_enemy_invulnerable_by_default = false

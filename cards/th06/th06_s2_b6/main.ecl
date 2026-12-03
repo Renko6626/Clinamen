@@ -42,6 +42,7 @@ async sub pattern() {
     wait(60);                                        // Sub39 +60 → call Sub40
     move_to(120, 0.0fx, 96.0fx, 2);                  // Sub40 move_position_time_decelerate(120, 192, 96)
     wait(120);                                       // Sub40 +120 ret
+    set_invuln(0);
     loop {                                           // Sub41_20
         wander(1.2fx, 120);                          // move_rand_in_bounds; move_speed(1.2); move_time_decelerate(120)
         for k in 0..12 {                             // Sub41_92：每 10 帧一发，共 12 发
@@ -61,6 +62,7 @@ async sub pattern() {
 
 async sub boss_main() {
     set_invuln(65535);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                              // Sub21 enemy_set_hitbox(48,56,32) → min/3（§8）
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -68,6 +70,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 10500, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

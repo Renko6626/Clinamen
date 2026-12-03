@@ -1,0 +1,13 @@
+title = "虹光「光風霽月」"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 BossCard4"
+source_ref = "st05bs.ecl.txt:971-1163"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3722
+original_time_limit = 3600
+tags = ["aimed", "ring", "random", "laser"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、激光判定段与已接受差异见report.md"

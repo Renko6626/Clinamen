@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 第4符卡 逆転「リバースヒエラルキー」"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 BossCard4 (spell 80-83)；入口见任务单"
+source_ref = "st05bs.ecl.txt:867-962,964-1054,1056-1103; default.ecl.txt:130-146"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3784
+original_time_limit = 3000
+tags = ["ring", "spiral", "aimed", "mixed", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧120建Boss；源槽0的3000帧自第二timerReset起（卡帧约280..3280）。近似与缺口见 report.md"

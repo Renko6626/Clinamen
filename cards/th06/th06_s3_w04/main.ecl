@@ -42,8 +42,8 @@ async sub sub6_autoshoot(c1: int, s1: fx, a7: angle, interval: int, until: int) 
 // +70 发一轮自机狙扇（E 8 / N 16 / H 24 单层 / L 24×3 层，环玉，速度 1+rand[0,1)）；
 // $F2 = [0,π/2)+π/4，+100 以该角、速度 −1.5 反向漂出（原文 move_velocity(%F2, -1.5f)）。
 async sub sub5() {
-    set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     var ang: angle = 90deg;
@@ -83,8 +83,8 @@ async sub sub5() {
 // 300/190/120/90，+220 停）。+40 起 −256bam/帧转 80 帧，+120 起 +205bam/帧转 100 帧
 // （镜像取反角速度），+220 角速度归零直落。
 async sub sub6(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     var c1: int = 1;
@@ -117,37 +117,37 @@ async sub wave() {
     var rx: fx = 0fx;
     // 1530–1610：Sub5 随机 x∈[0,384) ×5（每 20 帧）
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(6);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(6);
     // 1616–1688：Sub6 左双列 ×7 批（x=64,96 → −128,−96，非镜像）
     for i1 in 0..7 {
-        _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub6(0));
-        _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub6(0));
+        _ = spawn_enemy(-128.0fx, -32.0fx, 30, 0, 0, 0, sub6(0));
+        _ = spawn_enemy(-96.0fx, -32.0fx, 30, 0, 0, 0, sub6(0));
         if i1 < 6 { wait(12); }
     }
     wait(20);                              // 1688 → 1708
     // 1708–1788：Sub5 随机 x ×5（每 20 帧）
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(20);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(20);
     rx = (rand(384) - 192) as fx;
-    _ = spawn_enemy(rx, -32.0fx, 1, 0, 0, 0, sub5()); wait(6);
+    _ = spawn_enemy(rx, -32.0fx, 400, 0, 0, 0, sub5()); wait(6);
     // 1794–1866：Sub6 右镜像双列 ×7 批（x=320,288 → 128,96，invertX）
     for i2 in 0..7 {
-        _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub6(1));
-        _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, sub6(1));
+        _ = spawn_enemy(128.0fx, -32.0fx, 30, 0, 0, 0, sub6(1));
+        _ = spawn_enemy(96.0fx, -32.0fx, 30, 0, 0, 0, sub6(1));
         if i2 < 6 { wait(12); }
     }
     loop { wait(1); }

@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 第1非符"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 Boss（st05bs.ecl），Boss1 非符"
+source_ref = "st05bs.ecl.txt:10-35,61-89；依赖 st05bs.ecl.txt:91-184、default.ecl.txt:176-200（纯表现）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2826
+original_time_limit = 2100
+tags = ["ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120开场+2702窗口（2100原生槽0时限+102入口等待+500尾部）+4启动；源/卡帧换算与省略见 report.md"

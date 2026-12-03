@@ -1,0 +1,13 @@
+title = "Stage 3 关底第二符 山符「妖光輝く薄雪草」"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 BossCard2；Hard/Lunatic 为山怪「妖魔犇めく薄雪草」"
+source_ref = "st03bs.ecl.txt:623-783"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2522
+original_time_limit = 2400
+tags = ["ring", "random", "laser", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲+源计时2400+2帧尾；直线激光按0.1L..0.9L、width=8，射程/时序差异见report.md"
+force_enemy_invulnerable_by_default = false

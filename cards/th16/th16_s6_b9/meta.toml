@@ -1,0 +1,13 @@
+title = "Stage 6 最终Boss 第5非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 最终Boss Boss5（非符）；st06bs.ecl.txt:549-619"
+source_ref = "st06bs.ecl.txt:549-619"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "2524=120外壳缓冲+2400源中断窗口+4启动余量；源内180帧开场等待保留在内。差异与省略见 report.md"
+force_enemy_invulnerable_by_default = false

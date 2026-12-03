@@ -1,0 +1,13 @@
+title = "Extra 第5非符（Boss5）"
+source = "th14"
+origin = "TH14 v1.00b Extra Stage Boss5，非符入口 st07bs.ecl.txt:468-521"
+source_ref = "st07bs.ecl.txt:468-521；依赖 st07bs.ecl.txt:523-586、default.ecl.txt:14-31/176-186"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["ring", "random", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0为Boss5完整入口；120帧开场缓冲后创建真实Boss(0,128)，源3000帧计时从入口起，停止发射后按相位超时清场。"

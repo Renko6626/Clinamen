@@ -1,0 +1,13 @@
+title = "Extra Stage 7 道中 GirlD02 四组双侧编队"
+source = "th16"
+origin = "TH16 v1.00a Extra stage 7 道中；MainSub05 四组 GirlD02 双侧编队（入口见任务单）"
+source_ref = "st07.ecl.txt:1275-1290"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Extra 仅实现 rank4（源无难度掩码）。源/卡帧关系、出生退位移与镜像处理见 report.md"
+force_enemy_invulnerable_by_default = false

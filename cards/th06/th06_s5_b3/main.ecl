@@ -97,9 +97,10 @@ async sub rand_bullet() {
 
 async sub pattern() {
     // Sub50：spellcard_start / boss_timer_set / timer_callback_threshold 由卡外壳接管；
-    // enemy_flag_can_take_damage / anm_set_poses / effect_* 丢弃。保留移中央 + 120 帧前奏。
+    // 保留移中央 + 120 帧前奏。受击保护由 boss_main 设置。
     move_to(120, 0.0fx, 112.0fx, 2);   // move_position_time_decelerate(120, 192.0f, 112.0f)
     wait(120);                          // Sub50 +120 ret
+    set_invuln(0);
 
     // Sub51：
     var rank: int = global(GVAR_RANK);
@@ -128,6 +129,7 @@ async sub pattern() {
 
         // ══ 时停窗口（原作 //74→//198 共 152 帧）压平成这 1 帧 ══
         set_enemy_flag(ENEMY_NO_BODY, 1);
+        set_invuln(2);  // 免伤计时在碰撞前递减，覆盖压平的这一帧。
         ex = $self_x;
         ey = $self_y;
         wander_to(2.5fx, 90);                // 算终点并瞬移过去（原作是 90 帧滑行）
@@ -141,6 +143,7 @@ async sub pattern() {
         }
         wait(1);                             // 让 10 个波次任务当帧落弹
         set_enemy_flag(ENEMY_NO_BODY, 0);    // enemy_flag_interactable(1)
+        set_invuln(0);
         // ══ 窗口结束 ══
         // +60 //258、+40 //298：jump(0, Sub51_0) 回到循环头
         wait(60);
@@ -150,13 +153,14 @@ async sub pattern() {
 
 async sub boss_main() {
     set_hitbox(18.67fx);   // 段外继承：boss 初始化 Sub23 (56,56,32) → §6.1b
-    set_invuln(65535);
+    set_invuln(TIME_LIMIT);  // 前奏结束时由 pattern 解除。
+    set_hurtbox(28.0fx);
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 10500, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

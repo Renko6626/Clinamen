@@ -81,15 +81,15 @@ async sub pattern() {
     }
 }
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(122); // Practice buffer.
     set_hitbox(24fx); // Source setHitbox(48,48): native ordinary circle uses width*0.5.
-    set_hurtbox(20fx); // Source setHurtbox(40,40); damage disabled by training invulnerability.
+    set_hurtbox(20fx); // Source setHurtbox(40,40).
     spell_begin(0, 0, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
     move_vel(0, 0deg, 0fx, EASE_LINEAR);
     loop { wait(1); }
 }
 sub main() {
-    _ = spawn_enemy(0fx, 128fx, 2100, 0, 0, 0, boss_main);
+    _ = spawn_enemy(0fx, 128fx, 14700, 0, 0, 0, boss_main);
     loop { wait(600); }
 }

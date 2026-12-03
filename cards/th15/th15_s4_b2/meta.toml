@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 第2攻击 玉符「烏合の呪」/「逆呪」/「二重呪」"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 BossCard1（普通中断链第2攻击），入口见任务单"
+source_ref = "st04bs.ecl.txt:1180-1320"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起算：120开场缓冲+4入口清理+源timerReset后2400窗口。出生ANIM仅保留4*速度退位移，动画/减速与段落统计省略。子敌按源moveVel离场，击破时停火；其killAsync/死亡BI3不模拟。详见report.md"

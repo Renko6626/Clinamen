@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 2 波（ECir00 九只）"
+source = "th14"
+origin = "TH14 v1.00b Stage 6，道中波次 MainSub02；9 只 ECir00 分五组 2/2/2/1/2"
+source_ref = "st06.ecl.txt:593-629,12-46,48-78"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1824
+original_time_limit = 1700
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=MainSub02入口，源攻击在120帧外壳缓冲后开始；源/卡换算、入口状态与近似见 report.md"
+force_enemy_invulnerable_by_default = false

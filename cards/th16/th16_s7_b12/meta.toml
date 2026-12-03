@@ -1,0 +1,13 @@
+title = "Extra Boss 符卡6「秘儀「マターラドゥッカ」」"
+source = "th16"
+origin = "TH16 v1.00a Extra 最终Boss BossCard6（spellEx 114）；入口见任务单"
+source_ref = "st07bs.ecl.txt:1681-1731 (BossCard6), st07bs.ecl.txt:1733-1760 (BossCard6_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧=+120外壳缓冲（含+1首跑偏移）；源时限4800来自spellEx/setInterrupt。差异与省略见 report.md"
+force_enemy_invulnerable_by_default = false

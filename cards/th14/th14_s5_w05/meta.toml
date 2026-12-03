@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 5 波 Phantom02 两路"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；MainSub02/MainSub02b 创建 Phantom02 两路编队，源 st05.ecl.txt:647-685、1108-1180"
+source_ref = "st05.ecl.txt:647-685,1108-1180"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["aimed", "random", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1800 为任务给出的排程/退场/尾弹估计，1924=120开场+1800+4启动余量。源/卡帧关系、ω 哨兵与镜像处理见 report.md"

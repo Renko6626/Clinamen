@@ -1,3 +1,5 @@
+verified = true
+force_enemy_invulnerable_by_default = false
 title = "Stage 2 中 boss 琪露诺 非符"
 source = "th06"
 origin = "东方红魔乡 Stage 2 中 boss 琪露诺 非符（Sub20 + Sub14/Sub15/Sub16 + Sub17），E–L 四档"

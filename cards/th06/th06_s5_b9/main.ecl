@@ -148,16 +148,19 @@ async sub pattern() {
     kill_all_enemies(KILL_SILENT);          // Sub61 enemy_kill_all()（跳过调用者自己 = boss）
     move_to(120, 0.0fx, 144.0fx, 2);        // Sub61 move_position_time_decelerate(120, 192.0, 144.0)
     wait(120);                              // Sub61 +120 ret
+    set_invuln(0);
     set_global(EPOCH, 0);
     loop {
         blades_circle();                    // Sub62 call("Sub58")：53 帧
         blades_fan();                       // Sub62 call("Sub59")：37 帧
         // ══ 时停窗口（原作 78 帧）压平成这 1 帧 ══
         set_enemy_flag(ENEMY_NO_BODY, 1);   // enemy_flag_interactable(0)
+        set_invuln(2);  // 免伤计时在碰撞前递减，覆盖压平的这一帧。
         wander(2.5fx, 60);                  // 原作窗口里滑行 60 帧 ⇒ 自机冻结期间等价于瞬移
         set_global(EPOCH, global(EPOCH) + 1);   // ex_ins_call(4,2) ×7 → 一次抽签
         wait(1);                            // 让各刀任务当帧抽完
         set_enemy_flag(ENEMY_NO_BODY, 0);   // enemy_flag_interactable(1)
+        set_invuln(0);
         // ══ 窗口结束 ══
         wait(60);                           // +60：local 54 → 114
         wait(40);                           // +40：local 114 → 154，jump(0, Sub62_0)（压平后 191 帧一轮）
@@ -165,7 +168,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(TIME_LIMIT);  // 前奏结束时由 pattern 解除。
+    set_hurtbox(28.0fx);
     set_hitbox(16.0fx);
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -173,6 +177,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 12750, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

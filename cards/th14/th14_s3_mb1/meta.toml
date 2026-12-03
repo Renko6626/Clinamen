@@ -1,0 +1,13 @@
+title = "Stage 3 中Boss 非符 1"
+source = "th14"
+origin = "TH14 v1.00b Stage 3 中Boss 非符；st03mbs.ecl MBoss1（公共入场后接本段）"
+source_ref = "st03mbs.ecl.txt:52-135"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2284
+original_time_limit = 1800
+tags = ["ring", "curve", "split", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧：120开场缓冲后于(0,128)生成真实Boss，源1800帧中断停止发射，余量为尾弹；moveRand限位与抛物线EX按共用配方重建，详见report.md"

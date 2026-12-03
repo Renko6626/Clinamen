@@ -1,0 +1,13 @@
+title = "Stage 2 关底第一非符"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2，关底 Boss1"
+source_ref = "st02bs.ecl.txt:6-167; st02.ecl.txt:1002-1016"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2222
+original_time_limit = 2100
+tags = ["stream", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源时轴、共享配置与数值自检见 report.md。"

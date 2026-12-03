@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 14 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 5418–5548（Sub7，行 154–167），ENHL 四档"
@@ -9,4 +10,5 @@ original_time_limit = 500
 tags = ["curve"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub7 全段无弹（原文未设 bullet_*，+110 shoot_interval_delayed(0)），只做弧线飞行；小怪无敌且不体碰（D8 + enemy_flag_collision(0)）。"
+notes = "Sub7 全段无弹（原文未设 bullet_*，+110 shoot_interval_delayed(0)），只做弧线飞行；小怪关闭体碰（enemy_flag_collision(0)）。"
+force_enemy_invulnerable_by_default = false

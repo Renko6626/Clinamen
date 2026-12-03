@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 5 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中，MainSub03 编队：两只 GirlD01 夹两次 MainSub01b 九对 Phantom01"
+source_ref = "st01.ecl.txt:1004-1014"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2124
+original_time_limit = 2000
+tags = ["aimed", "ring", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源局部帧0=卡帧120（开场缓冲）；窗口2000为排程/退场/尾弹估计，非原作硬时限。源时限字段为None。差异见 report.md"

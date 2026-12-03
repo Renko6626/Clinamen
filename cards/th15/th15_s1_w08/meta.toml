@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 8 波（第二中Boss后奖励编队）"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中，第二中Boss后奖励编队 MainSub06；17 只 GirlC01"
+source_ref = "st01.ecl.txt:1109-1138; GirlC01 415-438; GirlC01_at 440-495"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 1299
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限：1299 为本段排程长度，2400 为含退场/尾弹的窗口估计。开局 120 帧缓冲，TIME_LIMIT=120+2400+4。已删除章节/-9905/enmCreateF 门控；差异见 report.md"

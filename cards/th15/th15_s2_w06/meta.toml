@@ -1,0 +1,13 @@
+title = "Stage 2 道中 中Boss后奖励波（5轮四机）"
+source = "th15"
+origin = "TH15 v1.00b Stage 2，MainSub04 中Boss后奖励编队；入口 st02.ecl.txt:1028-1054"
+source_ref = "st02.ecl.txt:1028-1054 (MainSub04); st02.ecl.txt:416-439 (GirlC02); st02.ecl.txt:441-480 (GirlC02_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2924
+original_time_limit = 2800
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源局部t=0对应卡帧120；原作无硬时限，2800为本段排程(末发1581)+同步射击+退场+尾弹的估计。差异见 report.md。"
+force_enemy_invulnerable_by_default = false

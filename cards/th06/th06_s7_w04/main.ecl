@@ -18,8 +18,10 @@ async sub oob_guard() {
 // Sub1：从 y=-48 竖直下落 2.0fx 40 帧 → +40 减速 -0.06666667（30 帧，+70 归零悬停）
 //       → 两组 8 波环形弹（每 4 帧一波、每波 16 颗）→ 竖直下落 1.0fx；出界由守卫退场。
 // 第一个 `enemy_create` 无镜像（x=32/352 各自定位），故不需要 invertX 处理。
-async sub wing() {
-    set_invuln(65535);
+async sub wing(entry_y: fx) {
+    set_invuln(71);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                 // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var ang: angle = 90deg;             // move_velocity(1.5707964f, 2.0f)
@@ -75,8 +77,9 @@ async sub wing() {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 2680)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, wing());
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, wing());
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy(-160.0fx, -128.0fx, 600, 0, 0, 0, wing(-48.0fx));
+    _ = spawn_enemy(160.0fx, -128.0fx, 600, 0, 0, 0, wing(-48.0fx));
     loop { wait(1); }
 }
 

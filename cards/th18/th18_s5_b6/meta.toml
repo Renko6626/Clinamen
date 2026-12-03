@@ -1,0 +1,13 @@
+title = "光馬「天馬行空の舞」"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 BossCard3（spell 52）"
+source_ref = "st05bs.ecl.txt:832-900"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3120
+original_time_limit = 2700
+tags = ["ring", "random", "split", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧缓冲 + 源2700时限 + 300尾弹；源时轴与已接受差异见 report.md"

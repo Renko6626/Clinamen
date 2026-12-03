@@ -23,7 +23,7 @@ async sub oob_guard() {
 // Sub11：从 (96,-32) 以 90°、2.0 下冲，+40 起减速 30 帧（-0.0667/帧）到 +70 停住；
 // 之后原地发 64 轮旋转环（基准角每轮 ±2521bam = ±13.85°，每 8 帧一轮）；发完掉头上升。
 async sub sub11() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                     // enemy_set_hitbox(28,28,32) → 28/3
     spawn oob_guard();
     var ang: angle = 90deg;                 // move_velocity(1.5707964f, 2.0f)
@@ -70,8 +70,11 @@ async sub sub11() {
 
 // Sub17：静止在 (-96,48)/(-64,48)，+30 起 6 轮双环（PELLET 偏移环 + BALL 环），每 50 帧一轮；
 // 6 轮后收回体碰，再 30 帧退场。
-async sub sub17() {
-    set_invuln(65535);
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub17(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
+    set_invuln(30);
     set_hitbox(9.33fx);                     // enemy_set_hitbox(28,28,32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);       // enemy_flag_interactable(0)
     spawn oob_guard();
@@ -101,17 +104,25 @@ async sub sub17() {
         sh_fire(1);
         wait(50);
     }
+    set_invuln(30);
     set_enemy_flag(ENEMY_NO_BODY, 1);       // enemy_flag_interactable(0)
     wait(30);                               // +30: //110 → 110 − 80（松开后的块时间）
     die();
 }
 
+// 本卡预算内这些敌人只会因击破退场。由波次任务在句柄失效后执行 NC Sub12 清弹。
+async sub cancel_on_death(enemy: int) {
+    if enemy < 0 { return; }
+    while enemy_alive(enemy) != 0 { wait(1); }
+    clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);
+}
+
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 7780)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, sub11);    // 288.0f
-    _ = spawn_enemy(-96.0fx, 48.0fx, 1, 0, 0, 0, sub17);    // 96.0f
-    _ = spawn_enemy(-64.0fx, 48.0fx, 1, 0, 0, 0, sub17);    // 128.0f
+    spawn cancel_on_death(spawn_enemy(96.0fx, -32.0fx, 2500, 0, 0, 0, sub11));    // 288.0f
+    _ = spawn_enemy(-96.0fx, -224.0fx, 1500, 0, 0, 0, sub17(48.0fx));    // 96.0f
+    _ = spawn_enemy(-64.0fx, -224.0fx, 1500, 0, 0, 0, sub17(48.0fx));    // 128.0f
     loop { wait(1); }
 }
 

@@ -1,0 +1,13 @@
+title = "Stage 5 关底第三非符（Boss3）"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5，关底第三非符 Boss3；前后段为 BossCard2/BossCard3"
+source_ref = "st05bs.ecl.txt:331-390,392-480"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2100
+tags = ["ring", "spiral", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳后按源T0计2100帧发射窗口并留500帧尾弹余量；源/卡帧关系与已接受差异见report.md。"

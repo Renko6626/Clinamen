@@ -19,7 +19,7 @@ async sub oob_guard() {
 // Sub0：+0 以 90°/2.0 下落，+40 减速到 +70 停住，+70 起 8 轮自机狙环（间隔 5 帧），
 // +110 恢复 90°/1.8 飞离。F0 每轮 +0.38，Lunatic 额外 +0.1（原文 !* … / !L …）。
 async sub sub0() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -57,7 +57,7 @@ async sub sub0() {
 
 // Sub2：与 Sub0 同构，5 轮、间隔 4 帧，F0 每轮 +0.55（Lunatic 额外 +0.2）。
 async sub sub2() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -111,7 +111,7 @@ async sub autoshoot(total: int, interval: int) {
 // Sub1：0° / 2.5 直飞（镜像 180°）；bullet_random 参数只在 config 时写一次，
 // 之后由 shoot_interval_delayed 自动重复。E/N 间隔 60、H 40、L 30。
 async sub sub1(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -134,31 +134,31 @@ async sub sub1(mirror: int) {
 async sub wave() {
     wait(120);
     // 1342：Sub0 双翼
-    _ = spawn_enemy(-64.0fx, -48.0fx, 1, 0, 0, 0, sub0());
-    _ = spawn_enemy(64.0fx, -48.0fx, 1, 0, 0, 0, sub0());
+    _ = spawn_enemy(-64.0fx, -48.0fx, 900, 0, 0, 0, sub0());
+    _ = spawn_enemy(64.0fx, -48.0fx, 900, 0, 0, 0, sub0());
     wait(20);
     // 1362–1502：Sub1 左纵队，x=-224，y 160→216
     for i1 in 0..8 {
-        _ = spawn_enemy(-224.0fx, (160 + i1 * 8) as fx, 1, 0, 0, 0, sub1(0));
+        _ = spawn_enemy(-224.0fx, (160 + i1 * 8) as fx, 200, 0, 0, 0, sub1(0));
         wait(20);
     }
     // 1522–1662：Sub1 右镜像，x=224，y 64→120
     for i2 in 0..8 {
-        _ = spawn_enemy(224.0fx, (64 + i2 * 8) as fx, 1, 0, 0, 0, sub1(1));
+        _ = spawn_enemy(224.0fx, (64 + i2 * 8) as fx, 200, 0, 0, 0, sub1(1));
         wait(20);
     }
     // 1682：Sub2 双翼
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub2());
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub2());
+    _ = spawn_enemy(-160.0fx, -48.0fx, 900, 0, 0, 0, sub2());
+    _ = spawn_enemy(160.0fx, -48.0fx, 900, 0, 0, 0, sub2());
     wait(20);
     // 1702–1842：Sub1 左，x=-224，y 64→120
     for i3 in 0..8 {
-        _ = spawn_enemy(-224.0fx, (64 + i3 * 8) as fx, 1, 0, 0, 0, sub1(0));
+        _ = spawn_enemy(-224.0fx, (64 + i3 * 8) as fx, 200, 0, 0, 0, sub1(0));
         wait(20);
     }
     // 1862–2002：Sub1 右镜像，x=224，y 208→264
     for i4 in 0..8 {
-        _ = spawn_enemy(224.0fx, (208 + i4 * 8) as fx, 1, 0, 0, 0, sub1(1));
+        _ = spawn_enemy(224.0fx, (208 + i4 * 8) as fx, 200, 0, 0, 0, sub1(1));
         if i4 < 7 { wait(20); }
     }
     loop { wait(1); }

@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 1 波（两侧红蓝 A01）"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 道中 MainSub00 + async MainSub00b，两侧红蓝 A01 少女"
+source_ref = "st02.ecl.txt:1104-1133"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1100
+original_time_limit = 980
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "依赖st02.ecl.txt:131-192 GirlA01/GirlA01_at、511-520/933-942红蓝包装。源无统一超时；original_time_limit为扣除120帧开场缓冲后的局部预算。差异与检查见report.md。"

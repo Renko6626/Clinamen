@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 6 波（GirlC01／ECir00）"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；入口 MainSub03 + async MainSub03b，见任务单"
+source_ref = "st05.ecl.txt:687-701,703-734,14-81,230-320"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2724
+original_time_limit = 2600
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2600为排程/退场/尾弹准备估计，2724=120开场缓冲+2600+4启动余量。TIME_LIMIT与time_limit一致；源/卡帧关系与近似见report.md。"

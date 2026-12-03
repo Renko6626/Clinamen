@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第3波"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub02 + MainSub02b"
+source_ref = "st05.ecl.txt:1076-1100; deps st05.ecl.txt:6-71, 584-655"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1700
+original_time_limit = 1500
+tags = ["aimed", "random", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "No source timeout; 1500 is the local estimate for last Cir00 firing plus bullet tail; 1700 adds the 120-frame buffer and a short margin. Source t0 = card 124. See report.md."

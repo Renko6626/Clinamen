@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 1 波（三组环形编队）"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 道中；入口 MainSub00，见任务单与 source_ref"
+source_ref = "st05.ecl.txt:990-1051"
+ranks = [0, 3]
+marks = [0]
+time_limit = 774
+original_time_limit = 650
+tags = ["ring", "aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0为MainSub00进入；卡帧120为外壳缓冲。环排程0..410，Lunatic尾弹到570，源估计650，卡时限120+650+4。击破时触发死亡回调，差异见report.md"
+force_enemy_invulnerable_by_default = false

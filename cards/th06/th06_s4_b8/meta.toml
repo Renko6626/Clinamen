@@ -1,3 +1,4 @@
+verified = true
 title = "金＆水符「マーキュリポイズン」"
 source = "th06"
 origin = "东方红魔乡 Stage 4 boss 帕秋莉 符卡 金＆水符「マーキュリポイズン」（Sub40→Sub90→Sub91/Sub92），N/H/L 三档"
@@ -9,4 +10,5 @@ original_time_limit = 2400
 tags = ["aimed", "random", "ring", "curve", "dense"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌按 2400 帧超时收段；Sub92 双层环（aimed 圆 + 随机基准角 + 每帧 ±128bam 转向/加速），N/H/L 只差颗数基值。"
+notes = "Sub92 双层环（aimed 圆 + 随机基准角 + 每帧 ±128bam 转向/加速），N/H/L 只差颗数基值。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 5 关底非符 2"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 Boss2（关底非符 2）"
+source_ref = "st05bs.ecl.txt:160-292"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2522
+original_time_limit = 2400
+tags = ["ring", "split", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、入口位置与已接受差异见任务根 report.md。"

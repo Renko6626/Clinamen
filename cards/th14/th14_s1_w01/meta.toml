@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 1 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 1，道中第1波；MainSub00/MainSub00b 双侧妖精编队"
+source_ref = "st01.ecl.txt:754-796; default.ecl.txt:53-92"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2400为切分给出的出怪/退场/尾弹窗口估计，2524含120开场缓冲与4启动余量。Lunatic 妖精遭击破时触发 DeadAttack1/Et1，见 report.md。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 2 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 道中波次；入口 MainSub01，源行 660-710"
+source_ref = "st06.ecl.txt:660-710"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2560
+original_time_limit = 2440
+tags = ["spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "四组 ECir01 环列；源/卡帧关系、发射尾段估计与省略项见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 6 最终Boss 第3非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 最终Boss 第3非符；入口 st06bs.ecl.txt Boss3，依赖 Boss3_at"
+source_ref = "st06bs.ecl.txt:296-359 (+361-414 Boss3_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral", "random", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧: 120外壳缓冲 + 源2400帧中断窗口(含180帧入场等待) + 4启动余量；入场ANIM退位移并入22px出生距离；差异见 report.md"
+force_enemy_invulnerable_by_default = false

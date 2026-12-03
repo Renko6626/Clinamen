@@ -81,7 +81,7 @@ meta的time_limit与TIME_LIMIT相同，原作时限或估计另填original_time_
 
 `th18_s1_w02` 在 [本机转写工作稿](../work/th18/th18_s1_w02/card/th18_s1_w02/) 试行。相对 [历史训练快照](../../runs/full-pretrain-20261113/payload/cards/th18/th18_s1_w02/)，ECL 只移除 `girl_a01` 和 `girl_c` 的 `set_invuln(65535)`，元数据增加 `force_enemy_invulnerable_by_default = true`。左右小怪和中央敌分别保留源 HP 100 和 1000、原受击框和体碰框。控制敌保留脚本无敌和 `ENEMY_NO_BODY`。若后续另行试点，应仅移除训练外壳加给普通敌人的无敌，并保留源攻击自身的无敌和阶段保护。
 
-卡的默认躲弹模式由宿主启用强制无敌。训练时可在 `[env]` 设 `force_enemy_invulnerable = false` 体验脚本的受击规则。直接使用 `stg_rl` 时，可在 `compile_dir` 传入 `force_enemy_invulnerable_by_default=True`，或在 `VecEnv` 传入 `force_enemy_invulnerable=True`。自动开场验收已按卡元数据处理。harness 各 rank 全段运行使用空输入，按原有方式检查段计时和诊断。
+当时的试点默认由宿主开启强制无敌。现行卡库按脚本受击，纯躲弹训练设 `[env] shooting_enabled = false`。直接使用 `stg_rl` 时，可在 `compile_dir` 传入 `force_enemy_invulnerable_by_default=True`，或在 `VecEnv` 传入 `force_enemy_invulnerable=True`。自动开场验收已按卡元数据处理。harness 各 rank 全段运行使用空输入，按原有方式检查段计时和诊断。
 
 2026-11-24 在四档运行完整自动验收，两版 1380 帧空输入的 harness 报表一致。弹峰值依次为 3、20、66、225，结束事件均为第 1083 帧，每档 32 局的开场死亡率均为 0%。
 

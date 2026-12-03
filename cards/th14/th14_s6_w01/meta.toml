@@ -1,0 +1,13 @@
+title = "TH14 Stage 6 道中 第 1 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 道中：MainSub00 同步 20 只 Phantom01，并行 MainSub01 的 3 只 Phantom02（st06.ecl）"
+source_ref = "st06.ecl.txt:564-577,579-591,976-1001,1003-1032,1069-1092,1094-1132"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1724
+original_time_limit = 1600
+tags = ["aimed", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段计时，120帧开场后进入 MainSub00；1600为源段排程/尾弹估计，非原作硬时限。Phantom01_at2（1046行 setDeath 回调）在击破后触发。"
+force_enemy_invulnerable_by_default = false

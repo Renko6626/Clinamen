@@ -1,0 +1,13 @@
+title = "TH18 Extra 道中 第8波"
+source = "th18"
+origin = "TH18 v1.00a Stage 7 Extra，道中波次 MainSub07"
+source_ref = "st07.ecl.txt:1363-1380; GirlD02:793-819, GirlD02_at:821-845, GirlD02_at2:847-872"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2780
+original_time_limit = 2600
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系与已接受差异见 report.md；弹型20(TH18_OVAL)色2；ANGLE_ACCEL ±1deg/帧加速0.03持续200帧；OFFSCREEN300映射offscreen_keep(300)"

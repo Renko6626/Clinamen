@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 1 波（GirlA01 四轮编队）"
+source = "th16"
+origin = "TH16 v1.00a Stage 3 道中；st03.ecl.txt MainSub00 及 GirlA01/GirlA01F/GirlA01_at"
+source_ref = "st03.ecl.txt:1105-1152; 335-341; 343-362; 364-411"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1100
+original_time_limit = 976
+tags = ["aimed", "ring", "dense", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡时限=120外壳缓冲+约976帧源窗口+4启动余量取整。源窗口=四轮排程约400帧+末组Lunatic第5次发射约690帧+该波上行慢速弹离屏尾约270帧；rank1/2源码为100帧间隔，不在声明难度内。"

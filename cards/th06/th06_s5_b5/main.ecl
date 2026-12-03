@@ -123,6 +123,7 @@ async sub pattern() {
     var u: fx = 0fx;
     move_to(120, 0.0fx, 112.0fx, 2);                  // Sub53 move_position_time_decelerate(120,192,112)
     wait(120);                                        //          +120 ret
+    set_invuln(0);
     loop {
         // Sub54: effect 循环 32×4=128 帧，再 +20 到 T=148（bullet_circle）
         wait(148);
@@ -131,6 +132,7 @@ async sub pattern() {
 
         // ══ 时停窗口（原作 T=198..318 共 120 帧）压平成这 1 帧 ══
         set_enemy_flag(ENEMY_NO_BODY, 1);             // enemy_flag_interactable(0)
+        set_invuln(2);  // 免伤计时在碰撞前递减，覆盖压平的这一帧。
         // §7.3：move_rand_in_bounds(-π,π) + move_speed(2.5) + move_time_decelerate(60)
         // 边界 move_bounds_set(32,48,352,132) → 我方 (-160,48)-(160,132)
         v = rand(65536);
@@ -159,6 +161,7 @@ async sub pattern() {
         move_to(0, tx, ty, 0);                        // boss 瞬移到滑行终点
         wait(1);                                      // 让 7 个批次任务当帧落弹
         set_enemy_flag(ENEMY_NO_BODY, 0);             // enemy_flag_interactable(1)
+        set_invuln(0);
         // ══ 窗口结束 ══
 
         wait(99);                                     // 原作 T=318→418 的 +60/+40 收尾，减掉上面那 1 帧
@@ -167,7 +170,8 @@ async sub pattern() {
 
 async sub boss_main() {
     set_hitbox(18.67fx);   // 段外继承：boss 初始化 Sub23 (56,56,32) → §6.1b
-    set_invuln(65535);
+    set_invuln(TIME_LIMIT);  // 前奏结束时由 pattern 解除。
+    set_hurtbox(28.0fx);
     kill_all_enemies(KILL_SILENT);                    // Sub53 enemy_kill_all()
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
@@ -175,6 +179,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 10500, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

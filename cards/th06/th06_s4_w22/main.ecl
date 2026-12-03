@@ -50,7 +50,7 @@ async sub autoshoot() {
 
 // Sub9 本体：横穿场地。mirror=1 时水平速度取反（enemy_create_mirror，mapping §6.1）。
 async sub sub9(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28,28,32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);      // enemy_flag_collision(0)
     spawn oob_guard();
@@ -65,31 +65,31 @@ async sub sub9(mirror: int) {
 // 隔 50 帧后 12 只正向 x=−224,y=96，间隔 10（最后一只在卡帧 120+270=390）。
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1)); wait(10);
-    _ = spawn_enemy(224.0fx, 48.0fx, 1, 0, 0, 0, sub9(1));
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1)); wait(10);
+    _ = spawn_enemy(224.0fx, 48.0fx, 40, 0, 0, 0, sub9(1));
     wait(50);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0)); wait(10);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub9(0));
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0)); wait(10);
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, sub9(0));
     loop { wait(1); }
 }
 

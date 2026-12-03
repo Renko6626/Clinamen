@@ -163,3 +163,33 @@ def test_custom_offline_input_keeps_its_run_identity(tmp_path, monkeypatch):
     assert 'export PIP_NO_INDEX=1 PIP_FIND_LINKS="$PWD/wheelhouse"' in script
     assert f"exec bash magnus/train.sh {config} custom-tap4" in script
     subprocess.run(["bash", "-n", "-c", script], check=True, capture_output=True)
+
+
+@pytest.mark.parametrize("pool, expected", [("verified", {"accepted"}), ("full", {"accepted", "draft"})])
+def test_prepare_packages_configured_pool(tmp_path, pool, expected):
+    root = tmp_path / "root"
+    config = root / "configs/example.toml"
+    config.parent.mkdir(parents=True)
+    config.write_text(f'[env]\ncard_pool = "{pool}"\ncards_dir = "cards"\n'
+                      'eval_splits = "eval/splits.toml"\n')
+    for name in ("bootstrap.sh", "train.sh", "lib.sh", "recover_train.py", "checkpoint_store.py",
+                 "wheels/SHA256SUMS", "preflight.py"):
+        path = root / "magnus" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+    (root / "eval").mkdir()
+    (root / "eval/splits.toml").write_text("")
+    for cid, verified, enabled in (("accepted", True, True), ("draft", False, True), ("paused", True, False)):
+        card = root / "cards/th06" / cid
+        card.mkdir(parents=True)
+        (card / "main.ecl").write_text("")
+        (card / "meta.toml").write_text(
+            f'source = "th06"\nverified = {str(verified).lower()}\nenabled = {str(enabled).lower()}\n'
+        )
+    archive = prep.prepare(tmp_path / "private", root=root, config="configs/example.toml")
+    with tarfile.open(archive) as tf:
+        packed = [m for m in tf if m.name.startswith("cards/")]
+        assert all(m.isfile() for m in packed)
+        assert {m.name for m in packed} == {
+            f"cards/th06/{cid}/{filename}" for cid in expected for filename in ("meta.toml", "main.ecl")
+        }

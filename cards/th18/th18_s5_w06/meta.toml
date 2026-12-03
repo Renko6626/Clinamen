@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 6 波 Phantom01"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub05，三轮 Phantom01 编队"
+source_ref = "st05.ecl.txt:1136-1157; st05.ecl.txt:1278-1352"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1800
+original_time_limit = 1680
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无显式时限；original_time_limit 为局部估计（360 帧排程 + 末敌运动/尾弹），含 120 帧外壳缓冲后 time_limit=1800。差异见 report.md。"

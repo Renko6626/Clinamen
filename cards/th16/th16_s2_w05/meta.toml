@@ -1,0 +1,13 @@
+title = "TH16 Stage 2 道中 第5波 C01编队"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2 道中；MainSub04 第二组 C01 编队（GirlC01 环弹 + 左右 A01e 编队）"
+source_ref = "st02.ecl.txt:1030-1052（依赖 6-22、24-70、297-307、337-356、358-410、698-708、930-944、946-960）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口 2400 帧为排程+退场估计，非原作硬时限；120 帧外壳缓冲计入 time_limit。源/卡帧关系与省略项见 report.md。"

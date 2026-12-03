@@ -1,0 +1,13 @@
+title = "Stage 4 关底 BossCard2（魔符「バレットゴーレム」）"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4 关底，BossCard2 符卡 38–41；入口见任务单"
+source_ref = "st04bs.ecl.txt:578-649"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2404
+original_time_limit = 2280
+tags = ["ring", "spiral", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系、入口位置假设与已接受差异见 report.md"

@@ -21,7 +21,7 @@ async sub oob_guard() {
 //   $I4=8、$F0=1.5；每 5 帧一发自机狙环弹，$F0 += 0.38（L 再 +0.1）
 //   → move_velocity(90°, 1.8) 继续下坠，+10000 enemy_delete(0)
 async sub sub0() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);                     // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
 
@@ -69,8 +69,8 @@ async sub sub0() {
 // 导演任务：卡帧 120 起按 timeline 出怪（原文帧 310 同帧两只）
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, sub0());
-    _ = spawn_enemy(32.0fx, -48.0fx, 1, 0, 0, 0, sub0());
+    _ = spawn_enemy(-32.0fx, -48.0fx, 900, 0, 0, 0, sub0());
+    _ = spawn_enemy(32.0fx, -48.0fx, 900, 0, 0, 0, sub0());
     loop { wait(1); }
 }
 

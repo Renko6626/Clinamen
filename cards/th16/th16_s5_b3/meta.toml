@@ -1,0 +1,13 @@
+title = "Stage 5 双Boss 非符 2"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 双Boss非符2；Boss2p 与 Boss2Bp 由中断同时进入，平行射击"
+source_ref = "st05bs.ecl.txt:716-775,524-583"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2644
+original_time_limit = 2520
+tags = ["ring", "aimed", "random", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源计时窗口2520自timerReset起算，外壳缓冲120加4帧启动余量；源/卡帧关系与差异见report.md"
+force_enemy_invulnerable_by_default = false

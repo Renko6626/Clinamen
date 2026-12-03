@@ -1,0 +1,13 @@
+title = "Stage 2 关底第三符 葉技「グリーンスパイラル」"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 BossCard3；Easy/Normal スパイラル、Hard サイクロン、Lunatic トルネード"
+source_ref = "st02bs.ecl.txt:330-370,696-843"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2682
+original_time_limit = 2400
+tags = ["spiral", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源时轴与已接受差异见 report.md；120帧缓冲+160帧Boss3前奏+2400源符卡时限。"

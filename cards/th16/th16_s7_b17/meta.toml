@@ -1,0 +1,13 @@
+title = "Extra 最终符卡「背面の暗黒猿楽」"
+source = "th16"
+origin = "TH16 v1.00a Extra 最终 Boss 符卡（spell 117）；入口 st07bs.ecl.txt Boss9 + BossCard9"
+source_ref = "st07bs.ecl.txt:855-892, 2034-2081"
+ranks = [4, 4]
+marks = [0]
+time_limit = 5704
+original_time_limit = 5400
+tags = ["laser", "spiral", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "目标预算=120外壳缓冲+180帧Boss9准备+5400符卡计时+4启动余量；普通激光按已批准恒宽近似，源expand 30帧的宽度增长未复现。差异与规则疑问见 report.md。"
+force_enemy_invulnerable_by_default = false

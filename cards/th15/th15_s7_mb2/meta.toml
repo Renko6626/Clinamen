@@ -1,0 +1,14 @@
+title = "Extra 中Boss 第2符 超特急「ドリームエクスプレス」"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage，中Boss MBoss2（第2符）；入口 MBoss2 -> MBossCard2，见源文件行号"
+source_ref = "st07mbs.ecl.txt:53-93,244-355; default.ecl.txt:8-20"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3284
+original_time_limit = 3000
+tags = ["aimed", "ring", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0开段；120帧外壳缓冲后执行MBoss2的160帧准备与MBossCard2的3000帧；TIME_LIMIT=3284。mode11按TH15已核公式保留4～4.4方向调速及对应出生退位移；所有弹型走TH15_*别名。"
+
+force_enemy_invulnerable_by_default = false

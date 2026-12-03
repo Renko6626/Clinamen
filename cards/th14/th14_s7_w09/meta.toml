@@ -1,0 +1,13 @@
+title = "Extra 道中 第9波 GirlC02 五连"
+source = "th14"
+origin = "TH14 v1.00b Extra（st07 道中），MainSub05；入口见任务单"
+source_ref = "st07.ecl.txt:844-858"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2724
+original_time_limit = 2600
+tags = ["aimed", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、排程窗口估计与已接受差异见 report.md"

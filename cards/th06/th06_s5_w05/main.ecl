@@ -22,7 +22,7 @@ async sub oob_guard() {
 // 按全局 640 池离线拟合，三对可见发数约 11 / 7 / 6；本卡 Lunatic 取 11 / 6 / 6 留裕量
 // （budget_l = 该对允许的开火发数）。E/N/H 总发数 ≤11，不受影响。被截的发照常推进 f0 与 wait。
 async sub fairy(color: int, budget_l: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     spawn oob_guard();
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28,28,32) → min(28,28)/3
     var rank: int = global(GVAR_RANK);
@@ -100,16 +100,16 @@ async sub fairy(color: int, budget_l: int) {
 async sub wave() {
     wait(120);
     // 2252：Sub3 ×2（x=32/352 → −160/160），弹色 6，Lunatic 满发（11）
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, fairy(6, 11));
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, fairy(6, 11));
+    _ = spawn_enemy(-160.0fx, -48.0fx, 900, 0, 0, 0, fairy(6, 11));
+    _ = spawn_enemy(160.0fx, -48.0fx, 900, 0, 0, 0, fairy(6, 11));
     wait(90);
     // 2342：Sub4 ×2（x=128/256 → −64/64），弹色 2，Lunatic 截到 6 发
-    _ = spawn_enemy(-64.0fx, -48.0fx, 1, 0, 0, 0, fairy(2, 6));
-    _ = spawn_enemy(64.0fx, -48.0fx, 1, 0, 0, 0, fairy(2, 6));
+    _ = spawn_enemy(-64.0fx, -48.0fx, 900, 0, 0, 0, fairy(2, 6));
+    _ = spawn_enemy(64.0fx, -48.0fx, 900, 0, 0, 0, fairy(2, 6));
     wait(90);
     // 2432：Sub5 ×2（x=160/224 → −32/32），弹色 10，Lunatic 截到 6 发
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, fairy(10, 6));
-    _ = spawn_enemy(32.0fx, -48.0fx, 1, 0, 0, 0, fairy(10, 6));
+    _ = spawn_enemy(-32.0fx, -48.0fx, 900, 0, 0, 0, fairy(10, 6));
+    _ = spawn_enemy(32.0fx, -48.0fx, 900, 0, 0, 0, fairy(10, 6));
     loop { wait(1); }
 }
 

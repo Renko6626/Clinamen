@@ -61,8 +61,8 @@ async sub autoshoot_l(until: int) {
 // Sub0 / Sub1：左列（镜像从右列）y=64，move_velocity(30°, 4.5)；+30 起角速度 −3.75°/帧转 85 帧；
 // +115 角速度归零直线飞出。E/N 不发弹；H 单发；L 环。镜像只取反角速度，弹角不镜像。
 async sub fairy_a(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28,28,32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     if rank == RANK_HARD { spawn autoshoot_h(115); }
@@ -84,8 +84,8 @@ async sub fairy_a(mirror: int) {
 // Sub2 / Sub3：左列（镜像从右列）y=192，move_velocity(−60°, 4.0)；+30 起角速度 +2°/帧转 60 帧；
 // +90 角速度归零直线飞出。发弹难度分支同 fairy_a，只是停止帧是 +90。
 async sub fairy_b(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     if rank == RANK_HARD { spawn autoshoot_h(90); }
@@ -109,23 +109,23 @@ async sub wave() {
     wait(120);
     // 200–304：Sub0/Sub1 左列交替 14 只
     for i1 in 0..14 {
-        _ = spawn_enemy(-224.0fx, 64.0fx, 1, 0, 0, 0, fairy_a(0));
+        _ = spawn_enemy(-224.0fx, 64.0fx, 30, 0, 0, 0, fairy_a(0));
         wait(8);
     }
     // 312–416：镜像 14 只
     for i2 in 0..14 {
-        _ = spawn_enemy(224.0fx, 64.0fx, 1, 0, 0, 0, fairy_a(1));
+        _ = spawn_enemy(224.0fx, 64.0fx, 30, 0, 0, 0, fairy_a(1));
         wait(8);
     }
     wait(82);   // 416→506 的 90 帧，循环末尾已经等了 8
     // 506–594：Sub2/Sub3 左列交替 12 只
     for i3 in 0..12 {
-        _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, fairy_b(0));
+        _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, fairy_b(0));
         wait(8);
     }
     // 602–690：镜像 12 只
     for i4 in 0..12 {
-        _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, fairy_b(1));
+        _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, fairy_b(1));
         wait(8);
     }
     loop { wait(1); }

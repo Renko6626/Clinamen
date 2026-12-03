@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 2 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 2，道中波次；入口 st02.ecl.txt MainSub01"
+source_ref = "st02.ecl.txt:636-648, 8-64, 650-663, 841-861"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 0
+tags = ["random", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源帧0约在卡帧122；timeline见 report.md。无原作超时字段，original_time_limit 记0。Line 恒宽近似与 RANDF2 精度见 report.md"
+force_enemy_invulnerable_by_default = false

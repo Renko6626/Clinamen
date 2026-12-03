@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 5 道中 第 5 波"
 source = "th06"
 origin = "东方红魔乡 Stage 5 道中，timeline 帧 2252–2432（Sub3/Sub4/Sub5），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 600
 tags = ["aimed", "ring", "dense"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub3/4/5 结构相同仅弹色不同（6/2/10）；Lunatic 首个环为 2 层速度。小怪无敌（D8）。"
+notes = "Sub3/4/5 结构相同仅弹色不同（6/2/10）；Lunatic 首个环为 2 层速度。"
+force_enemy_invulnerable_by_default = false

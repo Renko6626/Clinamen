@@ -1,0 +1,13 @@
+title = "TH18 Extra 道中 第4波 GirlD01"
+source = "th18"
+origin = "TH18 v1.00a Stage 7 (Extra)，道中 GirlD01 波次；入口 MainSub03"
+source_ref = "st07.ecl.txt:1245-1252 (MainSub03), 718-741 (GirlD01), 743-767 (GirlD01_at)"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1680
+original_time_limit = 1500
+tags = ["aimed", "ring", "dense", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲；3只GirlD01按源间隔300帧出现，各发8轮32-way环；源/卡帧关系见report.md"

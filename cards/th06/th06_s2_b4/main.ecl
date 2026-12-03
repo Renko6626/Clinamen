@@ -116,6 +116,7 @@ sub sub27(rank: int) {
 async sub pattern() {
     var rank: int = global(GVAR_RANK);
     wait(200);                             // Sub25 +200 call("Sub26")
+    set_invuln(0);
     var i7: int = 0;                       // Sub25 set_int($I7, 0)
     loop {
         sub26(rank, i7);
@@ -127,13 +128,16 @@ async sub pattern() {
 async sub boss_main() {
     set_invuln(65535);
     set_enemy_flag(ENEMY_NO_BODY, 0);      // Sub25 enemy_flag_collision(1) / enemy_flag_interactable(1)
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                    // Sub21 enemy_set_hitbox(48, 56, 32) → min/3 = 16
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    var threshold: int = 3200;
+    if global(GVAR_RANK) == RANK_EASY { threshold = 1400; }
+    phase_begin(0, pattern, TIME_LIMIT, threshold);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // Sub21 move_position(192, 96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 13000, 0, 0, 1, boss_main);   // Sub21 move_position(192, 96)
     loop { wait(600); }
 }

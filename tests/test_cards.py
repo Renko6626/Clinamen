@@ -229,3 +229,48 @@ def test_configured_card_order_preserves_original_variant_standalone_groups(tmp_
         (card / 'meta.toml').write_text(f'source="{source}"\n{extra}')
     env = {'cards_dir': tmp_path, 'card_filter': {'sources': ['th06', 'synthetic']}}
     assert list(configured_cards(env)) == ['z_original', 'b_variant', 'a_standalone']
+
+
+def test_card_pool_selection_is_strict_and_preserves_legacy_custom_directories(tmp_path):
+    from stgtrain.cards import configured_cards
+
+    for name, marking in [('verified', 'verified=true'),
+                          ('unverified', 'verified=false'),
+                          ('unmarked', ''),
+                          ('paused', 'verified=true\nenabled=false')]:
+        card = tmp_path / name
+        card.mkdir()
+        (card / 'main.ecl').write_text('sub main() {}')
+        (card / 'meta.toml').write_text(marking)
+    env = {'cards_dir': tmp_path}
+    assert set(configured_cards(env)) == {'verified', 'unverified', 'unmarked'}
+    assert set(configured_cards(dict(env, card_pool='verified'))) == {'verified'}
+    assert set(configured_cards(dict(env, card_pool='full'))) == {'verified', 'unverified', 'unmarked'}
+    with pytest.raises(FileNotFoundError, match='missing'):
+        configured_cards({'cards_dir': [tmp_path, tmp_path / 'missing']})
+    (tmp_path / 'unmarked' / 'meta.toml').write_text('verified=1')
+    with pytest.raises(ValueError, match='verified'):
+        discover(tmp_path)
+
+
+def test_repository_pools_have_expected_membership_and_extra_ranks():
+    from collections import Counter
+    from pathlib import Path
+    from stgtrain.cards import configured_cards
+
+    env = {'cards_dir': Path(__file__).resolve().parents[1] / 'cards'}
+    full = configured_cards(dict(env, card_pool='full'))
+    verified = configured_cards(dict(env, card_pool='verified'))
+    assert configured_cards(env).keys() == full.keys()
+    assert Counter(c.meta['source'] for c in full.values()) == {
+        'th06': 166, 'th14': 124, 'th15': 128, 'th16': 110, 'th18': 110, 'synthetic': 47}
+    assert Counter(c.meta['source'] for c in verified.values()) == {
+        'th06': 166, 'th18': 6, 'synthetic': 47}
+    assert {c.id for c in verified.values() if c.meta['source'] == 'th18'} == {
+        'th18_s1_b2', 'th18_s1_b4', 'th18_s2_b2', 'th18_s2_b4', 'th18_s3_b2', 'th18_s5_b2'}
+    assert set(verified) < set(full)
+    assert len(discover(env['cards_dir'], include_disabled=True)) == 688
+    assert all(c.meta.get('force_enemy_invulnerable_by_default', False) is False
+               for c in full.values() if c.data_kind == 'original')
+    for suffix in ('b4', 'b15', 'b18', 'mb3'):
+        assert full[f'th16_s7_{suffix}'].meta['ranks'] == [4, 4]

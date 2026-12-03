@@ -1,0 +1,13 @@
+title = "Stage 1 中Boss 第 1 攻击（非符 MBoss1）"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 中Boss 非符；入口 st01mbs.ecl MBoss1，公共入场与超时退场取自 MBoss/MBossEscape"
+source_ref = "st01mbs.ecl.txt:58-76 (MBoss1), :78-134 (MBoss1_at), :136-220 (MBoss1_at2); 边界 st01mbs.ecl.txt:8-56, 415-469"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1440
+tags = ["ring", "spiral", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段计时；120帧开场后按 MBoss(:39-42) 重放入场并接 MBoss1。源中断1440帧自 MBoss 起算（入口已用40+160）；超时后停止发射、清场并按 MBossEscape 退场，不含后继符卡。出生ANIM/SPEEDUP省略但保留 -4v 退位移；STEP a=60 c=0 r=±90°。见 report.md。"
+force_enemy_invulnerable_by_default = false

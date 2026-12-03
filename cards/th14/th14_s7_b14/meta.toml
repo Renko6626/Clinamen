@@ -1,0 +1,13 @@
+title = "Extra 七鼓「高速和太鼓ロケット」"
+source = "th14"
+origin = "TH14 v1.00b Extra Stage BossCard7（spellEx 116）"
+source_ref = "st07bs.ecl.txt:1887-1998；依赖 TaikoA07/at 2663-2719、TaikoA07b/at2/rot02/TaikoDead2/TaikoDead7 2721-2882"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["laser", "random", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0计时，卡帧120接源 BossCard7 入口 t=0；源 3000 超时后停止创建，Boss8 后继不执行。激光按 Infinite 恒宽近似（扩张 41 帧提前满宽），见 report.md"

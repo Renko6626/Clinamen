@@ -105,7 +105,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(121);
+    set_hurtbox(28.0fx);
     set_hitbox(16.0fx);
     set_enemy_flag(ENEMY_NO_BODY, 0);         // Sub63 enemy_flag_collision(1)
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
@@ -114,6 +115,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 10500, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

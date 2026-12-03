@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 5 波"
+source = "th16"
+origin = "TH16 v1.00a Stage 1，道中波次；MainSub04/MainSub05 并发编队"
+source_ref = "st01.ecl.txt:1259-1295"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "ring", "dense", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源起点 MainLatter:1067-1068；120帧开场缓冲后启动并发 MainSub05(180+8*25+120+8*25=700)与 MainSub04(360)；源窗口按任务估计2400。差异见 report.md"
+force_enemy_invulnerable_by_default = false

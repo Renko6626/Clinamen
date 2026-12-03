@@ -1,0 +1,13 @@
+title = "Stage 4 道中 奖励波 双路ECir01编队"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中奖励波 MainSub04 + MainSub04b（双路各7只ECir01）"
+source_ref = "st04.ecl.txt:1141-1156,1158-1173,158-191,193-274"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2924
+original_time_limit = 2800
+tags = ["aimed", "laser", "random", "stream"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源t0=卡帧120；源无时限，2800为排程/退场/尾弹估计。Line激光按恒宽整条线判定近似，源/卡时轴与差异见report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 8 波（中Boss速度击破奖励波）"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5；st05.ecl.txt MainSub05 道中奖励波，含 GirlC01 与 Phantom03 编队"
+source_ref = "st05.ecl.txt:766-783"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=st05:766，120帧开场后开始出怪；TIME_LIMIT=2524=120+2400排程估计+4启动余量。源地时限None，original_time_limit为排程/尾弹估计。差异见report.md"

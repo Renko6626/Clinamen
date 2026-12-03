@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 2 波"
+source = "th18"
+origin = "TH18 v1.00a Stage 1，道中波次 MainSub01（8轮左右 Red/Blue A01 + 中央 GirlC01，共33次创建）"
+source_ref = "st01.ecl.txt:1475-1510,1238-1245,778-785,359-438,843-927"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1080
+original_time_limit = 950
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+force_enemy_invulnerable_by_default = false
+notes = "源无计时；950为自波首到最后C弹离场的局部估计。120帧外壳、源/卡帧换算及已接受差异见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 6 关底第四符「虹人環」"
+source = "th18"
+origin = "TH18 v1.00a Stage 6 关底第四符「虹人環」BossCard4"
+source_ref = "st06bs.ecl.txt:1085-1164,1165-1222"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3120
+original_time_limit = 3000
+tags = ["ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳后为源3000帧；源/卡帧换算与已接受差异见report.md"
+force_enemy_invulnerable_by_default = false

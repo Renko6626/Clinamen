@@ -17,7 +17,7 @@ async sub oob_guard() {
 // 原文 Sub7：下右向 -60° 4.5 速度 → +30 起以 3.75°/帧 转 80 帧 → +110 角速度归零直飞
 // 全段无弹（原文未设任何 bullet_*，+110 shoot_interval_delayed(0) 停自动射击）
 async sub sub7(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                            // enemy_set_hitbox(28,28,32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);              // enemy_flag_collision(0)
     spawn oob_guard();
@@ -38,9 +38,9 @@ async sub sub7(mirror: int) {
 async sub wave() {
     wait(120);
     for i in 0..7 {
-        _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub7(0));
+        _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub7(0));
         wait(10);
-        _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, sub7(1));
+        _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, sub7(1));
         if i < 6 { wait(10); }
     }
     loop { wait(1); }

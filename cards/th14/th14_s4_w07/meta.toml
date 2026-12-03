@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 7 波（MainSub03，4×ECir01）"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；MainSub03 独立普通调用实例（st04.ecl.txt:1129-1139）"
+source_ref = "st04.ecl.txt:1129-1139; ECir01:158-191; ECir01_at:193-274"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["laser", "aimed", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无硬时限；1800为末次出生290+入场120+helper/发射/退场的准备估计，TIME_LIMIT含120开场缓冲。直线激光成长期按近端固定0.1L的恒宽近似；框16/24按现代共用口径取半径8/12。"
+force_enemy_invulnerable_by_default = false

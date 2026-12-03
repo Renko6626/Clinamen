@@ -1,0 +1,14 @@
+title = "Stage 7 Extra 中Boss 首符 胡蝶「バタフライサプランテーション」"
+source = "th15"
+origin = "TH15 v1.00b Stage 7 Extra 中Boss首符；MBoss1:44-51 进入 MBossCard1:137-188，依赖 MBossCard1_at:190-229 / _at2:231-242"
+source_ref = "st07mbs.ecl.txt:44-51,137-188,190-242"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3184
+original_time_limit = 3000
+tags = ["aimed", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=MBoss1:44；前120帧为外壳缓冲，进入后60帧充能，MBossCard1 timerReset起算3000帧。ANIM a=1出生退位移8.8px保留；moveRand按逐帧限位实现。入口清场/清异步/章节统计/动画省略，详见report.md。"
+
+force_enemy_invulnerable_by_default = false

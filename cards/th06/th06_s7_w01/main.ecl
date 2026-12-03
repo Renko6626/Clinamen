@@ -35,7 +35,7 @@ async sub pellet_autoshoot() {
 
 // Sub0：move_velocity(π/2, 2.0) 下落 → +40 左转(-π/128/帧) → +120 右转(π/160/帧) → +220 直飞
 async sub sub0(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     spawn pellet_autoshoot();
@@ -62,11 +62,11 @@ async sub wave() {
         for i in 0..9 {
             var m: int = blk % 2;
             if m == 0 {
-                _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub0(0));
-                _ = spawn_enemy(-128.0fx, -48.0fx, 1, 0, 0, 0, sub0(0));
+                _ = spawn_enemy(-160.0fx, -48.0fx, 20, 0, 0, 0, sub0(0));
+                _ = spawn_enemy(-128.0fx, -48.0fx, 20, 0, 0, 0, sub0(0));
             } else {
-                _ = spawn_enemy(128.0fx, -48.0fx, 1, 0, 0, 0, sub0(1));
-                _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub0(1));
+                _ = spawn_enemy(128.0fx, -48.0fx, 20, 0, 0, 0, sub0(1));
+                _ = spawn_enemy(160.0fx, -48.0fx, 20, 0, 0, 0, sub0(1));
             }
             if i < 8 { wait(20); }
         }

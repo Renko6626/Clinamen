@@ -1,0 +1,13 @@
+title = "Stage 1 关底非符 1"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 关底 Boss 非符1；入口 st01bs.ecl.txt::Boss1"
+source_ref = "st01bs.ecl.txt:49-78"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2404
+original_time_limit = 2280
+tags = ["aimed", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源局部帧0=卡帧120；窗口2280取自setInterrupt超时，TIME_LIMIT=2404。源/卡帧换算与近似见 report.md。"

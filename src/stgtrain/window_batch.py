@@ -37,7 +37,7 @@ class Hold6Batch:
                                         pin_memory=w.device.type == "cuda")
         self.active = torch.ones(w.n, dtype=torch.bool)
         self.active_dev = torch.ones(w.n, dtype=torch.bool, device=w.device)
-        self.shot = actions.action_buttons(0)
+        self.idle_buttons = int(w._buttons[0])
 
     def _state(self):
         w = self.w
@@ -73,9 +73,9 @@ class Hold6Batch:
             # Frozen rows may now have a new mirror/intent and reset motor state;
             # their StepInfo snapshots still follow the old masked-tick semantics.
             executed = torch.where(active, pa.to(want.dtype), act.to(want.dtype))
-            buttons = torch.where(active, pb, self.shot)
+            buttons = torch.where(active, pb, self.idle_buttons)
             req_ids = torch.where(mirror, w._mirror[want], want)
-            requests = torch.where(active, pr, w._buttons[req_ids])
+            requests = torch.where(active, pr, w._requested_buttons[req_ids])
             req_hold = (rh + 1).clamp_max(DIR_HOLD_NEVER)
             req_shift = torch.where(active, rsh, DIR_HOLD_NEVER) if w.track_quick_shift else None
             rh, rsh, sh, dn, dp, dw, sn, sp, sw, age = (
@@ -145,7 +145,7 @@ class Hold6Batch:
                 summary = phase + 1 < TICKS
                 cpu_buttons = self.host_buttons[phase]
                 # Native sees exactly the frozen action used by the old loop.
-                cpu_buttons.masked_fill_(~self.active, self.shot)
+                cpu_buttons.masked_fill_(~self.active, self.idle_buttons)
                 native_buttons = cpu_buttons.view(torch.uint32)
                 with _phase(timer, "env_step_summary" if summary else "env_step_full"):
                     if summary:

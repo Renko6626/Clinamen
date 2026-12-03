@@ -1,3 +1,5 @@
+verified = true
+force_enemy_invulnerable_by_default = false
 title = "Stage 2 道中 第 5 波"
 source = "th06"
 origin = "东方红魔乡 Stage 2 道中，timeline 帧 1962–2218（Sub6 横扫编队 + Sub0–Sub4 随机穿插），E–L 四档"
@@ -9,4 +11,4 @@ original_time_limit = 676
 tags = ["aimed", "ring"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；E 档全员不发弹（原文发弹指令带 !N/!H/!L 或 !L 粘滞），Sub0/2/4 的 N/H 发 4 颗 offset 苦无环、L 发 10×2 苦无环，Sub6 仅 L 发 3 颗自机狙扇。"
+notes = "E 档全员不发弹（原文发弹指令带 !N/!H/!L 或 !L 粘滞），Sub0/2/4 的 N/H 发 4 颗 offset 苦无环、L 发 10×2 苦无环，Sub6 仅 L 发 3 颗自机狙扇。Sub0/2/4 击破后一帧发米弹反击。"

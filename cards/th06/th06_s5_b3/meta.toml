@@ -1,3 +1,4 @@
+verified = true
 title = "幻幽「ジャック・ザ・ルドビレ」"
 source = "th06"
 origin = "东方红魔乡 Stage 5 boss 符卡 幻幽「ジャック・ザ・ルドビレ」（ecldata5 Sub49/50/51），Hard/Lunatic"
@@ -9,4 +10,5 @@ original_time_limit = 1800
 tags = ["aimed", "random", "curve"]
 laser_approx = false
 lower_half_blocked = false
-notes = "时停窗口（152 帧）按 mapping §10.1 压平成 1 帧：boss 按滑行曲线 10 个采样点定位摆刀、刀以 2.0 真速出生。随之省掉停驻变换与 §10.1①b 的常驻冻结任务——20(H)/35(L) 颗随机速大玉抽完角/速即退。boss 无敌，按原作 1800 帧超时收段。"
+notes = "时停窗口（152 帧）按 mapping §10.1 压平成 1 帧：boss 按滑行曲线 10 个采样点定位摆刀、刀以 2.0 真速出生。随之省掉停驻变换与 §10.1①b 的常驻冻结任务——20(H)/35(L) 颗随机速大玉抽完角/速即退。超时 1800 帧。"
+force_enemy_invulnerable_by_default = false

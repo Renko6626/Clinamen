@@ -18,7 +18,7 @@ async sub oob_guard() {
 // Sub2：直落 2.0 → +40 减速 0.06666667/帧（30 帧到 0）→ +70 起每 4 帧一发
 // 自机狙环，速度从 1.5 起每发 +0.55（L 额外 +0.2）→ 循环 5 发 → 1.8 继续下落
 async sub sub2() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -57,16 +57,16 @@ async sub sub2() {
 async sub wave() {
     wait(120);
     // 6734：x = ∓160
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub2());
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub2());
+    _ = spawn_enemy(-160.0fx, -48.0fx, 900, 0, 0, 0, sub2());
+    _ = spawn_enemy(160.0fx, -48.0fx, 900, 0, 0, 0, sub2());
     wait(90);
     // 6824：x = ∓128
-    _ = spawn_enemy(-128.0fx, -48.0fx, 1, 0, 0, 0, sub2());
-    _ = spawn_enemy(128.0fx, -48.0fx, 1, 0, 0, 0, sub2());
+    _ = spawn_enemy(-128.0fx, -48.0fx, 900, 0, 0, 0, sub2());
+    _ = spawn_enemy(128.0fx, -48.0fx, 900, 0, 0, 0, sub2());
     wait(90);
     // 6914：x = ∓96
-    _ = spawn_enemy(-96.0fx, -48.0fx, 1, 0, 0, 0, sub2());
-    _ = spawn_enemy(96.0fx, -48.0fx, 1, 0, 0, 0, sub2());
+    _ = spawn_enemy(-96.0fx, -48.0fx, 900, 0, 0, 0, sub2());
+    _ = spawn_enemy(96.0fx, -48.0fx, 900, 0, 0, 0, sub2());
     loop { wait(1); }
 }
 

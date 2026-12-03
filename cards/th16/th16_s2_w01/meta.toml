@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 1 波"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2，道中波次；双侧 A01e 编队，入口 MainSub00/MainSub00b（见任务单）"
+source_ref = "st02.ecl.txt:880-910"
+ranks = [1, 3]
+marks = [0]
+time_limit = 1100
+original_time_limit = 850
+tags = ["random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲后执行源攻击（右臂首发卡帧124、左臂125）；源攻击窗口估计约850帧=200帧出生排程+末敌飞行约335帧+最坏尾弹约300帧。rank3 seed1 实测末弹在卡帧约840消失、段于1103结束。源/卡帧关系与差异见 report.md"

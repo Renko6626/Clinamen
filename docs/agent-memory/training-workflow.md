@@ -1,6 +1,6 @@
 # 训练启动概况
 
-最后核对 2026-12-03（当前主力训练在 Magnus B2，使用可重排恢复入口）。
+最后核对 2026-12-04（当前主力训练在 Magnus B2，使用可重排恢复入口）。
 
 此页保留可复用操作；具体方案、预算及运行结果见[下一步](../next-steps.md)和[实验记录](../experiments.md)。旧实例号、价格、余额与停止记录不作为当前事实。
 
@@ -19,18 +19,16 @@ bash run.sh configs/base.toml my-run
 bash run.sh --resume runs/<运行目录>
 ```
 
-`run.sh` 负责锁定依赖、训练、评测、出图和打包；`base.toml` 只是 TH06 示例，当前实验模板见[配置入口](../../configs/README.md)。[脚本入口](../../scripts/README.md)说明线程选择。
+`run.sh` 负责锁定依赖、训练、评测、出图和打包；`base.toml` 使用已验证池，当前实验模板见[配置入口](../../configs/README.md)。[脚本入口](../../scripts/README.md)说明线程选择。
 
 - 开跑前查 CPU cgroup `cpu.max`/`cpu.stat`、亲和性和 GPU；`nproc` 与逐核占用可能来自宿主机。线程数按当前配额和实测选，不照抄历史核数。
 - `--resume` 恢复权重、Adam、RNG、全局计数及课程统计，游戏环境和局内 GRU 状态重建；扩大总更新终点会重算 LR，不等价无缝续训。
 - 后台启动须核对真实 Python 进程、日志和 CPU/GPU 占用；监控同时处理完成与提前退出。
 - **云端租机归档（2026-11-18 已收尾）**：Vast.ai 租机阶段已结束（[删除记录](../practice-cards/reports/performance/2026-11-18-5090-consolidation.json)），不自动租机或恢复旧守候。若将来用户再次授权启用，凭据在被 Git 忽略的 `.env`（`0600`）与独立工具 `/data/sunyunbo/.local/bin/vastai`，切勿将凭据或含令牌响应写入日志。
 
-## 临时现代作卡池
+## 训练卡池
 
-2026-11-25 通过 `configured_cards` 与 `train_starts` 核对，移出 TH15 Extra 第四波后的混合池有 685 张启用卡，依现有留出规则有 667 张可用于训练（可击破 Hard 池另见 `runs/killable-drafts/cards`，465 张训练卡 + 13 张 TH06 留出卡）。临时池链接原作者稿，后续 HP 迁移工作包单独保存，整卡独立审核与正式收卡另计。[TH15 停用项](../../transcribe/th15/README.md) · [迁移进度](../../transcribe/README.md#可击破迁移)
-
-四张 TH16 Extra 的 rank 区间在临时副本中记为 `[4,4]`。传输其他临时稿时须携带相对链接目标，或解引用复制。[本机卡池入口](../../runs/modern-drafts/data.toml)
+训练、复评和打包按 `configured_cards` 从同一份现行卡库选池。纯躲弹混合训练使用 `full` 并禁射，标准火力 Hard 训练保留原作来源与严格难度过滤。历史结果对照使用对应作业输入包。[成员与验收范围](../../cards/README.md) · [训练配置](../../configs/README.md#训练卡池与射击)
 
 ## 当前会话收尾快照（2026-12-03）
 

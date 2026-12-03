@@ -1,0 +1,13 @@
+title = "Stage 3 Boss 第1非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 3 关底 Boss 非符1；入口 st03bs.ecl.txt:Boss1"
+source_ref = "st03bs.ecl.txt:60-128（依赖 Boss1_at 130-177）；入口状态 st03bs.ecl.txt:14,31-33"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2044
+original_time_limit = 1920
+tags = ["ring", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口1920自Boss1 timerReset（setInterrupt time）；120帧外壳缓冲+4帧余量。源/卡帧关系与已接受差异见 report.md"

@@ -12,7 +12,7 @@ RECURRENT_MODELS = ("set_attn_mq_gru", "set_attn_mq_global_gru")
 DEFAULTS: dict = {
     "run": {"seed": 1, "device": "auto", "total_updates": 2000, "ckpt_every": 50, "eval_every": 50,
             "torch_threads": 2, "max_minutes": 0.0, "lr_schedule_updates": 0},
-    "env": {"cards_dir": "cards", "card_filter": {"sources": ["th06"], "tags": [], "ids": [], "exclude_synthetic_kinds": []},
+    "env": {"cards_dir": "cards", "card_pool": "verified", "shooting_enabled": True, "card_filter": {"sources": [], "tags": [], "ids": [], "exclude_synthetic_kinds": []},
             "eval_splits": "eval/splits.toml", "shot_profile": "", "num_envs": 2048, "threads": 0,
             "frame_skip": 1, "max_frames": 3600, "warmup_max": 120, "bullets_cap": 1024, "ranks": [2],
             "mirror": True, "strict_ranks": False,
@@ -126,6 +126,10 @@ def validate(cfg: dict) -> None:
         raise ValueError("env.shot_profile 须为 JSON 文件路径字符串（空字符串采用引擎默认射击）")
     if "force_enemy_invulnerable" in env and not isinstance(env["force_enemy_invulnerable"], bool):
         raise ValueError("env.force_enemy_invulnerable 须为布尔值")
+    if env["card_pool"] not in ("verified", "full"):
+        raise ValueError("env.card_pool 须为 verified/full")
+    if not isinstance(env["shooting_enabled"], bool):
+        raise ValueError("env.shooting_enabled 须为布尔值")
     for key, value in env["card_filter"].items():
         if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
             raise ValueError(f"env.card_filter.{key} 须为字符串列表")
@@ -235,7 +239,8 @@ def from_dict(d: dict) -> dict:
     roots = env.get("cards_dir")
     roots = [roots] if isinstance(roots, str) else roots
     legacy = {"cards", "cards-synthetic", "cards-laser-specialist"}
-    if "card_filter" not in env and isinstance(roots, list) and roots and all(r in legacy for r in roots):
+    if ("card_filter" not in env and "card_pool" not in env and isinstance(roots, list) and roots
+            and all(r in legacy for r in roots)):
         sources = (["th06"] if "cards" in roots else [])
         if any(r != "cards" for r in roots):
             sources.append("synthetic")
@@ -246,9 +251,13 @@ def from_dict(d: dict) -> dict:
             filters["tags"] = ["specialist"]
         d = {**d, "env": {**env, "cards_dir": "cards", "card_filter": filters}}
     elif roots is not None:
-        # 自定义目录沿用原有的不过滤行为，不继承仓库默认的 TH06 来源选择。
+        # 自定义目录沿用原有的不过滤行为。
         filters = {"sources": [], **env.get("card_filter", {})}
         d = {**d, "env": {**env, "card_filter": filters}}
+    env = d.get("env", {})
+    # 旧快照的显式目录可能不含 verified 标记，沿用目录全池语义。
+    if "cards_dir" in env and "card_pool" not in env:
+        d = {**d, "env": {**env, "card_pool": "full"}}
     cfg = deep_merge(DEFAULTS, d)
     validate(cfg)
     return cfg

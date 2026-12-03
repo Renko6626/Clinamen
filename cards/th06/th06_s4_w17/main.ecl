@@ -23,7 +23,7 @@ async sub oob_guard() {
 // Sub11：单只（原 x=96 → −96，y=−32）。下落 → 减速悬停 → 旋转米弹环 ×64（每 8 帧）→ 上飞离场。
 // 原文全 [ENHL]，难度只改环的颗数 / 层数 / 基准速度。
 async sub sub11() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28,28,32) → 28/3（§8）
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
@@ -67,8 +67,11 @@ async sub sub11() {
 // Sub17：两只（原 x=286/254 → 94/62，y=48）。原地不动，每 50 帧两圈自机狙环 ×6。
 // 环 1 = bullet_offset_circle_aimed(0, 10, 11, 1, 1.2f, 1.0f, 0.0f, 0.0f, 5)：自机 + π/11 偏移
 // 环 2 = bullet_circle_aimed(3, 10, 11, 1, 1.2f, 1.0f, %F1, 0.0f, 5)：%F1 未赋值（新敌 memset 0）
-async sub sub17() {
-    set_invuln(65535);
+// 出生帧先留在场外，首个任务帧再入场并设置原生保护。
+async sub sub17(entry_y: fx) {
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
+    set_invuln(30);
     set_hitbox(9.33fx);                       // enemy_set_hitbox(28,28,32) → 28/3（§8）
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);         // enemy_flag_interactable(0)
@@ -96,17 +99,25 @@ async sub sub17() {
         sh_fire(1);
         wait(50);                             // +50
     }
+    set_invuln(30);
     set_enemy_flag(ENEMY_NO_BODY, 1);         // 循环结束 enemy_flag_interactable(0)
     wait(30);                                 // +30 //110
     die();                                    // enemy_delete(0)
 }
 
+// 本卡预算内这些敌人只会因击破退场。由波次任务在句柄失效后执行 NC Sub12 清弹。
+async sub cancel_on_death(enemy: int) {
+    if enemy < 0 { return; }
+    while enemy_alive(enemy) != 0 { wait(1); }
+    clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);
+}
+
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 7380)。三只同帧出场。
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub11);   // 7380 Sub11
-    _ = spawn_enemy(94.0fx, 48.0fx, 1, 0, 0, 0, sub17);     // 7380 Sub17
-    _ = spawn_enemy(62.0fx, 48.0fx, 1, 0, 0, 0, sub17);     // 7380 Sub17
+    spawn cancel_on_death(spawn_enemy(-96.0fx, -32.0fx, 2500, 0, 0, 0, sub11));   // 7380 Sub11
+    _ = spawn_enemy(94.0fx, -224.0fx, 1500, 0, 0, 0, sub17(48.0fx));     // 7380 Sub17
+    _ = spawn_enemy(62.0fx, -224.0fx, 1500, 0, 0, 0, sub17(48.0fx));     // 7380 Sub17
     loop { wait(1); }
 }
 

@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 8 波（MainSub07 / GirlC01 编队）"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub07；GirlC01 普通/镜像双向编队"
+source_ref = "st05.ecl.txt:1178-1190; 518-583"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2000
+original_time_limit = 1880
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无显式时限；original_time_limit 为局部估计：18 对 60 帧排程 1080 + 末对敌移动/发弹尾窗 800；time_limit=120 外壳缓冲+1880。真实敌保留源 hurtbox/hitbox，控制敌(0,0)关体碰；差异见 report.md"

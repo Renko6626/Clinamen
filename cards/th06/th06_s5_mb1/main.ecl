@@ -76,6 +76,7 @@ sub kunai_fan(f0: angle, f1: angle) {
 // Sub13：+30 起 Sub13_360 循环；call 同步，F1 由调用方每次显式重建（ret 会恢复调用方变量）
 async sub pattern() {
     wait(120);                             // 原文 +30，额外补 90 帧开场缓冲（见 report 近似）
+    set_invuln(0);
     loop {
         arrow_fan(3277bam, 0deg);          // call Sub14(0, +18°)，F1=0
         wander(1.5fx, 90);                 // move_rand_in_bounds / move_speed / move_time_decelerate
@@ -88,16 +89,18 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(TIME_LIMIT);  // 前奏结束时由 pattern 解除。
+    set_hurtbox(20.0fx);
     set_hitbox(13.33fx);                   // enemy_set_hitbox(40, 56, 32) → 40/3
     clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);   // bullet_cancel
     kill_all_enemies(KILL_SILENT);         // enemy_kill_all
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 710);
     wait_spell();
+    set_invuln(65535);  // 独立练习段已结算，保留退场保护。
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 128.0fx, 1000, 0, 0, 1, boss_main);   // move_position(192.0f, 128.0f, 0.0f)
+    _ = spawn_enemy(0.0fx, 128.0fx, 15000, 0, 0, 1, boss_main);   // move_position(192.0f, 128.0f, 0.0f)
     loop { wait(600); }
 }

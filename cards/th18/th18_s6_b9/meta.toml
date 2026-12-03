@@ -1,0 +1,13 @@
+title = "「バレットドミニオン」/「暴\\虐のバレットドミニオン」/「無道のバレットドミニオン」"
+source = "th18"
+origin = "TH18 v1.00a Stage 6 关底 Boss5 前奏 + BossCard5（spell id 76）"
+source_ref = "st06bs.ecl.txt:451-493,1223-1407; helper st06bs.ecl.txt:1408-1456"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3882
+original_time_limit = 3600
+tags = ["spiral", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 开场缓冲 + 160 源 Boss5 前奏 + 3600 源槽0超时 + 2 帧任务相位；ins_94 椭圆出弹口、WAIT20+VELTIME60 与 Easy/Normal 角步长修正保留，差异见 report.md"
+force_enemy_invulnerable_by_default = false

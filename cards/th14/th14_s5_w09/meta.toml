@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 9 波 ECir00 双批次"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5，道中波次；入口 st05.ecl.txt MainSub06 818-842"
+source_ref = "st05.ecl.txt:818-842; deps ECir00 14-47, ECir00_at 49-81"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1724
+original_time_limit = 1600
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段，120帧开场后开始源攻击；TIME_LIMIT=120+1600+4。原作无时限字段，1600为排程530+入场/helper/尾弹估计。F2=-pi/2、ACCEL 1/30持续120帧、ANIM退位移-8px见report.md"

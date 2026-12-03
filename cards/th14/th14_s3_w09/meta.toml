@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 9 波（GirlC01 三组 + Phantom01 两侧）"
+source = "th14"
+origin = "TH14 v1.00b Stage 3 道中波次；入口 st03.ecl.txt::MainSub06b"
+source_ref = "st03.ecl.txt:721-748"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2724
+original_time_limit = 2600
+tags = ["stream", "aimed", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0约等于卡帧122（120缓冲+任务启动偏移）；original_time_limit为排程/尾弹准备估计，非原作硬时限。GirlC01_at的%F0在闭包和入口快照中无写入者，按新敌槽0处理；Phantom01_at2仅在启用承伤并实际击破时触发。详见 report.md"

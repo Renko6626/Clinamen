@@ -10,7 +10,9 @@ torch_threads = 2
 max_minutes = 0.0
 
 [env]
-cards_dir = "runs/killable-drafts/cards"
+cards_dir = "cards"
+card_pool = "full"
+shooting_enabled = true
 shot_profile = "configs/shots/parallel.json"
 force_enemy_invulnerable = false
 eval_splits = "eval/splits-laser.toml"

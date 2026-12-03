@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 10 波 GirlD05 左右交替"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5，MainSub08 后半 GirlD05 编队"
+source_ref = "st05.ecl.txt:1666-1720,1226-1254,1256-1292"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1424
+original_time_limit = 1300
+tags = ["ring", "spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1300为本波排程(9只,70帧间隔)+敌运动退场+尾弹的估计窗口，非原作硬时限。120帧开场缓冲+1300+4启动余量=1424。源/卡帧对应与差异见 report.md"

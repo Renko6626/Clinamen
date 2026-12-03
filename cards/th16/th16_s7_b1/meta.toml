@@ -1,0 +1,13 @@
+title = "Extra 最终Boss 第1非符"
+source = "th16"
+origin = "TH16 v1.00a Extra 最终Boss第一非符；st07bs.ecl.txt Boss1"
+source_ref = "st07bs.ecl.txt:113-140"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["aimed", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳缓冲+源3600帧中断窗口+4启动余量；源/卡帧关系与出生ANIM位移处理见report.md"
+force_enemy_invulnerable_by_default = false

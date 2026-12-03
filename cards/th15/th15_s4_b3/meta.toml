@@ -1,0 +1,13 @@
+title = "TH15 Stage 4 Boss2 非符3（回転子弾・円運動の取り巻き）"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 Boss2 第三非符；Boss2→BossCard2 边界（st04bs.ecl.txt）"
+source_ref = "st04bs.ecl.txt:855-913 Boss2；915-953 Boss2_at；955-993 Boss2_at2；180-329 BCir02/BCir02b；222-294 BCir02_at/BCir02_at2"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2644
+original_time_limit = 2520
+tags = ["ring", "spiral", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=120开场缓冲+4帧入口清理+2520源窗口；子敌死亡回调省略；离场以出界退场近似源flagClear(15)后的屏外回收；帧关系与近似见 report.md"

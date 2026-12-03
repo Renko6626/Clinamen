@@ -1,0 +1,13 @@
+title = "Stage 2 Boss 第 6 段 月見「セプテンバーフルムーン」/ 月見酒「ルナティックセプテンバー」"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 BossCard3；公共入口与练习路由见任务单"
+source_ref = "st02bs.ecl.txt:944-1134"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3124
+original_time_limit = 3000
+tags = ["ring", "random", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、STEP c3 解释与省略差异见 report.md"
+force_enemy_invulnerable_by_default = false

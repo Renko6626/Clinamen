@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第7波 中Boss后蓝幽灵三轮9对"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 道中，中Boss后蓝幽灵编队；入口 st02.ecl.txt MainSub05，GirlD01 编队归 w08"
+source_ref = "st02.ecl.txt:1056-1075,1176-1203,1214-1234"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["aimed", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限：2300 为排程 100+3x270 加退场与随机尾弹的准备估计，TIME_LIMIT=120+2300+4。死亡回调 PhantomDeadAttack1 未实现；flagSet(12) 屏外回收位目标无对应；出生 ANIM 省略但保留 4x速度退位移。差异见 report.md"
+force_enemy_invulnerable_by_default = false

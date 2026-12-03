@@ -20,7 +20,7 @@ async sub oob_guard() {
 
 // Sub5：下落 → +60 停 → +70 自机狙 11 颗 ×3 层扇 → +130 加速右转 → +190 直飞加速
 async sub sub5() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                      // enemy_set_hitbox(28,28,32) → min(28,28)/3
     spawn oob_guard();
     var ang: angle = 90deg;                  // move_velocity(1.5707964f, 2.0f)
@@ -66,25 +66,25 @@ async sub wave() {
     wait(120);
     // 1260–1500：x 176 → −208，共 13 只，间隔 20
     for i1 in 0..13 {
-        _ = spawn_enemy(176.0fx - (i1 * 32) as fx, -48.0fx, 1, 0, 0, 0, sub5());
+        _ = spawn_enemy(176.0fx - (i1 * 32) as fx, -48.0fx, 100, 0, 0, 0, sub5());
         if i1 < 12 { wait(20); }
     }
     wait(30);
     // 1530–1770：同上 13 只
     for i2 in 0..13 {
-        _ = spawn_enemy(176.0fx - (i2 * 32) as fx, -48.0fx, 1, 0, 0, 0, sub5());
+        _ = spawn_enemy(176.0fx - (i2 * 32) as fx, -48.0fx, 100, 0, 0, 0, sub5());
         if i2 < 12 { wait(20); }
     }
     wait(80);
     // 1850–2090：x −176 → 208，共 13 只
     for i3 in 0..13 {
-        _ = spawn_enemy(-176.0fx + (i3 * 32) as fx, -48.0fx, 1, 0, 0, 0, sub5());
+        _ = spawn_enemy(-176.0fx + (i3 * 32) as fx, -48.0fx, 100, 0, 0, 0, sub5());
         if i3 < 12 { wait(20); }
     }
     wait(30);
     // 2120–2360：同上 13 只
     for i4 in 0..13 {
-        _ = spawn_enemy(-176.0fx + (i4 * 32) as fx, -48.0fx, 1, 0, 0, 0, sub5());
+        _ = spawn_enemy(-176.0fx + (i4 * 32) as fx, -48.0fx, 100, 0, 0, 0, sub5());
         if i4 < 12 { wait(20); }
     }
     loop { wait(1); }

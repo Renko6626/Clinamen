@@ -1,0 +1,13 @@
+title = "Stage 4 中Boss 第2非符"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 中Boss（路线B st04mbs.ecl），MBoss2；入口与依赖见任务单 source.txt"
+source_ref = "st04mbs.ecl.txt:188-235"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 1800
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源T0=timerReset(L195)，首波T=180，原生槽0时限1800；卡帧0为开段，120帧开场缓冲后进入源T0，TIME_LIMIT=2424含约500帧收尾。差异见 report.md。"
+force_enemy_invulnerable_by_default = false

@@ -17,7 +17,7 @@ async sub oob_guard() {
 
 // Sub6：顶部落下、减速悬停，3 帧一轮扇形弹（Sub6_148 循环）
 async sub sub6() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);  // NC 28px 受击框的水平半宽。
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → min(28,28)/3
     spawn oob_guard();
 
@@ -77,10 +77,10 @@ async sub sub6() {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 2552)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(0.0fx, -48.0fx, 1, 0, 0, 0, sub6()); wait(110);    // 2552
-    _ = spawn_enemy(-160.0fx, -48.0fx, 1, 0, 0, 0, sub6()); wait(110); // 2662
-    _ = spawn_enemy(160.0fx, -48.0fx, 1, 0, 0, 0, sub6()); wait(100);  // 2772
-    _ = spawn_enemy(-32.0fx, -48.0fx, 1, 0, 0, 0, sub6());             // 2872
+    _ = spawn_enemy(0.0fx, -48.0fx, 900, 0, 0, 0, sub6()); wait(110);    // 2552
+    _ = spawn_enemy(-160.0fx, -48.0fx, 900, 0, 0, 0, sub6()); wait(110); // 2662
+    _ = spawn_enemy(160.0fx, -48.0fx, 900, 0, 0, 0, sub6()); wait(100);  // 2772
+    _ = spawn_enemy(-32.0fx, -48.0fx, 900, 0, 0, 0, sub6());             // 2872
     loop { wait(1); }
 }
 

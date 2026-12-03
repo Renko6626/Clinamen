@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 11 波"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 道中 MainSub09；GirlA07 左右配对编队"
+source_ref = "st05.ecl.txt:1723-1743"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["ring", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原作无硬时限；2100 为排程+敌运动+尾弹缓冲的窗口估计（源排程止于源帧1450）。源/卡帧换算与近似见 report.md"

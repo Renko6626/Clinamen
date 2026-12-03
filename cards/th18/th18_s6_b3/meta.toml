@@ -1,0 +1,13 @@
+title = "Stage 6 关底第二非符"
+source = "th18"
+origin = "TH18 v1.00a Stage 6，关底 Boss2 非符（BossCard1 后、BossCard2 前）"
+source_ref = "st06bs.ecl.txt:233-314,184-232"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3122
+original_time_limit = 3000
+tags = ["stream", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源槽0超时3000帧；卡时限=120开场缓冲+3000+2帧任务相位。三路async发射、ins_94椭圆出弹口、moveRand与限位保留，差异见report.md"
+force_enemy_invulnerable_by_default = false

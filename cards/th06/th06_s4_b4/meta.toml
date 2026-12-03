@@ -1,3 +1,4 @@
+verified = true
 laser_intent_mix = { follow = 0.3, anchor = 0.3, free = 0.4 }
 title = "Stage 4 boss 帕秋莉 非符 2"
 source = "th06"
@@ -10,4 +11,5 @@ original_time_limit = 2400
 tags = ["aimed", "ring", "spiral", "laser"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌，按原作 2400 帧超时收段；背景自动射击用调度任务复现（逐帧误差 ≤1），8 根旋转激光为真激光。"
+notes = "背景自动射击用调度任务复现（逐帧误差 ≤1），8 根旋转激光为真激光。"
+force_enemy_invulnerable_by_default = false

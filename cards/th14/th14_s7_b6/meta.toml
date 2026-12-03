@@ -1,0 +1,13 @@
+title = "Stage 7 Boss 第 6 卡 三鼓「午前零時のスリーストライク」"
+source = "th14"
+origin = "TH14 v1.00b Extra Stage BossCard3 (spellEx112)，入口 st07bs.ecl.txt:1509-1553"
+source_ref = "st07bs.ecl.txt:1509-1553；闭包 1555-1577、2572-2661"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["ring", "random", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧0≈卡帧122（120开场缓冲+任务启动偏移）；三只TaikoA02按各自F0-F4快照创建。源32x40/32x48矩形框按圆r=16近似、hitboxRotate省略；unknown544(1)语义未核。详见 report.md"

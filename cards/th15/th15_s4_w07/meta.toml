@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 7 波 ECir02/ECir04 侧入编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 4，道中波次；入口 st04.ecl.txt MainSub03"
+source_ref = "st04.ecl.txt:1188-1216"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1724
+original_time_limit = 1600
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=源1188第三组初始化；120帧开场缓冲+1600帧波次窗口(估计)+4启动余量。第三组10对ECir02、180后第四组27对ECir04。死亡发弹按任务省略；ANIM出生退位移按初速保留。"

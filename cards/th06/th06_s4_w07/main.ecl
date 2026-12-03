@@ -18,7 +18,7 @@ async sub oob_guard() {
 // Sub11：从上方下落（90°）减速停住 → 64 次螺旋环（每 8 帧一次，基角每发转 ±13.85°）
 //   !E bullet_circle(2,6, 1,1, 2.6,1.8) / !N (3,2,2.6,1.8) / !H (5,3,3.0,1.8) / !L (9,3,3.2,1.8)
 async sub sub11(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28,28,32) → 28/3
     spawn oob_guard();
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.0f)
@@ -63,7 +63,7 @@ async sub sub11(mirror: int) {
 // Sub13：从左右两侧横向飞入（0°，镜像 180°）减速停住 → 64 次螺旋环（全难度同一参数）
 //   bullet_circle(2,6, 3,2, 2.1,1.4, %F0, 0.0f, 4)
 async sub sub13(mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);
     spawn oob_guard();
     var ang: angle = 0deg;                 // move_velocity(0.0f, 2.0f)
@@ -96,14 +96,21 @@ async sub sub13(mirror: int) {
     wait(9922);
 }
 
+// 本卡预算内这些敌人只会因击破退场。由波次任务在句柄失效后执行 NC Sub12 清弹。
+async sub cancel_on_death(enemy: int) {
+    if enemy < 0 { return; }
+    while enemy_alive(enemy) != 0 { wait(1); }
+    clear_bullets_at(0.0fx, 224.0fx, 1024.0fx, 0);
+}
+
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 2304)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub11(0));    // 2304
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, sub11(1));
+    spawn cancel_on_death(spawn_enemy(-96.0fx, -32.0fx, 2000, 0, 0, 0, sub11(0)));    // 2304
+    spawn cancel_on_death(spawn_enemy(96.0fx, -32.0fx, 2000, 0, 0, 0, sub11(1)));
     wait(24);
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, sub13(0));    // 2328
-    _ = spawn_enemy(224.0fx, 96.0fx, 1, 0, 0, 0, sub13(1));
+    spawn cancel_on_death(spawn_enemy(-224.0fx, 96.0fx, 2000, 0, 0, 0, sub13(0)));    // 2328
+    spawn cancel_on_death(spawn_enemy(224.0fx, 96.0fx, 2000, 0, 0, 0, sub13(1)));
     loop { wait(1); }
 }
 

@@ -1,0 +1,13 @@
+title = "TH18 Extra Stage 7 Boss nonspell 15"
+source = "th18"
+origin = "TH18 v1.00a Stage 7 Extra, st07bs.ecl.txt::Boss8; entry 757-816"
+source_ref = "st07bs.ecl.txt:757-816,730-755; default.ecl.txt:2-14"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 4380
+original_time_limit = 4200
+tags = ["ring", "spiral", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Independent control shell; source Boss8 entry at card t~124 (after 120-frame buffer), source 4200-frame slot-0 timer plus 60 tail; first Boss7_at wave at boss entry+181; Boss8_at unused. Details in report.md"

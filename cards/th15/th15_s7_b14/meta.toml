@@ -1,0 +1,14 @@
+title = "TH15 Extra BossCard7 月「ルナティックインパクト」"
+source = "th15"
+origin = "TH15 v1.00b Extra, BossCard7; 入口与依赖见任务单"
+source_ref = "st07bs.ecl.txt:2235-2310; deps 2312-2336, 2338-2362, 2827-2846"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4924
+original_time_limit = 4800
+tags = ["random", "wall", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系、已省略表现项与未知指令见 report.md"
+
+force_enemy_invulnerable_by_default = false

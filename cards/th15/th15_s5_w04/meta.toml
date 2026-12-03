@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 4 波 GirlD02 编队"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5，道中波次 MainSub04"
+source_ref = "st05.ecl.txt:1538-1548,925-936,938-954,956-1026"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1730
+original_time_limit = 1500
+tags = ["aimed", "stream", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算与已接受差异见 report.md；1500 为源窗口估计，time_limit 追加末波尾弹缓冲。"

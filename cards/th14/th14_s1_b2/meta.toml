@@ -1,0 +1,13 @@
+title = "Stage 1 关底符卡 水符「テイルフィンスラップ」"
+source = "th14"
+origin = "TH14 v1.00b Stage 1，关底 BossCard1；符卡声明见源 boss 入口"
+source_ref = "st01bs.ecl.txt:282-344,346-420"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2884
+original_time_limit = 2400
+tags = ["aimed", "random", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧约122为源t0，首发约卡帧212；120开场+2400源窗口+360尾余量。差异与省略见report.md。"
+force_enemy_invulnerable_by_default = false

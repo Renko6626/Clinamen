@@ -137,7 +137,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.focus_cards is not None:
         over.setdefault("eval", {})["focus_cards"] = [cid.strip() for cid in a.focus_cards.split(",")] if a.focus_cards else []
     if a.cards_dir:
-        over["env"] = {"cards_dir": a.cards_dir, "card_filter": {k: [] for k in DEFAULTS["env"]["card_filter"]}}
+        over["env"] = {
+            "cards_dir": a.cards_dir, "card_pool": "full",
+            "card_filter": {k: [] for k in DEFAULTS["env"]["card_filter"]},
+        }
     if a.splits:
         over.setdefault("env", {})["eval_splits"] = a.splits
         over.setdefault("eval", {})["all_card_ranks"] = []

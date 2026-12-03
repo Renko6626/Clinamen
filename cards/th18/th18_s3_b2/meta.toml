@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 3 关底第一符 山符「動天の雲間草」"
 source = "th18"
 origin = "TH18 v1.00a Stage 3 BossCard1；Hard/Lunatic为山怪「驚愕の雲間草」"
@@ -10,3 +11,4 @@ tags = ["ring", "aimed", "dense"]
 laser_approx = false
 lower_half_blocked = false
 notes = "源时轴、已接受差异和独立审核见notes.md；wheel0.4.7/ENGINE_VER35完整验收通过，尚未训练。"
+force_enemy_invulnerable_by_default = false

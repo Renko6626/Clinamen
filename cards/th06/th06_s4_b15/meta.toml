@@ -1,3 +1,4 @@
+verified = true
 title = "木符「グリーンストーム」"
 source = "th06"
 origin = "东方红魔乡 Stage 4 boss 帕秋莉·诺蕾姬 符卡 木符「グリーンストーム」（自机 shot1 衍生，原文 Sub63/Sub64/Sub65），H–L 两档"
@@ -9,4 +10,5 @@ original_time_limit = 2100
 tags = ["random", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌，按原作 2100 帧超时收段；随机鳞弹逐颗 fire 复刻，0x2 出生特效不模拟。"
+notes = "随机鳞弹逐颗 fire 复刻，0x2 出生特效不模拟。"
+force_enemy_invulnerable_by_default = false

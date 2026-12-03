@@ -1,0 +1,13 @@
+title = "Stage 1 Boss 第二非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 Boss，第二非符（Boss2）；入口与依赖见任务单"
+source_ref = "st01bs.ecl.txt:175-229（依赖 st01bs.ecl.txt:231-316、default.ecl.txt:14-31）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "spiral", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "外壳缓冲120帧后执行源入口；源1500帧窗口含自身90+30帧等待，活动发射1380帧；目标预算120+1500+4。差异见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 1 Boss 符卡4–7「蝶符」"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 Boss（SPELL_ID 4–7，BossCard2｜st01bs.ecl.txt）"
+source_ref = "st01bs.ecl.txt:471-527,529-603,605-659"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "random", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧：120开场缓冲+源1500帧（setInterrupt(0,0,1500)），余量为启动偏移；源90帧准备在卡内。差异见 report.md"
+force_enemy_invulnerable_by_default = false

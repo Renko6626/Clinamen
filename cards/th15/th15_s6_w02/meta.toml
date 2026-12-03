@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 2 波 Phantom01 左右各32只"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 道中；入口 MainSub01，依赖 Phantom01 / Phantom01_at"
+source_ref = "st06.ecl.txt:606-625,983-1004,1006-1043"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1424
+original_time_limit = 1300
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无时限字段；1300 为本波排程(64只×5帧)+运动/尾弹窗口估计，1424=120开场+1300+4启动余量。出生/动画/掉落按已批准口径省略；镜像与逐帧合成轨迹见 report.md。"
+force_enemy_invulnerable_by_default = false

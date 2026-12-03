@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 5 道中 第 2 波"
 source = "th06"
 origin = "东方红魔乡 Stage 5 道中，timeline 帧 590–750（Sub1 左侧纵队 ×8 / Sub2 顶部落下双翼 ×2），E–L 四档"
@@ -10,3 +11,4 @@ tags = ["aimed", "random", "ring"]
 laser_approx = false
 lower_half_blocked = false
 notes = "Sub1 用 fire 逐颗复刻 bullet_random（角度 [0,180)、速度 [0.8,1.8) 随机）；出生特效期降速不模拟。"
+force_enemy_invulnerable_by_default = false

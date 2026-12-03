@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 1 波"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 道中 MainSub00；GirlRedA01/GirlA01 两体编队，10 轮"
+source_ref = "st03.ecl.txt:1071-1085 MainSub00; 893-903 GirlRedA01; 77-167 GirlA01"
+ranks = [0, 3]
+marks = [0]
+time_limit = 900
+original_time_limit = 600
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无显式超时；original_time_limit 取 MainSub00 300 + MainFront wait300 的波次槽。TIME_LIMIT=120 外壳缓冲+600 源槽+180 尾弹。外壳差异见 report.md。"
+force_enemy_invulnerable_by_default = false

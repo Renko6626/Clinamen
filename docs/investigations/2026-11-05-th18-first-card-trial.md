@@ -4,7 +4,7 @@
 
 ## 第二轮结果与当前状态
 
-第二轮已完成完整卡，Sol作者自检与主会话独立源语义审核通过，成品位于[cards/th18/th18_s1_b2](../../cards/th18/th18_s1_b2/notes.md)。主会话在成品目录实际执行：
+第二轮已完成完整卡，Sol作者自检与主会话独立源语义审核通过，成品位于[cards/th18/th18_s1_b2](../../transcribe/th18/notes/th18_s1_b2.md)。主会话在成品目录实际执行：
 
 ```bash
 uv run --frozen python -m stgtranscribe.validate cards/th18/th18_s1_b2 \
@@ -21,7 +21,7 @@ uv run --frozen python -m stgtranscribe.validate cards/th18/th18_s1_b2 \
 
 ## 换卡试产：th18_s1_b4
 
-用户随后允许换卡，选择一面第二符招符「弾災招福」，源BossCard2:505–696。仍为Sol作者、主会话独立审核，成品[cards/th18/th18_s1_b4](../../cards/th18/th18_s1_b4/notes.md)。此次没有新增引擎功能、通用框架或训练任务。
+用户随后允许换卡，选择一面第二符招符「弾災招福」，源BossCard2:505–696。仍为Sol作者、主会话独立审核，成品[cards/th18/th18_s1_b4](../../transcribe/th18/notes/th18_s1_b4.md)。此次没有新增引擎功能、通用框架或训练任务。
 
 主会话复用既有Ghidra导出，核对STEP消费与EX循环、async创建与调度：本卡STEP仅一段c0/d0，固定逻辑速2.5，无并发改速及后续读旧逻辑速，可用目标step_speed(0,30)表达；30帧归零后同tick首次加速，每帧增加E/100，100次后惯性。大玉async在第三主组后创建、下一帧首跑；其wait60不阻塞主组。ANIM a1也有反向4倍初速位移，主环10px、大玉2.4px均保留。
 

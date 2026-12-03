@@ -120,19 +120,20 @@ def test_replay_gif_end_to_end(tmp_path):
     assert im.size == (preview.FIELD_W, preview.FIELD_H + preview.HEADER_H + R.HUD_H) and im.n_frames >= 20
 
 
+@pytest.mark.parametrize("shooting_enabled", [True, False])
 @pytest.mark.parametrize("mode,action,expected", [
     ("hold4", 2, [2, 2, 2, 2, 2]),
     ("tap4", 18, [2, 0, 0, 0, 2]),
     ("intent4", 18, [2, 0, 0, 0, 2]),
     ("intent6", 18, [2, 0, 0, 0, 0, 0, 2]),
 ])
-def test_record_samples_executed_buttons_each_world_frame(mode, action, expected):
+def test_record_samples_executed_buttons_each_world_frame(mode, action, expected, shooting_enabled):
     from types import SimpleNamespace
     from stgtrain import actions
     from stgtrain.cards import compile_cards, discover
 
     load_builtins()
-    cfg = small_cfg(env={"warmup_max": 0})
+    cfg = small_cfg(env={"warmup_max": 0, "shooting_enabled": shooting_enabled})
     cfg["control"] = {"mode": mode}
     image = compile_cards(discover(cfg["env"]["cards_dir"]))["example_calm"]
     calls = []
@@ -144,5 +145,6 @@ def test_record_samples_executed_buttons_each_world_frame(mode, action, expected
     ep, = R.record(cfg, SimpleNamespace(act=act), lambda obs: {}, image,
                    "example_calm", 2, 1, [0], torch.device("cpu"), max_frames=len(expected))
     assert [f.frame for f in ep.frames] == list(range(len(expected)))
-    assert [f.buttons for f in ep.frames] == [actions.action_buttons(a) for a in expected]
+    mask = -1 if shooting_enabled else ~actions.C.BTN_SHOT
+    assert [f.buttons for f in ep.frames] == [actions.action_buttons(a) & mask for a in expected]
     assert len(calls) == 2

@@ -1,0 +1,13 @@
+title = "Stage 6 关底 Boss 第4非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 6 最终Boss第4非符（Boss4）；入口与边界见任务单"
+source_ref = "st06bs.ecl.txt:416-504"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0≈源帧-120：120帧外壳缓冲后执行源入口，源时限2400。moveRand按已核配方重建，方向内区随本卡moveLimit(0,128,240,32)取x±60/y120..136；差异见report.md"
+force_enemy_invulnerable_by_default = false

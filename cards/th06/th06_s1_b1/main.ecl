@@ -183,14 +183,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
     set_hitbox(16.0fx);                    // enemy_set_hitbox(48, 56, 32) → min(48,56)/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    set_hurtbox(24.0fx);
+    var hp_threshold: int = 0;
+    if global(GVAR_RANK) >= RANK_NORMAL { hp_threshold = 900; }
+    phase_begin(0, pattern, TIME_LIMIT, hp_threshold);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);    // Sub13 登场停在 (192, 96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 7000, 0, 0, 1, boss_main);    // Sub13 登场停在 (192, 96)
     loop { wait(600); }
 }

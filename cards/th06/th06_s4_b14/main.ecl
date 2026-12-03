@@ -110,7 +110,8 @@ async sub boss_main() {
     var rank: int = global(GVAR_RANK);
     var sid: int = 50;
     if rank == RANK_HARD { sid = 51; } else if rank >= RANK_LUNATIC { sid = 52; } else if rank == RANK_EASY { sid = -1; }
-    set_invuln(65535);
+    set_invuln(120);
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                         // enemy_set_hitbox(48,56,32) → min/3 = 16（§6.1b/§8）
     spell_begin(0, sid, pattern, TIME_LIMIT, 0, 0, 0);   // 无 spellcard_flag_timeout → flags 0
     wait_spell();
@@ -118,6 +119,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 12000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

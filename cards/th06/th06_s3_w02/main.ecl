@@ -19,8 +19,8 @@ async sub oob_guard() {
 // 原文 Sub4：从上方直落 → +40 以 -0.05/frame 减速 → +70 停住，
 // 先放自机狙环（仅 H/L），再放苦无扇，每 2 帧一轮共 I4 轮 → 随机方向 1.5 速离场。
 async sub wing() {
-    set_invuln(65535);
     set_hitbox(9.33fx);                  // enemy_set_hitbox(28,28,32) → min/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
 
     var rank: int = global(GVAR_RANK);
@@ -78,17 +78,17 @@ async sub wing() {
 // 卡帧 = 120（开场缓冲）+ (原文帧 − 910)；左右两翼同帧生成，每 60 帧一对由外向内收拢
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, wing());   // 910 Sub4 x=320
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, wing());  // 910 Sub4 x=64
+    _ = spawn_enemy(128.0fx, -32.0fx, 400, 0, 0, 0, wing());   // 910 Sub4 x=320
+    _ = spawn_enemy(-128.0fx, -32.0fx, 400, 0, 0, 0, wing());  // 910 Sub4 x=64
     wait(60);
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, wing());    // 970 Sub4 x=288
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, wing());   // 970 Sub4 x=96
+    _ = spawn_enemy(96.0fx, -32.0fx, 400, 0, 0, 0, wing());    // 970 Sub4 x=288
+    _ = spawn_enemy(-96.0fx, -32.0fx, 400, 0, 0, 0, wing());   // 970 Sub4 x=96
     wait(60);
-    _ = spawn_enemy(64.0fx, -32.0fx, 1, 0, 0, 0, wing());    // 1030 Sub4 x=256
-    _ = spawn_enemy(-64.0fx, -32.0fx, 1, 0, 0, 0, wing());   // 1030 Sub4 x=128
+    _ = spawn_enemy(64.0fx, -32.0fx, 400, 0, 0, 0, wing());    // 1030 Sub4 x=256
+    _ = spawn_enemy(-64.0fx, -32.0fx, 400, 0, 0, 0, wing());   // 1030 Sub4 x=128
     wait(60);
-    _ = spawn_enemy(32.0fx, -32.0fx, 1, 0, 0, 0, wing());    // 1090 Sub4 x=224
-    _ = spawn_enemy(-32.0fx, -32.0fx, 1, 0, 0, 0, wing());   // 1090 Sub4 x=160
+    _ = spawn_enemy(32.0fx, -32.0fx, 400, 0, 0, 0, wing());    // 1090 Sub4 x=224
+    _ = spawn_enemy(-32.0fx, -32.0fx, 400, 0, 0, 0, wing());   // 1090 Sub4 x=160
     loop { wait(1); }
 }
 

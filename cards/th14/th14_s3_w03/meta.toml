@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 3 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 3 道中；st03.ecl.txt MainSub02 第一循环 8x GirlB01"
+source_ref = "st03.ecl.txt:563-583"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2400为排程/尾弹估计，卡时限2524=120开场+2400+4。源/卡帧换算与近似见 report.md"

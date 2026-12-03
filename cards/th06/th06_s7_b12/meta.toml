@@ -1,5 +1,7 @@
+verified = true
 title = "禁弾「スターボウブレイク」"
 source = "th06"
+force_enemy_invulnerable_by_default = false
 origin = "东方红魔乡 Stage 7 boss 符卡「禁弾「スターボウブレイク」」（原文 Sub66/67/68 + 发弹 Sub69/Sub70），原时限 4200 帧"
 source_ref = "ecldata7.ecl.txt:1856-1862, 1864-1880, 1882-1962, 1964-1993, 1995-2026"
 ranks = [4, 4]

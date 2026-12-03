@@ -189,15 +189,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(21);
     set_enemy_flag(ENEMY_NO_BODY, 0);      // Sub22 enemy_flag_collision(1)
+    set_hurtbox(24.0fx);
     set_hitbox(16.0fx);                    // Sub21 enemy_set_hitbox(48, 56, 32) → min/3 = 16
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1500);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // Sub21 move_position(192, 96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 10000, 0, 0, 1, boss_main);   // Sub21 move_position(192, 96)
     loop { wait(600); }
 }

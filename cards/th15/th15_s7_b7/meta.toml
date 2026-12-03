@@ -1,0 +1,14 @@
+title = "TH15 Extra Stage Boss4 非符"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage，Boss4（非符）；具体入口见任务单"
+source_ref = "st07bs.ecl.txt:483-568"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0为外壳起点，源入口约卡帧123（120缓冲+外壳启动）；TIME_LIMIT=120+3600+4。近似与缺口见 report.md"
+
+force_enemy_invulnerable_by_default = false

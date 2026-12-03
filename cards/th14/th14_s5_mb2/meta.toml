@@ -1,0 +1,13 @@
+title = "Stage 5 中Boss 符卡2 欺符「逆針撃」"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 中Boss 符卡；入口 st05mbs.ecl.txt::MBossCard1，攻击主体 MBossCard1_at"
+source_ref = "st05mbs.ecl.txt:135-190 (MBossCard1); st05mbs.ecl.txt:192-254 (MBossCard1_at); st05mbs.ecl.txt:288-309 (MBossEscape timeout tail)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2124
+original_time_limit = 1500
+tags = ["random", "wall"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧：卡帧 = 源 T + 120（开场缓冲），源 T0 = boss 生成；boss 任务首跑另有一帧启动偏移。1500 源超时后清弹并按 MBossEscape 退场，HP/Dead 路径不模拟 DPS。L 的反弹事件源为 4，超过目标 bounce_arm 2-bit 上限取 3；其余差异见 report.md"

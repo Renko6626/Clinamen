@@ -1,0 +1,14 @@
+title = "TH15 Extra 道中 第9波 GirlD04 第1组"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage, MainSub07 first GirlD04 group (I0=8, I1=1, I2=1)"
+source_ref = "st07.ecl.txt:1276-1279; deps 820-844, 861-897"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2824
+original_time_limit = 0
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Source has no native time limit (original_time_limit=0). Card frame 0 = MainSub07:1276; 120-frame opening buffer is inside TIME_LIMIT, then the 2700-frame wave window. First fire lands ~3 frames after source+120 because target tasks first-run one frame late; frame offset is not part of the source cycle. Only the first of MainSub07's three GirlD04 groups is implemented. Details in report.md."
+
+force_enemy_invulnerable_by_default = false

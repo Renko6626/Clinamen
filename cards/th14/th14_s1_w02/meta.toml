@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 2 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 道中；MainSub01 创建两只 GirlB01，间隔 60 帧"
+source_ref = "st01.ecl.txt:798-811; GirlB01 st01.ecl.txt:196-221; GirlB01_at st01.ecl.txt:223-251"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2124
+original_time_limit = 2000
+tags = ["aimed", "random", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起段，120帧开场后按源排程创建两只GirlB01（间隔60）。original_time_limit=2000为排程/发射/尾弹准备估计，非原作硬时限。目标spawn次帧首跑，卡帧较源入口约晚1-2帧。镜像是显式x反射换算，随机基角按一次抽样重排表示。"
+force_enemy_invulnerable_by_default = false

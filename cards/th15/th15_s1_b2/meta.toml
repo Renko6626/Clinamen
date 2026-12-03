@@ -1,0 +1,13 @@
+title = "Stage 1 Boss 弾符「イーグルシューティング」／「鷹は撃ち抜いた」"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 BossCard1（普通流程符卡）；依赖 st01bs.ecl.txt BossCard1_at / BossCard1_at2，入口状态取自 st01bs.ecl.txt Boss:8-47"
+source_ref = "st01bs.ecl.txt:408-481"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 2524
+original_time_limit = 2400
+tags = ["aimed", "ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0为源入口，120帧外壳缓冲后接源攻击；timerReset 后 2400 帧窗口 + 4 帧启动余量 = 2524。at2 的 SETSPRITE 半径差异与已省略出生/表现见 report.md"

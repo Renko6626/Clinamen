@@ -78,14 +78,15 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(120);
     set_hitbox(18.67fx);                   // Sub9 enemy_set_hitbox(56, 56, 32) → min(56,56)/3
+    set_hurtbox(28.0fx);
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);   // 原文段起始位置未知，取 §13.2 默认 (0,96)
+    _ = spawn_enemy(0.0fx, 96.0fx, 9750, 0, 0, 1, boss_main);   // 原文段起始位置未知，取 §13.2 默认 (0,96)
     loop { wait(600); }
 }

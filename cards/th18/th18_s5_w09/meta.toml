@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第9波 双星螺旋"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 5 道中 MainSub08（GirlD03 双四路大星环，慢速后加速）"
+source_ref = "st05.ecl.txt:1192-1197 (MainSub08), st05.ecl.txt:754-845 (GirlD03/GirlD03_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 880
+original_time_limit = 760
+tags = ["spiral", "ring", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无显式时限；760为覆盖末发与自然尾弹的局部估计，+120激活缓冲=880。源时轴和已接受差异见report.md。"

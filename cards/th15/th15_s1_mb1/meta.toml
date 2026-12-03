@@ -1,0 +1,13 @@
+title = "Stage 1 中Boss 非符 第 1 段"
+source = "th15"
+origin = "TH15 v1.00b Stage 1，中Boss 非符 MBoss1；具体入口见任务单"
+source_ref = "st01mbs.ecl.txt:48-66；依赖 68-160、162-218；入口状态 8-46"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1584
+original_time_limit = 1500
+tags = ["aimed", "random", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t0在卡帧120，外壳启动另加约2帧；源时限字段1500，入口已消耗40帧，保留剩余1460帧窗口，TIME_LIMIT=120+1460+4。近似与省略见 report.md。"

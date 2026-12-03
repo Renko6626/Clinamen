@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 20 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 7930–8080（Sub3 ×16，每 10 帧一只），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 520
 tags = ["aimed"]
 laser_approx = false
 lower_half_blocked = false
-notes = "自机狙 2 层扇形自动射击（每 50 帧一发、+150 停火）；小怪无敌（D8），出界守卫退场。"
+notes = "自机狙 2 层扇形自动射击（每 50 帧一发、+150 停火）；出界守卫退场。"
+force_enemy_invulnerable_by_default = false

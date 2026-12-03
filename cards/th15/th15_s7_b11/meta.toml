@@ -1,0 +1,14 @@
+title = "Stage 7 Extra Boss6 非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 7 Extra，Boss6；入口 st07bs.ecl.txt:804-867，依赖 Boss6_at/Boss6_at2"
+source_ref = "st07bs.ecl.txt:804-867"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["random", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t=0在timerReset(st07bs.ecl.txt:822)，卡帧0含120帧开场缓冲；源首弹在入口后240帧。报告见 report.md"
+
+force_enemy_invulnerable_by_default = false

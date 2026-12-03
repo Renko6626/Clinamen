@@ -96,14 +96,15 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_hurtbox(28.0fx);
     set_hitbox(16.0fx);
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    phase_begin(0, pattern, TIME_LIMIT, 1700);
     wait_spell();
+    set_invuln(65535);  // 独立练习段已结算，保留退场保护。
     loop { wait(1); }
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 16000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

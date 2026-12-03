@@ -1,0 +1,13 @@
+title = "Stage 5 「アポロ捏造説」"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 Boss5 / BossCard5"
+source_ref = "st05bs.ecl.txt:530-569,1366-1530"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2576
+original_time_limit = 2220
+tags = ["ring", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "三月亮双层圆周与半径64标记0消弹；源完整入口含8帧显式标签等待，另保留BossDead的60帧尾弹。共享圆心量化1/32像素。"

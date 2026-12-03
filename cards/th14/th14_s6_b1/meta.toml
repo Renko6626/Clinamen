@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 第 1 攻击（非符）"
+source = "th14"
+origin = "TH14 v1.00b Stage 6 关底 Boss；Boss1 非符，入口见任务单"
+source_ref = "st06bs.ecl.txt:76-119"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2100
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源入口在卡帧120（开场缓冲）后开始，源时限2100帧，尾弹/收尾约300帧；简化与差异见 report.md"
+force_enemy_invulnerable_by_default = false

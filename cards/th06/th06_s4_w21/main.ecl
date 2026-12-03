@@ -51,7 +51,7 @@ async sub fan_autoshoot() {
 // Sub8：move_velocity(π/2, 4.5) 竖直下冲；Sub9：move_velocity(0, 4.5) 水平冲入。
 // 镜像只取反水平速度，弹角度不镜像（mapping §6.1）。
 async sub fairy(ang0: angle, mirror: int) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);      // enemy_flag_collision(0)
@@ -66,28 +66,28 @@ async sub fairy(ang0: angle, mirror: int) {
 async sub wave() {
     wait(120);
     // 8300–8410：Sub8 ×12，x = 96 → -96，每 10 帧
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0));
-    for k1 in 1..12 { wait(10); _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0)); }
+    _ = spawn_enemy(-96.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0));
+    for k1 in 1..12 { wait(10); _ = spawn_enemy(-96.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0)); }
     wait(50);
     // 8460–8570：Sub8 ×12，x = 196 → 4
-    _ = spawn_enemy(4.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0));
-    for k2 in 1..12 { wait(10); _ = spawn_enemy(4.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0)); }
+    _ = spawn_enemy(4.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0));
+    for k2 in 1..12 { wait(10); _ = spawn_enemy(4.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0)); }
     wait(50);
     // 8620–8730：Sub9 ×12，x = -32 → -224，水平冲入
-    _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, fairy(0deg, 0));
-    for k3 in 1..12 { wait(10); _ = spawn_enemy(-224.0fx, 96.0fx, 1, 0, 0, 0, fairy(0deg, 0)); }
+    _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, fairy(0deg, 0));
+    for k3 in 1..12 { wait(10); _ = spawn_enemy(-224.0fx, 96.0fx, 40, 0, 0, 0, fairy(0deg, 0)); }
     wait(50);
     // 8780–8890：Sub9 镜像 ×12，x = 416 → 224（坐标不镜像，水平速度取反）
-    _ = spawn_enemy(224.0fx, 128.0fx, 1, 0, 0, 0, fairy(0deg, 1));
-    for k4 in 1..12 { wait(10); _ = spawn_enemy(224.0fx, 128.0fx, 1, 0, 0, 0, fairy(0deg, 1)); }
+    _ = spawn_enemy(224.0fx, 128.0fx, 40, 0, 0, 0, fairy(0deg, 1));
+    for k4 in 1..12 { wait(10); _ = spawn_enemy(224.0fx, 128.0fx, 40, 0, 0, 0, fairy(0deg, 1)); }
     wait(50);
     // 8940–9050：Sub8 ×12，x = 288 → 96
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0));
-    for k5 in 1..12 { wait(10); _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0)); }
+    _ = spawn_enemy(96.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0));
+    for k5 in 1..12 { wait(10); _ = spawn_enemy(96.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0)); }
     wait(50);
     // 9100–9210：Sub8 ×12，x = 188 → -4
-    _ = spawn_enemy(-4.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0));
-    for k6 in 1..12 { wait(10); _ = spawn_enemy(-4.0fx, -32.0fx, 1, 0, 0, 0, fairy(90deg, 0)); }
+    _ = spawn_enemy(-4.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0));
+    for k6 in 1..12 { wait(10); _ = spawn_enemy(-4.0fx, -32.0fx, 40, 0, 0, 0, fairy(90deg, 0)); }
     loop { wait(1); }
 }
 

@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 6 波 奖励编队尾组"
+source = "th15"
+origin = "TH15 v1.00b Stage 3 道中；MainSub03 尾组与 MainSub03b 四排 ECir01"
+source_ref = "st03.ecl.txt:1454-1474,1476-1535,114-190,841-913"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1724
+original_time_limit = 0
+tags = ["aimed", "ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立时限(original_time_limit=0)；卡时限=120开场缓冲+1600窗口+4启动余量。源/卡帧对应与近似见report.md。"
+force_enemy_invulnerable_by_default = false

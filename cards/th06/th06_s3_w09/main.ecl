@@ -26,8 +26,8 @@ async sub oob_guard() {
 // Sub8：下落 2.5 → +40 减速（-1/12/帧，30 帧到 0）→ +70 随机上半圆散弹（BALL，flags 25）
 //        → 45°~135° 1.5 速下落
 async sub sub8(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     var ang: angle = 90deg;
@@ -63,8 +63,8 @@ async sub sub8(mirror: int) {
 //       （中轴 90°、速度每轮 +0.3、每轮隔 2 帧）；H 档额外一发 16 颗 BALL 自机狙环；
 //       之后 45°~135° 上飞退场
 async sub sub7(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     var ang: angle = 90deg;
@@ -146,8 +146,8 @@ async sub fast_autoshoot(rank: int) {
 // Sub2 / Sub3：从场外 x=±224 横切，-60° 4.0 速，+30 起 +2°/帧 转 60 帧
 //（镜像只取反水平速度：角度 180°−a、角速度取负）
 async sub fast_fairy(mirror: int) {
-    set_invuln(65535);
     set_hitbox(9.33fx);
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     if rank >= RANK_HARD { spawn fast_autoshoot(rank); }
@@ -171,28 +171,28 @@ async sub fast_fairy(mirror: int) {
 async sub wave() {
     wait(120);
     // 4190–4340：Sub8 / Sub7 成对下落（每 30 帧一对）
-    _ = spawn_enemy(-132.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(132.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(-132.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(132.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     wait(30);
-    _ = spawn_enemy(-68.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(68.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(-68.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(68.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     wait(30);
-    _ = spawn_enemy(-4.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
-    _ = spawn_enemy(4.0fx, -32.0fx, 1, 0, 0, 0, sub8(1));
+    _ = spawn_enemy(-4.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(4.0fx, -32.0fx, 350, 0, 0, 0, sub8(1));
     wait(30);
-    _ = spawn_enemy(-112.0fx, -32.0fx, 1, 0, 0, 0, sub7(0));
-    _ = spawn_enemy(112.0fx, -32.0fx, 1, 0, 0, 0, sub7(1));
+    _ = spawn_enemy(-112.0fx, -32.0fx, 450, 0, 0, 0, sub7(0));
+    _ = spawn_enemy(112.0fx, -32.0fx, 450, 0, 0, 0, sub7(1));
     wait(30);
-    _ = spawn_enemy(-48.0fx, -32.0fx, 1, 0, 0, 0, sub7(0));
-    _ = spawn_enemy(48.0fx, -32.0fx, 1, 0, 0, 0, sub7(1));
+    _ = spawn_enemy(-48.0fx, -32.0fx, 450, 0, 0, 0, sub7(0));
+    _ = spawn_enemy(48.0fx, -32.0fx, 450, 0, 0, 0, sub7(1));
     wait(30);
-    _ = spawn_enemy(16.0fx, -32.0fx, 1, 0, 0, 0, sub7(0));
-    _ = spawn_enemy(-16.0fx, -32.0fx, 1, 0, 0, 0, sub7(1));
+    _ = spawn_enemy(16.0fx, -32.0fx, 450, 0, 0, 0, sub7(0));
+    _ = spawn_enemy(-16.0fx, -32.0fx, 450, 0, 0, 0, sub7(1));
     wait(30);
     // 4370 / 4400：Sub8 单只
-    _ = spawn_enemy(-132.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(-132.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
     wait(30);
-    _ = spawn_enemy(-4.0fx, -32.0fx, 1, 0, 0, 0, sub8(0));
+    _ = spawn_enemy(-4.0fx, -32.0fx, 350, 0, 0, 0, sub8(0));
     wait(4);
     // 4404–4894：Sub2 / Sub3 高速交替，四段各 26 只、每 4 帧一只、段间 30 帧。
     // 原文侧序为 R L R L R L R L R L R L R R L R L R …（pos14 连出两只右侧，四段一致）
@@ -207,9 +207,9 @@ async sub wave() {
                 if p % 2 == 1 { mir = 1; }
             }
             if mir == 0 {
-                _ = spawn_enemy(-224.0fx, 192.0fx, 1, 0, 0, 0, fast_fairy(0));
+                _ = spawn_enemy(-224.0fx, 192.0fx, 30, 0, 0, 0, fast_fairy(0));
             } else {
-                _ = spawn_enemy(224.0fx, 192.0fx, 1, 0, 0, 0, fast_fairy(1));
+                _ = spawn_enemy(224.0fx, 192.0fx, 30, 0, 0, 0, fast_fairy(1));
             }
         }
     }

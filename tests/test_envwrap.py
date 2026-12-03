@@ -37,8 +37,8 @@ def test_reset_shapes():
     assert torch.allclose(o.target_xy, w.intent.target)
 
 
-@pytest.mark.parametrize("override", [None, True, False])
-def test_enemy_invulnerability_uses_card_default_or_run_override(tmp_path, override):
+@pytest.mark.parametrize("override,shooting_enabled", [(None, True), (True, True), (False, True), (False, False)])
+def test_enemy_invulnerability_uses_card_default_or_run_override(tmp_path, override, shooting_enabled):
     cards_dir = tmp_path / "cards"
     for card_name in ("default_shielded", "vulnerable"):
         card = cards_dir / card_name
@@ -49,7 +49,7 @@ sub main() { _ = spawn_enemy(0.0fx, 340.0fx, 1, 0, 0, 0, target); loop { wait(1)
 """, encoding="utf-8")
     (cards_dir / "default_shielded" / "meta.toml").write_text(
         "force_enemy_invulnerable_by_default = true\n", encoding="utf-8")
-    env_config = {"warmup_max": 0}
+    env_config = {"warmup_max": 0, "shooting_enabled": shooting_enabled}
     if override is not None:
         env_config["force_enemy_invulnerable"] = override
     snapshot = tmp_path / "config.toml"
@@ -62,6 +62,7 @@ sub main() { _ = spawn_enemy(0.0fx, 340.0fx, 1, 0, 0, 0, target); loop { wait(1)
     starts = [stg_rl.Start(name) for name in images]
     groups = [({start.image: images[start.image]}, start) for start in starts]
     expected = torch.tensor([False, True] if override is None else [not override, not override])
+    expected &= shooting_enabled
     killed = stg_rl.EVENT_COLUMNS.index("enemies_killed")
     for env in (EnvWrapper(cfg, images, starts, CPU, seed=5),
                 EnvWrapper(cfg, {}, [], CPU, seed=5, num_envs=1, groups=groups)):
@@ -70,6 +71,7 @@ sub main() { _ = spawn_enemy(0.0fx, 340.0fx, 1, 0, 0, 0, target); loop { wait(1)
         for _ in range(16):
             _, info = env.step(still(env.n))
             observed |= info.events[:, killed] > 0
+            assert ((info.buttons & C.BTN_SHOT) != 0).eq(shooting_enabled).all()
         start_indices = env.buf["start_index"].long()
         assert set(start_indices.tolist()) == {0, 1}
         assert torch.equal(observed, expected[start_indices])
@@ -586,13 +588,15 @@ def test_hit_extra_rejects_bad_range():
         small_cfg(env={"hit_extra": [-1.0, 2.0]})
 
 
-def test_step_graphs_match_eager_bit_exact_on_hold6_mixed():
+@pytest.mark.parametrize("shooting_enabled,batch_ticks", [(True, False), (False, False), (True, True), (False, True)])
+def test_step_graphs_match_eager_bit_exact_on_hold6_mixed(shooting_enabled, batch_ticks):
     from stgtrain.decision import run_window, track_active
     from stgtrain.episodes import EpisodeTracker
     from stgtrain.reward import RewardFn
 
     cfg = small_cfg(
-        env={"num_envs": 8, "mirror": True, "warmup_max": 0, "max_frames": 19, "hit_extra": [0.0, 2.0]},
+        env={"num_envs": 8, "mirror": True, "warmup_max": 0, "max_frames": 19, "hit_extra": [0.0, 2.0],
+             "shooting_enabled": shooting_enabled},
         control={"mode": "hold6"},
         model={"name": "set_attn_mq_gru", "joint_sa_layers": 1},
         featurize={"name": "danger_topk_v8", "k_lasers": 8, "frame": "static", "dt": False},
@@ -627,11 +631,14 @@ def test_step_graphs_match_eager_bit_exact_on_hold6_mixed():
             return cb
 
         oe, de, re = run_window(eager, oe, act, "hold6", gamma=0.995, on_step=mk_cb(t_e, snaps_e), compact=True)
-        og, dg, rg = run_window(graphed, og, act, "hold6", gamma=0.995, on_step=mk_cb(t_g, snaps_g), compact=True)
+        og, dg, rg = run_window(graphed, og, act, "hold6", gamma=0.995, on_step=mk_cb(t_g, snaps_g),
+                                compact=True, batch_ticks=batch_ticks)
         assert torch.equal(de, dg)
         assert torch.equal(re, rg)
         for (ne, ie, te), (ng, ig, tg) in zip(snaps_e, snaps_g):
             assert torch.equal(te, tg)
+            assert ((ig.buttons & C.BTN_SHOT) != 0).eq(shooting_enabled).all()
+            assert ((ig.request_buttons & C.BTN_SHOT) != 0).all()
             for k, ve in vars(ne).items():
                 vg = getattr(ng, k)
                 if ve is None:
@@ -648,4 +655,8 @@ def test_step_graphs_match_eager_bit_exact_on_hold6_mixed():
         assert fe == fg
         total_eps += len(fe)
     assert total_eps > 0
-    assert graphed._pre_graph is not None and graphed._post_tick_graph is not None and graphed._post_state_graph is not None
+    assert graphed._pre_graph is not None and graphed._post_tick_graph is not None
+    if batch_ticks:
+        assert graphed._batched_windows == 15
+    else:
+        assert graphed._post_state_graph is not None

@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 8 波"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 MainSub05 创建 GirlD01"
+source_ref = "st04.ecl.txt:440-578,1004-1008"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1220
+original_time_limit = 1100
+tags = ["ring", "random", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源时限为工作包局部估计1100帧，段内含120帧缓冲；源与卡帧关系及已批准出生省略见report.md。"

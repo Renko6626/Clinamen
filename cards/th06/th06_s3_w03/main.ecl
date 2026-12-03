@@ -20,8 +20,8 @@ async sub oob_guard() {
 // !E/N 1 颗、!H 3 颗、!L 5 颗，均 KUNAI；!HL 额外一圈 16 颗 BALL 自机狙环）
 // → 循环 15/30 次后朝随机方向 [45°,135°) 飞走（出界由守卫退场）
 async sub sub4() {
-    set_invuln(65535);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
+    set_hurtbox(14.0fx);
     spawn oob_guard();
     var rank: int = global(GVAR_RANK);
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 1.5f)
@@ -75,16 +75,16 @@ async sub sub4() {
 async sub wave() {
     wait(120);
     // 1270：x 256 / 128 → 64 / −64
-    _ = spawn_enemy(64.0fx, -32.0fx, 1, 0, 0, 0, sub4());
-    _ = spawn_enemy(-64.0fx, -32.0fx, 1, 0, 0, 0, sub4());
+    _ = spawn_enemy(64.0fx, -32.0fx, 400, 0, 0, 0, sub4());
+    _ = spawn_enemy(-64.0fx, -32.0fx, 400, 0, 0, 0, sub4());
     wait(20);
     // 1290：x 288 / 96 → 96 / −96
-    _ = spawn_enemy(96.0fx, -32.0fx, 1, 0, 0, 0, sub4());
-    _ = spawn_enemy(-96.0fx, -32.0fx, 1, 0, 0, 0, sub4());
+    _ = spawn_enemy(96.0fx, -32.0fx, 400, 0, 0, 0, sub4());
+    _ = spawn_enemy(-96.0fx, -32.0fx, 400, 0, 0, 0, sub4());
     wait(20);
     // 1310：x 320 / 64 → 128 / −128
-    _ = spawn_enemy(128.0fx, -32.0fx, 1, 0, 0, 0, sub4());
-    _ = spawn_enemy(-128.0fx, -32.0fx, 1, 0, 0, 0, sub4());
+    _ = spawn_enemy(128.0fx, -32.0fx, 400, 0, 0, 0, sub4());
+    _ = spawn_enemy(-128.0fx, -32.0fx, 400, 0, 0, 0, sub4());
     loop { wait(1); }
 }
 

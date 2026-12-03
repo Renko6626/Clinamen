@@ -1,0 +1,13 @@
+title = "Stage 7 Extra Boss 非符 3"
+source = "th18"
+origin = "TH18 v1.00a Extra Stage 7 Boss nonspell；入口 st07bs.ecl.txt::Boss2:233-288"
+source_ref = "st07bs.ecl.txt:233-288; st07bs.ecl.txt:290-315; default.ecl.txt:2-14"
+ranks = [4, 4]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 3780
+original_time_limit = 3600
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲含在 time_limit 内；源活动槽 3600 帧，另有 60 帧设置等待与尾部余量。源/卡帧关系与省略见 report.md"

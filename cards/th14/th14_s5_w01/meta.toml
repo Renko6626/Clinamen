@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 1 波 Phantom01 编队"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5，道中波次；MainSub00 → Phantom01/Phantom01_at"
+source_ref = "st05.ecl.txt:509-522,1003-1022,1024-1071"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2124
+original_time_limit = 2000
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生时限；2000为480帧排程+首发/间隔+离场尾弹的估计窗口，time_limit含120开场缓冲与启动余量。源/卡帧关系与近似见report.md。"

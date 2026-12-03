@@ -1,0 +1,13 @@
+title = "死鼓「ランドパーカス」"
+source = "th14"
+origin = "TH14 v1.00b Extra BossCard4, spellEx113"
+source_ref = "st07bs.ecl.txt:1579-1647"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 3424
+original_time_limit = 3000
+tags = ["ring", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源BossCard4完整入口，120帧缓冲；3000帧原生超时止发，300帧尾弹预算。signal0逐弹一次性鼓点，随机沿向加速度60帧；详见report.md。"

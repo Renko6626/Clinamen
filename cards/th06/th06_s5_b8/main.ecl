@@ -175,10 +175,12 @@ async sub driver() {
 
         // ══ 时停窗口（原作 wall 75→153 共 78 帧）压平成这 1 帧 ══
         set_enemy_flag(ENEMY_NO_BODY, 1);      // enemy_flag_interactable(0)
+        set_invuln(2);  // 免伤计时在碰撞前递减，覆盖压平的这一帧。
         wander(2.5fx, 60);                     // 原作窗口里滑行 60 帧；窗口内自机冻结 ⇒ 等价于瞬移
         set_global(EPOCH, global(EPOCH) + 1);  // ex_ins_call(4,2) ×7 → 一次抽签
         wait(1);                               // 让各弹任务当帧抽完
         set_enemy_flag(ENEMY_NO_BODY, 0);      // enemy_flag_interactable(1)
+        set_invuln(0);
         // ══ 窗口结束 ══
 
         wait(60);                              // 153 -> 213
@@ -215,6 +217,7 @@ async sub pattern() {
     // 原文 Sub61：move_position_time_decelerate(120, 192.0f, 144.0f, 0.0f)
     move_to(120, 0.0fx, 144.0fx, 2);
     wait(120);
+    set_invuln(0);
     var rank: int = global(GVAR_RANK);
     spawn driver();
     if rank == RANK_NORMAL { spawn fire_n(); }
@@ -223,7 +226,8 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(TIME_LIMIT);  // 前奏结束时由 pattern 解除。
+    set_hurtbox(28.0fx);
     set_hitbox(16.0fx);
     kill_all_enemies(KILL_SILENT);        // Sub61 enemy_kill_all()
     spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
@@ -232,6 +236,6 @@ async sub boss_main() {
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 96.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 96.0fx, 12750, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

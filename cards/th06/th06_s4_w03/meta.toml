@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 3 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 1150–1280（enemy_create/enemy_create_mirror 调 Sub3），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 500
 tags = ["aimed", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；shoot_interval_delayed(50) 自动射击用写法 A，首发 = S+49−rand(50)，仅 k=0（1/50）晚 1 帧；出生特效 flags=4 不模拟。"
+notes = "shoot_interval_delayed(50) 自动射击用写法 A，首发 = S+49−rand(50)，仅 k=0（1/50）晚 1 帧；出生特效 flags=4 不模拟。"
+force_enemy_invulnerable_by_default = false

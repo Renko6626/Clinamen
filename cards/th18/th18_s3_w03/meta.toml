@@ -1,0 +1,13 @@
+title = "Stage 3 道中 第 3 波"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 道中波次 MainSub02/02b（2×GirlC01 + 7×Phantom01）"
+source_ref = "st03.ecl.txt:1121-1140, 609-693, 1270-1338"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1000
+original_time_limit = 880
+tags = ["aimed", "stream", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源时限；880为不含120帧缓冲的局部运动/发弹/尾弹估计，time_limit=1000。源/卡帧换算与已接受差异见report.md。"
+force_enemy_invulnerable_by_default = false

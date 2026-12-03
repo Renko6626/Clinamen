@@ -49,7 +49,7 @@ async sub autoshoot() {
 // 原文 Sub3：自左下外 (-32,170)→我方 (-224,170) 以 -60°、4.2 飞入
 //   +30 角速度 3.75°/帧  → +70 角速度 -7.5°/帧 → +150 角速度归零
 async sub sub3() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                          // enemy_set_hitbox(28,28,32) → 28/3
     set_enemy_flag(ENEMY_NO_BODY, 1);            // enemy_flag_collision(0)
     spawn oob_guard();
@@ -75,7 +75,7 @@ async sub sub3() {
 async sub wave() {
     wait(120);
     for i in 0..16 {
-        _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, sub3());
+        _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, sub3());
         if i < 15 { wait(10); }
     }
     loop { wait(1); }

@@ -1,0 +1,13 @@
+title = "Extra 道中 第 7 波 GirlC01 编队"
+source = "th14"
+origin = "TH14 v1.00b Extra Stage，MainSub04 C组；具体入口见任务单"
+source_ref = "st07.ecl.txt:822-830；依赖 GirlC01 343-365、GirlC01_at 367-398"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1500为400帧排程+发弹至约720+尾弹的窗口估计。120帧开场缓冲与启动余量计入1624。源/卡帧换算与已接受差异见 report.md"

@@ -1,0 +1,13 @@
+title = "Stage 5 关底 第 1 攻击（并行双 Boss 非符）"
+source = "th16"
+origin = "TH16 v1.00a Stage 5 关底；Boss1/Boss1B 两个并行 Boss 的同一非符段，入口见 task.md"
+source_ref = "st05bs.ecl.txt:70-98,100-127,129-171,173-215,247-291,293-337"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源窗口2400帧来自两个入口各自的setInterrupt(0,2000,2400)；卡时限=120外壳缓冲+2400+4启动余量。源/卡帧关系与已接受近似见report.md"
+force_enemy_invulnerable_by_default = false

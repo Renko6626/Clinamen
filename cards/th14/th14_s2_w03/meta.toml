@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 3 波"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 道中 MainSub02；双侧 GirlRedA01/GirlBlueA01 与 GirlD01"
+source_ref = "st02.ecl.txt:665-680"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；2200为排程上界340加发射/尾弹的准备估计。卡帧0为phase_begin，源攻击在120帧缓冲后开始；异步排程按目标次帧首跑有约1帧偏移。死亡回调因无DPS外壳不可达，详见report.md。"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Extra Boss 第7非符"
+source = "th16"
+origin = "TH16 v1.00a Stage 7 (Extra) Boss7 第7非符，入口 st07bs.ecl.txt:681"
+source_ref = "st07bs.ecl.txt:681-741; deps default.ecl.txt:53-65, st07bs.ecl.txt:743-766"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["ring", "aimed", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系、异步启动偏移与入口状态取舍见 report.md"
+force_enemy_invulnerable_by_default = false

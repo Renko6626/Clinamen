@@ -7,6 +7,9 @@ ckpt_every = 100
 eval_every = 200
 
 [env]
+card_pool = "verified"
+shooting_enabled = false
+card_filter = { sources = ["th06"] }
 num_envs = 4096
 threads = 63           # 换机器先 bash run.sh <本配置> x --bench（上次那台 bench 推荐 32，实测差别不大）
 

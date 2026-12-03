@@ -1,0 +1,13 @@
+title = "TH16 Extra 最终Boss 第3非符（Boss3）"
+source = "th16"
+origin = "TH16 v1.00a Extra Stage，最终Boss第3非符；入口 st07bs.ecl.txt Boss3"
+source_ref = "st07bs.ecl.txt:304-363; deps default.ecl.txt:53-65, st07bs.ecl.txt:365-388"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3724
+original_time_limit = 3600
+tags = ["ring", "aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、入口位置与已接受差异见 report.md"
+force_enemy_invulnerable_by_default = false

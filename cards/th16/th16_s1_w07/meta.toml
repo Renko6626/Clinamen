@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 7 波（三只 GirlD02 交替层环）"
+source = "th16"
+origin = "TH16 v1.00a Stage 1 道中波次；MainLatter:1072 调 MainSub07，子敌 GirlD02/GirlD02_at"
+source_ref = "st01.ecl.txt:1339-1350 (MainSub07); 806-829 (GirlD02); 831-892 (GirlD02_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2324
+original_time_limit = 2200
+tags = ["ring", "spiral", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲 + 源排程407帧（347+60）及子敌6波排程/上升退场，源窗口估计2200帧；源/卡帧关系与差异见 report.md"
+force_enemy_invulnerable_by_default = false

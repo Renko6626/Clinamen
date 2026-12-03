@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 3 boss 十六夜咲夜 非符 2"
 source = "th06"
 origin = "东方红魔乡 Stage 3 boss 十六夜咲夜 非符 2（Sub24 + Sub25 使魔 + Sub26/27/28 + Sub29），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 2400
 tags = ["aimed", "random", "ring", "curve", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "boss 无敌按原作 2400 帧超时收段；使魔与 boss 弹数照原作，收段时清场复刻 Sub30 的 enemy_kill_all。"
+notes = "本体可受击，2400 帧超时收段；使魔与 boss 弹数照原作，收段时清场复刻 Sub30 的 enemy_kill_all。"
+force_enemy_invulnerable_by_default = false

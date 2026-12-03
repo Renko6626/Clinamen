@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 6 中 boss 非符 1"
 source = "th06"
 origin = "东方红魔乡 Stage 6 中 boss 非符（ecldata6.ecl.txt Sub9 +30 起 Sub9_772 循环 + Sub10 + Sub11，timer 1020），E–L 四档"
@@ -10,3 +11,4 @@ tags = ["random", "spiral", "mixed"]
 laser_approx = false
 lower_half_blocked = false
 notes = "Sub11 苦无 0x40 减速→随机转向改成每弹私有任务（set_accel 近似线性减速，每颗独立随机角）；开场补 wait(110) 满足 120 帧安全。"
+force_enemy_invulnerable_by_default = false

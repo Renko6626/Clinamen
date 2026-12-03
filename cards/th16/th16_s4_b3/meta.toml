@@ -1,0 +1,13 @@
+title = "Stage 4 Boss 非符 3（Boss2 环弹旋转）"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 4，Boss2 非符；入口 st04bs.ecl.txt:Boss2"
+source_ref = "st04bs.ecl.txt:173-236"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2404
+original_time_limit = 2280
+tags = ["random", "ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 外壳缓冲 + 2280 源窗口 + 4 启动余量；出生距离与入口位置取舍见 report.md"

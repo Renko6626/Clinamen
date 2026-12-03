@@ -19,8 +19,10 @@ async sub oob_guard() {
 //   block 70–98：八轮 16-way 环，速度 0.5 起每轮 +0.3，相位每轮 +410bam（初相随机整周）
 //   block 74–126：八轮 16-way 环，速度恒 4.0，相位每轮 -410bam
 //   +78 起以 1.0 继续下落，出界由 oob_guard 退场
-async sub sub1() {
-    set_invuln(65535);
+async sub sub1(entry_y: fx) {
+    set_invuln(71);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → min(28,28)/3
     spawn oob_guard();
 
@@ -76,7 +78,8 @@ async sub sub1() {
 
 async sub wave() {
     wait(120);                             // 开场缓冲；原文帧 2560 = 卡帧 120
-    _ = spawn_enemy(0.0fx, -48.0fx, 1, 0, 0, 0, sub1);
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy(0.0fx, -128.0fx, 800, 0, 0, 0, sub1(-48.0fx));
     loop { wait(1); }
 }
 

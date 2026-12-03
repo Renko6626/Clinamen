@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 3 道中 第 3 波"
 source = "th06"
 origin = "东方红魔乡 Stage 3 道中，timeline 帧 1270–1310（Sub4 ×6，行 1544-1552）+ sub Sub4（行 82-114），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 520
 tags = ["aimed", "ring", "stream"]
 laser_approx = false
 lower_half_blocked = false
-notes = "Sub4 双翼由内向外张开共 6 只；H/L 每只额外一圈 16 颗中玉。小怪无敌（D8）。"
+notes = "Sub4 双翼由内向外张开共 6 只；H/L 每只额外一圈 16 颗中玉。"
+force_enemy_invulnerable_by_default = false

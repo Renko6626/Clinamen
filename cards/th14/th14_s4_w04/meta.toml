@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 4 波 ECir01 交替镜像激光扇"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；入口 st04.ecl.txt::MainSub01（源行1052-1062）"
+source_ref = "st04.ecl.txt:1052-1062; dependency ECir01 158-191, ECir01_at 193-274"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1924
+original_time_limit = 1800
+tags = ["laser", "aimed", "random"]
+laser_approx = true
+lower_half_blocked = false
+notes = "卡帧0起段计时，120帧开场缓冲后进入源t=0；源无硬时限，1800为排程/退场估计。源=卡关系、激光判定段近似与flag 15缺项见 report.md"
+force_enemy_invulnerable_by_default = false

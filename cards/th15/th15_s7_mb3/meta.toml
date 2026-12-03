@@ -1,0 +1,14 @@
+title = "Stage 7 Extra 中Boss 第3符「這夢「クリーピングバレット」」"
+source = "th15"
+origin = "TH15 v1.00b Extra，中Boss MBoss3；st07mbs.ecl.txt:95-135 + MBossCard3 357-408 + MBossCard3_at 410-435"
+source_ref = "st07mbs.ecl.txt:95-135,357-435"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3284
+original_time_limit = 3000
+tags = ["random", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源帧：120开场缓冲+4(MBoss3准备)+160(wait)+4(MBossCard3准备)+3000(段超时)=3288；按任务给定TIME_LIMIT=3284收在段超时前约4帧。入口继承位置(0,128)，MBoss1/2段外移动不复现；掉落/音效/ANM/章节统计省略。"
+
+force_enemy_invulnerable_by_default = false

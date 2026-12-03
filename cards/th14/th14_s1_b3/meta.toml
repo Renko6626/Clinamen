@@ -1,0 +1,13 @@
+title = "Stage 1 关底非符 Boss2"
+source = "th14"
+origin = "TH14 v1.00b Stage 1 关底非符 Boss2；具体入口见任务单"
+source_ref = "st01bs.ecl.txt:166-212,214-280"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2584
+original_time_limit = 2100
+tags = ["aimed", "random", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源timerReset(:172)起2100帧中断，卡帧0为段计时起点；120开场后源t0，2100源时限后保留360帧尾弹。源/卡帧关系、ANIM退位移与已接受差异见report.md。"
+force_enemy_invulnerable_by_default = false

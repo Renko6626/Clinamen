@@ -10,7 +10,8 @@ max_minutes = 0.0
 
 [env]
 cards_dir = "cards"
-card_filter = { sources = ["th06", "synthetic"] }
+card_pool = "verified"
+shooting_enabled = false
 eval_splits = "eval/splits-laser.toml"
 num_envs = 4096
 threads = 30

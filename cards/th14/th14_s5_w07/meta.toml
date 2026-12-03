@@ -1,0 +1,13 @@
+title = "Stage 5 道中 第 7 波（Phantom03 双路编队）"
+source = "th14"
+force_enemy_invulnerable_by_default = false
+origin = "TH14 v1.00b Stage 5 道中；MainSub04/MainSub04b 双路创建 Phantom03，入口见任务单"
+source_ref = "st05.ecl.txt:736-748,750-764,1182-1205,1207-1248"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3224
+original_time_limit = 3100
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算、EX 合并与 REL 次像素圆周取舍见 report.md"

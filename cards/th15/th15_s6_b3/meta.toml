@@ -1,0 +1,13 @@
+title = "Stage 6 Boss 非符 2"
+source = "th15"
+origin = "TH15 v1.00b Stage 6 Boss2（st06bs.ecl.txt:159-233）；入口与闭包见任务单"
+source_ref = "st06bs.ecl.txt:159-233"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2644
+original_time_limit = 2520
+tags = ["ring", "spiral", "dense", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "timerReset st06bs.ecl.txt:176；卡0开段、120帧缓冲后进入2520帧源窗口，源内首发延迟180帧（最早约卡303）；扇宽2pi/113、E108/其余112、每轮F0反向；moveRand(60,4,1.9)按TH16配方与moveLimit(0,128,240,32)每帧夹位；差异见report.md"
+force_enemy_invulnerable_by_default = false

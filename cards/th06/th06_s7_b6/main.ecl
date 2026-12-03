@@ -70,7 +70,8 @@ async sub rice_autoshoot(count: int, interval: int, delayed: int, until: int, oy
 // 原文 Sub52：从 (-192,0) 出生 → 瞬移 (-224,96) → 滑到 (-128,96)；每 580 帧一轮：
 // 随机角米弹环（interval_delayed 60，直到 L=450）+ 40 颗大玉环（s 3→1）。
 async sub clone52() {
-    set_invuln(65535);
+    set_invuln(61);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);
     move_to(0, -224.0fx, 96.0fx, 0);
     move_to(60, -128.0fx, 96.0fx, 2);
@@ -99,7 +100,8 @@ async sub clone52() {
 // 原文 Sub53：瞬移 (64,-32) → 滑到 (64,96)；每 480 帧一轮：
 // 随机角米弹环（interval_delayed 40，直到 L=350）+ 8 颗 × 10 层大玉环（s 5→1）。
 async sub clone53() {
-    set_invuln(65535);
+    set_invuln(61);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);
     move_to(0, 64.0fx, -32.0fx, 0);
     move_to(60, 64.0fx, 96.0fx, 2);
@@ -128,7 +130,8 @@ async sub clone53() {
 // 原文 Sub54：瞬移 (224,96) → 滑到 (128,96)；每 530 帧一轮：
 // 随机角米弹环（interval_delayed 40，直到 L=400）+ 7 颗 × 5 层自机狙扇（s 3.2→1，±9° 展开）。
 async sub clone54() {
-    set_invuln(65535);
+    set_invuln(61);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);
     move_to(0, 224.0fx, 96.0fx, 0);
     move_to(60, 128.0fx, 96.0fx, 2);
@@ -161,9 +164,10 @@ async sub pattern() {
     move_to(120, 0.0fx, 80.0fx, 2);   // Sub50 move_position_time_decelerate(120, 192, 80)
     wait(120);
     for k1 in 0..32 { wait(3); }      // Sub51_52：effect_particle 丢弃，32×3 = 96 帧
-    _ = spawn_enemy(-192.0fx, 0.0fx, 1, 0, 0, 0, clone52);
-    _ = spawn_enemy(-192.0fx, 0.0fx, 1, 0, 0, 0, clone53);
-    _ = spawn_enemy(-192.0fx, 0.0fx, 1, 0, 0, 0, clone54);
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy(-192.0fx, -128.0fx, 9000, 0, 0, 0, clone52);
+    _ = spawn_enemy(-192.0fx, -128.0fx, 9000, 0, 0, 0, clone53);
+    _ = spawn_enemy(-192.0fx, -128.0fx, 9000, 0, 0, 0, clone54);
     move_to(60, -64.0fx, 96.0fx, 2);  // Sub51 move_position_time_decelerate(60, 128, 96)
     wait(60);
     var f0: angle = 0deg;
@@ -193,14 +197,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(121);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);
-    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
+    // 正值血线让本体活到结算后，清除独立发射体。
+    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 1);
     wait_spell();
-    loop { wait(1); }
+    kill_all_enemies(KILL_SILENT);
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 80.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 80.0fx, 14251, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

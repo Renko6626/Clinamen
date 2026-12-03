@@ -1,0 +1,13 @@
+title = "Stage 1 道中 第 1 波"
+source = "th15"
+origin = "TH15 v1.00b Stage 1 道中，MainSub00 左右各 8 组三机对称编队；入口 st01.ecl.txt:908-931"
+source_ref = "st01.ecl.txt:908-931"
+ranks = [0, 3]
+marks = [0]
+force_enemy_invulnerable_by_default = false
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1500 为任务单给出的排程+退场估计，time_limit=120 缓冲+1500+4 启动余量。Easy 蓝机不发弹，Normal/Hard/Lunatic 按源掩码发射；Lunatic 弹按 VELTIME 60 帧 3->7 加速。源/卡帧关系与近似见 report.md"

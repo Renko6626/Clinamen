@@ -1,0 +1,13 @@
+title = "Stage 2 中Boss 第 1 非符"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 中Boss MBoss1（st02mbs.ecl.txt:47-67）；进入点见任务单"
+source_ref = "st02mbs.ecl.txt:47-67"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1704
+original_time_limit = 1620
+tags = ["ring", "aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=MBoss timerReset后40帧；开场120帧缓冲后进入源段（余1580帧，时限1620取剩余）。入口重建中Boss开场移动剩余60帧（quad-out 到 (0,128)）；EffChargePoint3纯表现省略；EX ANIM a=1 的 4*speed 出生退位移保留。源/卡帧关系与启动偏移见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 2 Boss 非符 3"
+source = "th15"
+origin = "TH15 v1.00b Stage 2 Boss nonspell Boss2（st02bs.ecl.txt::Boss2），普通流程"
+source_ref = "st02bs.ecl.txt:199-261"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2224
+original_time_limit = 2100
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=段 timerReset；120帧开场缓冲后进入源入口，源入口自身再走120帧移动/宣言后首发。源解除/时限依据 setInterrupt(0,2400,2100,\"BossCard2\")；差异见 report.md"
+force_enemy_invulnerable_by_default = false

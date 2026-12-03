@@ -1,0 +1,13 @@
+title = "Stage 2 道中 第 7 波 红蓝 A01"
+force_enemy_invulnerable_by_default = false
+source = "th18"
+origin = "TH18 v1.00a Stage 2 道中 MainSub06 + async MainSub06b（GirlRedA01/GirlBlueA01）"
+source_ref = "st02.ecl.txt:1236-1265,131-221,511-551"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1100
+original_time_limit = 845
+tags = ["aimed", "stream", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源超时；845=MainSub06 300帧+MainSub07后wait545的同步段窗口估计；1100=120缓冲+845窗口+135尾弹余量。换卡换算与差异见 report.md"

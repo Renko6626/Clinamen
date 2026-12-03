@@ -22,8 +22,10 @@ async sub oob_guard() {
 //   内层 A：i4=8，每轮 13 颗整周环，基准角 -683bam、速度 +0.18；每轮等待 4 帧。
 //   内层 B：i4=8，基准角 +683bam，其余同 A。
 //   外层 i5=2；之后 move_velocity(90°, 1.0) 直飞，出界由守卫退场。
-async sub sub3() {
-    set_invuln(65535);
+async sub sub3(entry_y: fx) {
+    set_invuln(71);
+    move_to(0, $self_x, entry_y, 0);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.0f)
@@ -75,7 +77,8 @@ async sub sub3() {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 2920)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-64.0fx, -48.0fx, 1, 0, 0, 0, sub3());
+    // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+    _ = spawn_enemy(-64.0fx, -128.0fx, 800, 0, 0, 0, sub3(-48.0fx));
     loop { wait(1); }
 }
 

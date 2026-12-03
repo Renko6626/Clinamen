@@ -1,0 +1,13 @@
+title = "Stage 5 双Boss 符卡2（笹符「タナバタスターフェスティバル」／冥加「ビハインドユー」）"
+source = "th16"
+origin = "TH16 v1.00a Stage 5，双Boss符卡2；主Boss BossCard2 与 B对象 BossCard2B 共同构成"
+source_ref = "st05bs.ecl.txt:1776-1841(BossCard2), 1843-1908(BossCard2B), 2009-2097(BossCard2_at), 1910-2007(BossCard2B_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["random", "aimed", "wall"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源t=0约在卡帧122；源120帧开场等待后首发，120+2400+4=2524。差异见 report.md：跨敌enmCall隐藏按段外交接省略、Step六段时长以两值循环、BOUNCE反弹后速度无目标写口。"
+force_enemy_invulnerable_by_default = false

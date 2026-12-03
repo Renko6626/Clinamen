@@ -1,0 +1,13 @@
+title = "Stage 3 关底第一非符"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 Boss1（非符）"
+source_ref = "st03bs.ecl.txt:8-141"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2222
+original_time_limit = 2100
+tags = ["ring", "aimed", "random", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源时轴、已接受差异见 report.md；普通出生动画省略，ANIM反退与EX链保留。"
+force_enemy_invulnerable_by_default = false

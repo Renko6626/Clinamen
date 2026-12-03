@@ -1,0 +1,14 @@
+title = "TH15 Extra Stage 7 道中 第 3 波 GirlD02 三轮左右配对"
+source = "th15"
+origin = "TH15 v1.00b Extra Stage 7 道中；选定 st07.ecl.txt MainSub02 编队，源难度 !O / rank 4"
+source_ref = "st07.ecl.txt:1149-1161 (MainSub02)；依赖 711-765 (GirlD02/GirlD02_at/GirlD02_at2)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1524
+original_time_limit = 1400
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无硬时限；1400 为任务包排程窗口估计，1524=120 开场缓冲+1400+4 启动余量。GirlD02_at2 完整 32 轮(6/5 交替，间隔 20)；VELTIME 以极坐标沿向加速度近似；出生动画省略但保留 -8px 退位移；详细差异见 report.md"
+
+force_enemy_invulnerable_by_default = false

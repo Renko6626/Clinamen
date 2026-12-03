@@ -1,0 +1,13 @@
+title = "Stage 2 中Boss 第1非符"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 中Boss，st02mbs.ecl::MBoss1（公共MBoss 120帧入场已计入）"
+source_ref = "st02mbs.ecl.txt:49-78"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2164
+original_time_limit = 1680
+tags = ["ring", "random", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0起计时，120帧为源入场已用时间，Boss在(0,128)入场后开打；源1680超时后仅作本段清场退场。math93分布未核、按椭圆取点实现，详见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 3 波：ECir01 交错激光编队"
+source = "th15"
+origin = "TH15 v1.00b Stage 4 MainSub01 917-959；敌 ECir01 105-139；激光 ECir01_at 141-175"
+source_ref = "st04.ecl.txt:917-959"
+force_enemy_invulnerable_by_default = false
+ranks = [0, 3]
+marks = [0]
+time_limit = 1224
+original_time_limit = 1100
+tags = ["laser", "spiral", "aimed", "stream"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无原生时限；original_time_limit=1100 为准备单的排程+退场+尾弹估计。卡帧0=源917，卡帧120起执行原排程。激光按 Line 判定段(0.1L..0.9L, w=16→宽8)与 0.4→12.4px/帧 速度剖面重建，按离屏回收；详见 report.md"

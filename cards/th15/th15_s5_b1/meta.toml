@@ -1,0 +1,13 @@
+title = "Stage 5 Boss 第1非符（星弹落下発光）"
+source = "th15"
+force_enemy_invulnerable_by_default = false
+origin = "TH15 v1.00b Stage 5 Boss1 非符；entry st05bs.ecl.txt:50-82，依赖 Boss1_at/Boss1_at2，入口状态见同文件 8-34"
+source_ref = "st05bs.ecl.txt:50-82"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源入口先wait(60)再首发；卡由120帧开场缓冲+2400帧源窗口(+4余量)组成。种子弹30帧后生成向下无限激光，恒宽恒长近似见report。"

@@ -20,7 +20,7 @@ async sub oob_guard() {
 // 原文 +40 的 move_acceleration(-0.06666667f) 紧接着又被 move_acceleration(0.0f) 覆盖，
 // 同帧写入，净效果为零（EclManager::RunEcl 同帧顺序执行），故不建减速。
 async sub sub7() {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → 28/3
     spawn oob_guard();
     var ang: angle = 90deg;                // move_velocity(1.5707964f, 2.0f)
@@ -47,8 +47,8 @@ async sub sub7() {
 // 导演：卡帧 = 120（开场缓冲）+ (原文帧 − 1571)
 async sub wave() {
     wait(120);
-    _ = spawn_enemy(-64.0fx, -32.0fx, 1, 0, 0, 0, sub7());
-    _ = spawn_enemy(64.0fx, -32.0fx, 1, 0, 0, 0, sub7());
+    _ = spawn_enemy(-64.0fx, -32.0fx, 500, 0, 0, 0, sub7());
+    _ = spawn_enemy(64.0fx, -32.0fx, 500, 0, 0, 0, sub7());
     loop { wait(1); }
 }
 

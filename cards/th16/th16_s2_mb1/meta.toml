@@ -1,0 +1,13 @@
+title = "Stage 2 中Boss 非符"
+source = "th16"
+force_enemy_invulnerable_by_default = false
+origin = "TH16 v1.00a Stage 2，中Boss MBoss 非符（MBoss1 循环）；具体入口见任务单"
+source_ref = "st02mbs.ecl.txt:2-37; st02mbs.ecl.txt:39-100; default.ecl.txt:174-190"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1500
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源入口 st02 main:1415 enmCreateA(192,-32)；MBoss:23 计时 1500 帧，卡帧约 = 源帧 + 122，TIME_LIMIT=120+1500+4。已省略出生动画（保留 4×初速退位移）、掉落、fog/ANM 与段外交接；差异见 report.md"

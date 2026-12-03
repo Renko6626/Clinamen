@@ -1,0 +1,13 @@
+title = "Stage 2 中Boss 符卡 飛符「フライングヘッド」"
+source = "th14"
+origin = "TH14 v1.00b Stage 2 midboss spell; MBossCard1 and its MCard01Head/MBossCard1At closure"
+source_ref = "st02mbs.ecl.txt:139-191"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2404
+original_time_limit = 1920
+tags = ["ring", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧0=段计时；源t=0在120帧开场后。源1920帧slot0超时后停止发射并清场，余下窗口用于60帧退场。差异见 report.md"
+force_enemy_invulnerable_by_default = false

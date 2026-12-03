@@ -1,0 +1,13 @@
+title = "TH18 Stage 3 道中第 5 波（Cir00 奖励编队）"
+source = "th18"
+origin = "TH18 v1.00a Stage 3 MainSub04；F 门奖励编队按已批准口径固定为完整独立波"
+source_ref = "st03.ecl.txt:1182-1199, 6-76"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1800
+original_time_limit = 1680
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立时限；1680 为排程 1156 + 延迟/连发/尾弹的局部估计，time_limit 另含 120 帧缓冲。F 门差异见 report.md"
+force_enemy_invulnerable_by_default = false

@@ -1,0 +1,13 @@
+title = "Stage 6 道中 第 4 波（GirlA04 镜像对 8 轮）"
+source = "th18"
+origin = "TH18 v1.00a Stage 6，道中第 4 波（MainSub03）"
+source_ref = "st06.ecl.txt:1263-1275 (MainSub03), 589-659 (GirlA04/GirlA04_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1680
+original_time_limit = 1560
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧外壳后保留8轮镜像对；源段估计1560帧（末对280，末轮Easy约860，尾弹清空约1500）。详见report.md。"
+force_enemy_invulnerable_by_default = false

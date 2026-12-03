@@ -43,7 +43,7 @@ async sub autoshoot(n: int, spread: angle) {
 // Sub5：进场 −60° 4.5 速 → +30 左转 683bam/帧 40 帧 → +70 右转 −1365bam/帧 80 帧
 //       → +150 角速度归零直飞；出界由守卫退场
 async sub fairy(mirror: int, n: int, spread: angle) {
-    set_invuln(65535);
+    set_hurtbox(14.0fx);
     set_hitbox(9.33fx);                    // enemy_set_hitbox(28, 28, 32) → min(28,28)/3
     set_enemy_flag(ENEMY_NO_BODY, 1);      // enemy_flag_collision(0)
     spawn oob_guard();
@@ -72,20 +72,20 @@ async sub wave() {
     else if rank >= RANK_LUNATIC { n = 5; spread = 2731bam; }  // !L：5 颗、15°
     wait(120);
     // 2628–2758：左右各一只、每 10 帧一对，共 14 只（x 减 192 后 ±224）
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread)); wait(10);
-    _ = spawn_enemy(-224.0fx, 170.0fx, 1, 0, 0, 0, fairy(0, n, spread)); wait(10);
-    _ = spawn_enemy(224.0fx, 170.0fx, 1, 0, 0, 0, fairy(1, n, spread));
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread)); wait(10);
+    _ = spawn_enemy(-224.0fx, 170.0fx, 40, 0, 0, 0, fairy(0, n, spread)); wait(10);
+    _ = spawn_enemy(224.0fx, 170.0fx, 40, 0, 0, 0, fairy(1, n, spread));
     loop { wait(1); }
 }
 

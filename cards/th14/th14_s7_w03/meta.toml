@@ -1,0 +1,13 @@
+title = "Extra（Stage 7）第3波：ECir00 放射线与环形弹"
+source = "th14"
+origin = "TH14 v1.00b Extra（st07.ecl.txt）MainSub02，来源行 690-732；依赖 ECir00/ECir00_at/MainSub02b"
+source_ref = "st07.ecl.txt:690-732（依赖 14-47、49-82、734-752）"
+ranks = [4, 4]
+force_enemy_invulnerable_by_default = false
+marks = [0]
+time_limit = 2524
+original_time_limit = 2400
+tags = ["ring", "laser", "mixed"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源 t=0（行690）≈ 卡帧120（开场缓冲）。源排程到1340，末批1220出生+120入场后攻击；窗口2400含尾弹估计，非原作硬时限。直线激光按恒宽近似（w=14 -> 全宽7，L=128 判定段12.8..115.2，源 etSpeed=5）。"

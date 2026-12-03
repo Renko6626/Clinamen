@@ -1,3 +1,4 @@
+verified = true
 title = "Stage 4 道中 第 10 波"
 source = "th06"
 origin = "东方红魔乡 Stage 4 道中，timeline 帧 3088–3178（Sub3 ×5 对镜像，共 10 只），E–L 四档"
@@ -9,4 +10,5 @@ original_time_limit = 460
 tags = ["aimed"]
 laser_approx = false
 lower_half_blocked = false
-notes = "小怪无敌（D8）；不模拟 flags=4 出生特效；每只 delayed 50 帧自机狙扇（E1/N3/H5/L9 颗 ×2 层），+150 停火。"
+notes = "不模拟 flags=4 出生特效；每只 delayed 50 帧自机狙扇（E1/N3/H5/L9 颗 ×2 层），+150 停火。"
+force_enemy_invulnerable_by_default = false

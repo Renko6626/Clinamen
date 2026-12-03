@@ -268,16 +268,22 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(60);
+    set_hurtbox(24.0fx);
     set_enemy_flag(ENEMY_NO_BODY, 0);        // Sub27 enemy_flag_collision(1)
     set_hitbox(16.0fx);                      // Sub26 enemy_set_hitbox(48, 56, 32) → 48/3
-    phase_begin(0, pattern, TIME_LIMIT, 0);
+    // 延用本卡机体 0 路线的难度血线。
+    var rank: int = global(GVAR_RANK);
+    var threshold: int = 1500;
+    if rank == RANK_EASY { threshold = 0; }
+    else if rank == RANK_NORMAL { threshold = 1600; }
+    phase_begin(0, pattern, TIME_LIMIT, threshold);
     wait_spell();
     loop { wait(1); }
 }
 
 sub main() {
     // Sub26 滑行终点 (192,128)（进场在段外）；非符起手 100+ 帧无弹
-    _ = spawn_enemy(0.0fx, 128.0fx, 1000, 0, 0, 1, boss_main);
+    _ = spawn_enemy(0.0fx, 128.0fx, 17000, 0, 0, 1, boss_main);
     loop { wait(600); }
 }

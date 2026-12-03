@@ -20,8 +20,9 @@ async sub oob_guard() {
 // 原文 Sub80：六只「钟面」小怪，各挂四条十字旋转激光。
 // 原文 set_int($F2, $SELF_Z) 把生成时的 z 当移动目标 y 用（第三对生成 y=128 但 z=288），
 // 故 ty 由生成处当参数传入；目标 x = 384 − 自身 x → 我方 −$self_x（镜像）。
-async sub hand(ty: fx) {
+async sub hand(entry_y: fx, ty: fx) {
     set_invuln(65535);
+    move_to(0, $self_x, entry_y, 0);
     spawn oob_guard();
     set_enemy_flag(ENEMY_NO_BODY, 1);       // enemy_flag_collision(0) + interactable(0)
     set_hitbox(18.67fx);                    // enemy_set_hitbox(56,56,32) → min/3（mapping §8）
@@ -74,8 +75,9 @@ async sub pattern() {
     var f2: fx = 1.8fx;                     // $F2
     loop {                                  // Sub79_16 … jump(0, Sub79_16)
         // ---- t=0：第一对小怪 ----
-        _ = spawn_enemy(-128.0fx, 288.0fx, 1, 0, 0, 0, hand(288.0fx));
-        _ = spawn_enemy(128.0fx, 160.0fx, 1, 0, 0, 0, hand(160.0fx));
+        // 受保护的敌在射击范围外生成，首个任务帧先保护，再进入原坐标。
+        _ = spawn_enemy(-128.0fx, -128.0fx, 1, 0, 0, 0, hand(288.0fx, 288.0fx));
+        _ = spawn_enemy(128.0fx, -128.0fx, 1, 0, 0, 0, hand(160.0fx, 160.0fx));
         wait(90);                           // +90 //90
         // ---- 第一循环：I4=240、I0=0、F2=1.8；I0%16 fan / I0%24 aimed ----
         i0 = 0;
@@ -106,8 +108,8 @@ async sub pattern() {
         }
         wait(20);                           // +20 //111
         // ---- t=111：第二对小怪 ----
-        _ = spawn_enemy(-128.0fx, 160.0fx, 1, 0, 0, 0, hand(160.0fx));
-        _ = spawn_enemy(128.0fx, 288.0fx, 1, 0, 0, 0, hand(288.0fx));
+        _ = spawn_enemy(-128.0fx, -128.0fx, 1, 0, 0, 0, hand(160.0fx, 160.0fx));
+        _ = spawn_enemy(128.0fx, -128.0fx, 1, 0, 0, 0, hand(288.0fx, 288.0fx));
         wait(90);                           // +90 //201
         // ---- 第二循环：I4=250、I0=0；I0%16 fan + aimed7（速度 %F2+2.1）----
         i0 = 0;
@@ -136,8 +138,8 @@ async sub pattern() {
         }
         wait(10);                           // +10 //212
         // ---- t=212：第三对小怪 ----
-        _ = spawn_enemy(-128.0fx, 128.0fx, 1, 0, 0, 0, hand(288.0fx));
-        _ = spawn_enemy(128.0fx, 128.0fx, 1, 0, 0, 0, hand(288.0fx));
+        _ = spawn_enemy(-128.0fx, -128.0fx, 1, 0, 0, 0, hand(128.0fx, 288.0fx));
+        _ = spawn_enemy(128.0fx, -128.0fx, 1, 0, 0, 0, hand(128.0fx, 288.0fx));
         wait(90);                           // +90 //302
         // ---- 第三循环：I4=250、I0=0；I0%16 fan + aimed17（速度 %F2）----
         i0 = 0;
@@ -170,14 +172,16 @@ async sub pattern() {
 }
 
 async sub boss_main() {
-    set_invuln(65535);
+    set_invuln(121);
+    set_hurtbox(28.0fx);
     set_hitbox(18.67fx);                    // boss 回调链最近一次 enemy_set_hitbox(56,56,32)，mapping §6.1b
-    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 0);
+    // 正值血线让本体活到结算后，清除独立发射体。
+    spell_begin(0, SPELL_ID, pattern, TIME_LIMIT, 0, 0, 1);
     wait_spell();
-    loop { wait(1); }
+    kill_all_enemies(KILL_SILENT);
 }
 
 sub main() {
-    _ = spawn_enemy(0.0fx, 80.0fx, 1000, 0, 0, 1, boss_main);   // Sub78 目标 (192,80) → 我方 (0,80)
+    _ = spawn_enemy(0.0fx, 80.0fx, 13501, 0, 0, 1, boss_main);   // Sub78 目标 (192,80) → 我方 (0,80)
     loop { wait(600); }
 }

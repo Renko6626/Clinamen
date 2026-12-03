@@ -1,0 +1,13 @@
+title = "Stage 4 道中 第 4 波"
+source = "th18"
+force_enemy_invulnerable_by_default = false
+origin = "TH18 v1.00a Stage 4 MainSub01 末组，8 只 Cir01；rank 0–3"
+source_ref = "st04.ecl.txt:893-905 (MainSub01)；Cir01 st04.ecl.txt:68-139"
+ranks = [0, 3]
+marks = [0]
+time_limit = 640
+original_time_limit = 520
+tags = ["random", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "无源计时；520为波内估计（末组末发约342帧+尾弹约130），另加120开场缓冲。差异见 report.md"

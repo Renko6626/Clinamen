@@ -1,0 +1,13 @@
+title = "Stage 4 道中 GirlD/ECir 激光波"
+source = "th14"
+origin = "TH14 v1.00b Stage 4 道中；st04.ecl.txt MainSub06 局部入口 1217–1239，依赖 GirlD01/ECir00"
+source_ref = "st04.ecl.txt:1217-1239"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2424
+original_time_limit = 2300
+tags = ["aimed", "random", "laser", "stream"]
+laser_approx = true
+lower_half_blocked = false
+notes = "源无硬时限；2300为610排程加出生/开火及尾弹估计，卡窗2424=120缓冲+2300+4。激光恒宽/Line几何为近似，敌Hermite路径用分量槽逐帧驱动；差异见report.md。"
+force_enemy_invulnerable_by_default = false
