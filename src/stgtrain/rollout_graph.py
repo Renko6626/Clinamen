@@ -137,10 +137,17 @@ def _reward_observations(prev, cur):
 
 
 class RolloutGraphs:
-    def __init__(self, featurizer, reward_fn, tracker, graphs: bool, *, compact_reward: bool = False):
+    def __init__(self, featurizer, reward_fn, tracker, graphs: bool, *, compact_reward: bool = False,
+                 prepare_features: bool = False):
+        from .featurize.danger_topk_v8 import DangerTopKV8
+
         self.featurizer, self.reward_fn, self.tracker = featurizer, reward_fn, tracker
         self.compact_reward = bool(compact_reward and supports_compact_reward(reward_fn, tracker))
         self.graphs = bool(graphs)
+        # The PPO caller consumes these immutable boundary features at its next
+        # decision (or bootstrap). Other callbacks may mutate observations.
+        self.prepare_features = prepare_features and self.compact_reward and type(featurizer) is DangerTopKV8 and graphs
+        self._prepared = None
         if not self.graphs:
             return
 
@@ -168,7 +175,12 @@ class RolloutGraphs:
 
             # A graph accepts a fixed pytree signature; the boundary still
             # computes the original full bullet-table distance on device.
-            self._reward_boundary = CudaGraphModule(compact_track, warmup=WARMUP)
+            def boundary_track(prev, cur, info, state, active):
+                total, state, entry = compact_track(prev, cur, info, state, active)
+                return total, state, entry, feat(cur)
+
+            self._reward_boundary = CudaGraphModule(boundary_track if self.prepare_features else compact_track,
+                                                    warmup=WARMUP)
             self._reward_interior = CudaGraphModule(compact_track, warmup=WARMUP)
         else:
             self._reward_track = CudaGraphModule(reward_track, warmup=WARMUP)
@@ -177,6 +189,11 @@ class RolloutGraphs:
         return self.featurizer is featurizer and self.reward_fn is reward_fn and self.tracker is tracker
 
     def featurize(self, obs: RawObs, timer=None) -> dict[str, Tensor]:
+        if self._prepared is not None:
+            boundary, features = self._prepared
+            self._prepared = None
+            if boundary is obs:
+                return features
         if not self.graphs:
             return self.featurizer(obs, timer=timer)
         return self._feat(_pack(obs))
@@ -197,7 +214,12 @@ class RolloutGraphs:
             graph = self._reward_boundary if isinstance(cur, RawObs) else self._reward_interior
             p, c = _reward_observations(prev, cur)
             mask = active if active is not None else torch.ones_like(info.done, dtype=torch.bool)
-            total, state, entry = graph(p, c, _pack(info), old, mask)
+            if self.prepare_features and isinstance(cur, RawObs):
+                with maybe_phase(timer, "boundary_reward_features"):
+                    total, state, entry, features = graph(p, _pack(cur), _pack(info), old, mask)
+                self._prepared = (cur, features)
+            else:
+                total, state, entry = graph(p, c, _pack(info), old, mask)
         else:
             total, state, entry = self._reward_track(_pack(prev), _pack(cur), _pack(info), old)
             if active is not None:

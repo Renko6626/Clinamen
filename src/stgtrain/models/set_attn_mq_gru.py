@@ -19,6 +19,7 @@ class MQRecurrentHeads:
 
     def __init__(self, cfg: dict, spec: dict[str, tuple[int, ...]]):
         super().__init__(cfg, spec)
+        self.gru_grouped_ln = bool(cfg["model"].get("gru_grouped_ln", True))
         if cfg["model"].get("gru_layer_norm", False):
             self.reset_norm = nn.LayerNorm(self.hidden_size)
             self.update_norm = nn.LayerNorm(self.hidden_size)
@@ -60,6 +61,29 @@ class MQRecurrentHeads:
         candidate = torch.tanh(self.candidate_norm(new_x + reset * new_h))
         return candidate + update * (state - candidate)
 
+    def _grouped_norm_affine(self) -> tuple[Tensor, Tensor]:
+        weight = torch.stack((self.reset_norm.weight, self.update_norm.weight))
+        bias = torch.stack((self.reset_norm.bias, self.update_norm.bias))
+        return weight, bias
+
+    def _advance_grouped(self, gates: Tensor, state: Tensor,
+                         affine: tuple[Tensor, Tensor]) -> Tensor:
+        hidden_gates = F.linear(state, self.gru.weight_hh, self.gru.bias_hh)
+        return self._grouped_gates(gates, state, hidden_gates, affine)
+
+    def _grouped_gates(self, gates: Tensor, state: Tensor, hidden_gates: Tensor,
+                       affine: tuple[Tensor, Tensor]) -> Tensor:
+        # Reset/update do not depend on each other. Reduce the two H-wide
+        # rows together, not a single 2H-wide row. Candidate still depends on
+        # reset, and all gate arithmetic remains FP32.
+        x = gates.to(state.dtype).reshape(-1, 3, self.hidden_size)
+        h = hidden_gates.to(state.dtype).reshape_as(x)
+        ru = F.layer_norm(x[:, :2] + h[:, :2], (self.hidden_size,),
+                          eps=self.reset_norm.eps)
+        reset, update = torch.sigmoid(ru * affine[0] + affine[1]).unbind(1)
+        candidate = torch.tanh(self.candidate_norm(x[:, 2] + reset * h[:, 2]))
+        return candidate + update * (state - candidate)
+
     def forward_step(self, feats: Mapping[str, Tensor], state: Tensor) -> tuple[Tensor, Tensor, Tensor]:
         summary = self.encode(feats)
         state = self._advance(self._input_gates(summary), state)
@@ -68,21 +92,33 @@ class MQRecurrentHeads:
 
     forward = forward_step
 
+    def _encode_sequence(self, feats: Mapping[str, Tensor]) -> Tensor:
+        return self.encode(feats)
+
     def forward_sequence(self, feats: Mapping[str, Tensor], state: Tensor,
                          episode_starts: Tensor) -> tuple[Tensor, Tensor, Tensor]:
         """Encode [T, B, ...] features together and reset each state before its first frame."""
         steps, batch = episode_starts.shape
         flat = {key: feats[key].flatten(0, 1) for key in self._spec}
-        summary = self.encode(flat).reshape(steps, batch, -1)
+        summary = self._encode_sequence(flat).reshape(steps, batch, -1)
         inputs = self._input_gates(summary)
         states = []
-        for gates, start in zip(inputs.unbind(), episode_starts.unbind()):
-            state = self._advance(gates, torch.where(start[:, None], 0.0, state))
-            states.append(state)
+        if self.gru_grouped_ln and isinstance(self.reset_norm, nn.LayerNorm):
+            affine = self._grouped_norm_affine()
+            for gates, start in zip(inputs.unbind(), episode_starts.unbind()):
+                state = self._advance_grouped(gates, torch.where(start[:, None], 0.0, state), affine)
+                states.append(state)
+        else:
+            for gates, start in zip(inputs.unbind(), episode_starts.unbind()):
+                state = self._advance(gates, torch.where(start[:, None], 0.0, state))
+                states.append(state)
         h = torch.cat((summary, torch.stack(states)), dim=-1)
         return self.actor(h), self.critic(h).squeeze(-1), state
 
 
 @MODELS.register("set_attn_mq_gru")
 class SetAttnMQGRU(MQRecurrentHeads, SetAttnMQ):
-    pass
+    def _encode_sequence(self, feats: Mapping[str, Tensor]) -> Tensor:
+        # Model layout/backend experiments affect PPO updates only. Rollout
+        # sampling, evaluation and export keep the reference one-step encoder.
+        return self.encode(feats, update=True)

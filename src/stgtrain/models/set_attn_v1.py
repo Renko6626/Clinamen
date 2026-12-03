@@ -88,8 +88,10 @@ def token_mlp(f_in: int, d: int) -> nn.Sequential:
 
 
 class SetEncoder(nn.Module):
-    def __init__(self, f_in: int, d: int, heads: int, ctx_dim: int, sa_layers: int = 0, ln_affine: bool = True):
+    def __init__(self, f_in: int, d: int, heads: int, ctx_dim: int, sa_layers: int = 0, ln_affine: bool = True,
+                 packed_kv: bool = False):
         super().__init__()
+        self.packed_kv = packed_kv
         self.phi = token_mlp(f_in, d)
         self.heads, self.dk = heads, d // heads
         self.q = layer_init(nn.Linear(ctx_dim, d))
@@ -106,7 +108,8 @@ class SetEncoder(nn.Module):
             h = block(h, mask) * mask.unsqueeze(-1).to(h.dtype)   # padding 行归零，不带进下一层
         return h
 
-    def forward(self, x: Tensor, mask: Tensor, ctx: Tensor, h: Tensor | None = None) -> Tensor:
+    def forward(self, x: Tensor, mask: Tensor, ctx: Tensor, h: Tensor | None = None,
+                *, update: bool = False) -> Tensor:
         n, k, _ = x.shape
         if h is None:
             h = self.tokens(x, mask)
@@ -116,8 +119,15 @@ class SetEncoder(nn.Module):
         mean = (h * m).sum(1) / cnt.clamp_min(1.0)
         mx = h.masked_fill(~mask.unsqueeze(-1), -1e4).max(1).values * any_
         q = self.q(ctx).view(n, self.heads, 1, self.dk)
-        kk = self.k(h).view(n, k, self.heads, self.dk).transpose(1, 2)
-        vv = self.v(h).view(n, k, self.heads, self.dk).transpose(1, 2)
+        if self.packed_kv and update:
+            # The two independent projections share input; batch the GEMM
+            # without changing parameter names, shapes, or checkpoint layout.
+            kv = F.linear(h, torch.cat((self.k.weight, self.v.weight)),
+                          torch.cat((self.k.bias, self.v.bias)))
+            kk, vv = kv.view(n, k, 2, self.heads, self.dk).permute(2, 0, 3, 1, 4)
+        else:
+            kk = self.k(h).view(n, k, self.heads, self.dk).transpose(1, 2)
+            vv = self.v(h).view(n, k, self.heads, self.dk).transpose(1, 2)
         scores = (q @ kk.transpose(-1, -2)) / math.sqrt(self.dk)
         scores = scores.masked_fill(~mask[:, None, None, :], -1e4)
         attn = (scores.softmax(-1) @ vv).reshape(n, -1) * any_

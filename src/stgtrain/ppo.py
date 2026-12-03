@@ -235,7 +235,8 @@ class PPO:
         fns = self._rollout_fns
         if fns is None or not fns.matches(featurizer, reward_fn, tracker) or fns.graphs != self.rollout_graphs:
             fns = self._rollout_fns = RolloutGraphs(featurizer, reward_fn, tracker, self.rollout_graphs,
-                                                     compact_reward=self.control_mode != "frame")
+                                                     compact_reward=self.control_mode != "frame",
+                                                     prepare_features=self.control_mode == "hold6")
         return fns
 
     @torch.no_grad()
@@ -285,7 +286,7 @@ class PPO:
 
                 next_obs, done, reward = run_window(
                     envw, obs, action, self.control_mode, gamma=float(self.p["gamma"]),
-                    timer=timer, on_step=on_step, compact=fns.compact_reward)
+                    timer=timer, on_step=on_step, compact=fns.compact_reward, batch_ticks=True)
             # This branch enters a bf16 Linear under AMP anyway. Compress only the
             # stored rollout copy; selection, policy inputs and evaluation stay fp32.
             if self.agent.amp_device is not None and "global_bullets" in feats:

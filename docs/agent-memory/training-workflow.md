@@ -32,9 +32,9 @@ bash run.sh --resume runs/<运行目录>
 
 四张 TH16 Extra 的 rank 区间在临时副本中记为 `[4,4]`。传输其他临时稿时须携带相对链接目标，或解引用复制。[本机卡池入口](../../runs/modern-drafts/data.toml)
 
-## 当前会话收尾快照（2026-12-02）
+## 当前会话收尾快照（2026-12-03）
 
-- **10 Hz 流水线优化 Batch 1 已完成并验证**：`stg-engine` 已提交至 `1d826ee`（`stg_rl 0.4.16`），`Clinamen` 已同步 wheel/锁文件并完成阶段性提交（本地未 push）。A100 80GB（32 CPU，`u6000.pt`）同配复测 Job `126fb2e739fb08b7` 达到 **`217.6k wf/s` / `2,245.5 ms/upd`**（相对新引擎基线 `fdd3eed625e39dc6` `166.5k` 提速 **+30.7%**，相对旧 `u6000` `139.7k` 累计 **+55.8%**），零语义改动且真机 CUDA 对拍全过。
-- **旧栈验证环境与基准脚手架**：`runs/.v062-cpu`（Py3.11 / torch 2.5.1+cpu / tensordict 0.6.2 / stg-rl 0.4.16）已就绪；基线与 Batch 1 原始 JSON 与 Magnus 提交脚本保存在 `runs/research/perf-10hz-baseline/`（gitignored）。
-- **下一步接力**：详见[10 Hz 流水线剖析与 Batch 2 规划](../perf-baseline.md#下一会话接力指南batch-2-规划与门禁)（含 Batch 2 三项候选：6 帧窗口批推、CSR `enemies/lasers`、融合 Triton `GRU-LN`，以及开跑 10 Hz 正式训练前的 `stgtrain.gpucheck` 门禁）。
-- **外部作业与未提交目录**：无运行中的性能复测作业；`Clinamen` 工作区仅保留未纳入的独立原型/临时目录（`web/`、`.qoder/`、`:memory:.ses`），`stg-engine` 仅保留未纳入的 `crates/stg-web/`。
+- **10 Hz 流水线优化已落地并转正（已提交至 `main`；未改 `stg-engine`）**：在 `stg_rl 0.4.17` 活行打包基础上，落地了 Batch 1（特征化死计算清理、`MixedIntent` 整块转换、单帧 D2H 合并）与 Batch 2+3 生产默认优化（`hold6` 6 帧窗口批推 [window_batch.py](../../src/stgtrain/window_batch.py)、活行前缀直通解码、边界 `reward+featurize` 合图，以及 3 项 PPO 模型优化：FP32 密度 CNN `channels_last`、GRU 分组 LN、敌机 K/V 合并；已撤除导致 `Q=4` 切 FlashAttn 慢 84.5 ms 的 readout 无 mask 分支）。
+- **真机 A100 实锤与双栈回归**：最终生产默认版同分配 A/B（Job `21510fb405a1647c`，8 分 31 秒）相对 Batch 1 + 0.4.17 净省 **`-362.9 ms/upd`**（Rollout `-333.3 ms`、Update `-21.2 ms`、`174.9k → 200.5k wf/s` / `+14.6%`，重共享负载；低负载同架构 rollout `1,312 ms` + update `767 ms` 对应 `~236k wf/s`），CUDA 38 窗窗口对拍 `exact`，真实 `u4000.pt`/`u6000.pt` 权重与 ONNX 对拍通过；本地 Py3.12 与旧栈 `runs/.v062-cpu` 核心回归各 `147 passed, 4 skipped`。详细分项见[性能记录](../perf-baseline.md#10-hz-rl-传输窗口批推与-ppo-计算优化2026-12-03)。
+- **轻量 A100 短测脚手架已就绪**：`runs/research/perf-rl-b0/` 已改为离线小 wheelhouse + 平台 SDK 探测 + 共享 Inductor/Triton 缓存，启动耗时从 6 分 14 秒压至 **32–36 秒**，日常双臂 A/B 仅需 **~8.5 分钟**（加 `--profile` 约 16 分钟）。
+- **旧栈验证环境**：`runs/.v062-cpu`（Py3.11 / torch 2.5.1+cpu / tensordict 0.6.2 / stg-rl 0.4.17）已就绪并补装 ONNX 对拍依赖。

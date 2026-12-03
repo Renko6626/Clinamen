@@ -35,6 +35,14 @@ class DangerTopKV8(DangerTopKV7):
         with maybe_phase(timer, "feat_lasers"):
             lz = torch.where(obs.lasers_mask[..., None], obs.lasers, torch.zeros_like(obs.lasers))
             cs, sn, u, perp = laser_frame(lz, obs.player_xy)
+            cand = obs.lasers_mask & (lz[..., _C["state"]] != STATE_FADE)
+            dist = box_distance(lz, u, perp)
+            kval, idx = torch.topk(torch.where(cand, dist, torch.full_like(dist, SENTINEL)),
+                                   self.kl, dim=1, largest=False)
+            sel = kval < SENTINEL * 0.1
+
+            lz = _gather(lz, idx)
+            cs, sn, u, perp = (_gather(x, idx) for x in (cs, sn, u, perp))
             d = -perp
             a, b = lz[..., _C["start"]] - u, lz[..., _C["end"]] - u
             near = torch.minimum(torch.maximum(torch.zeros_like(a), a), b)
@@ -44,7 +52,7 @@ class DangerTopKV8(DangerTopKV7):
             vx, vy = lz[..., _C["vx"]], lz[..., _C["vy"]]
             motion_t = vx * cs + vy * sn + s_near * (1.0 - torch.cos(delta))
             motion_n = -vx * sn + vy * cs + s_near * torch.sin(delta)
-            growth = obs.laser_start_len - (b - a)
+            growth = _gather(obs.laser_start_len, idx) - (b - a)
             tok = torch.stack([
                 d / 192.0, a / 192.0, b / 192.0, cs, sn,
                 lz[..., _C["half_h"]] / 8.0,
@@ -53,12 +61,6 @@ class DangerTopKV8(DangerTopKV7):
                 (lz[..., _C["state"]] == 0.0).to(lz.dtype),
                 torch.log1p(lz[..., _C["t_active"]].clamp_min(0.0) / 60.0),
             ], dim=-1)
-            cand = obs.lasers_mask & (lz[..., _C["state"]] != STATE_FADE)
-            dist = box_distance(lz, u, perp)
-            kval, idx = torch.topk(torch.where(cand, dist, torch.full_like(dist, SENTINEL)),
-                                   self.kl, dim=1, largest=False)
-            sel = kval < SENTINEL * 0.1
-            selected = _gather(tok, idx)
-            out["lasers"] = torch.where(sel[..., None], selected, torch.zeros_like(selected))
+            out["lasers"] = torch.where(sel[..., None], tok, torch.zeros_like(tok))
             out["lasers_mask"] = sel
         return out

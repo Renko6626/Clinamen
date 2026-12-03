@@ -24,6 +24,6 @@ def test_timed_featurizer_preserves_outputs_and_reports_subphases(name):
 
     assert plain.keys() == timed.keys()
     assert all(torch.equal(plain[key], timed[key]) for key in plain)
-    assert {"feat_bullets_s", "feat_enemies_static_s", "feat_density_s"} <= phases.keys()
-    if name in ("danger_topk_v3", "danger_topk_v4", "danger_topk_v5"):
-        assert "feat_enemies_motion_s" in phases
+    assert {"feat_bullets_s", "feat_density_s"} <= phases.keys()
+    enemy_phase = "feat_enemies_static_s" if name in ("danger_topk_v1", "danger_topk_v2") else "feat_enemies_motion_s"
+    assert {key for key in phases if key.startswith("feat_enemies_")} == {enemy_phase}

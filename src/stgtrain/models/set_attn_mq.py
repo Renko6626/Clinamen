@@ -131,6 +131,7 @@ class MultiQueryReadout(nn.Module):
             att = att * mask.any(dim=1)[:, None, None]
         z = z + att
         z = z + self.ffn(self.ln_ff(z))
+        # At Q=4 the explicit all-valid mask selects the faster SDPA path on A100.
         query_mask = torch.ones(z.shape[:2], dtype=torch.bool, device=z.device)
         for block in self.sa:
             z = block(z, query_mask)
@@ -176,9 +177,11 @@ class SetAttnMQ(SetAttnV3):
         self.joint_sa = nn.ModuleList(SelfAttnBlock(d, heads, affine) for _ in range(layers))
         self.readout = MultiQueryReadout(d, heads, queries, readout_layers, affine,
                                          readout_null=m.get("readout_null", False))
-        self.enemies = SetEncoder(spec["enemies"][1], d, heads, d)
+        self.enemies = SetEncoder(spec["enemies"][1], d, heads, d,
+                                  packed_kv=bool(m.get("enemy_packed_kv", True)))
         self.density_enabled = True
         self.density_fp32 = bool(m.get("density_fp32", False))
+        self.density_channels_last = bool(m.get("density_channels_last", True))
         c, h, w = spec["density"]
         self.density = nn.Sequential(
             layer_init(nn.Conv2d(c, 16, 3, padding=1)), nn.ReLU(),
@@ -194,14 +197,14 @@ class SetAttnMQ(SetAttnV3):
         self.actor = layer_init(nn.Linear(trunk, NUM_ACTIONS), std=0.01)
         self.critic = layer_init(nn.Linear(trunk, 1), std=1.0)
 
-    def encode(self, feats: Mapping[str, Tensor]) -> Tensor:
+    def encode(self, feats: Mapping[str, Tensor], *, update: bool = False) -> Tensor:
         ctx = self.ctx(torch.cat([feats["player"], feats["cond"]], dim=-1))
         player_token = (ctx + self.player_type_embedding.to(ctx.dtype)
                         if self.player_token_enabled else None)
         tokens, mask = self.joint_tokens(feats, player_token)
         z = self.readout(tokens, mask, ctx).flatten(1)
-        he = self.enemies(feats["enemies"], feats["enemies_mask"], ctx)
-        hd = self.global_summary(feats, ctx)
+        he = self.enemies(feats["enemies"], feats["enemies_mask"], ctx, update=update)
+        hd = self.global_summary(feats, ctx, update=update)
         return self.trunk(torch.cat([z, he, hd, ctx], dim=-1))
 
     def forward(self, feats: Mapping[str, Tensor]) -> tuple[Tensor, Tensor]:

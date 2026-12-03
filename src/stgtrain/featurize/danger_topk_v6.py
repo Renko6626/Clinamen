@@ -21,7 +21,6 @@ from ..registry import FEATURIZERS
 from .danger_topk_v5 import DangerTopKV5
 
 # 去掉 d、t 两列后：弹 = 相对位置 2 · 速度 2 · 半径；敌 = 相对位置 2 · 判定宽 · boss · 速度 2。
-# 只用切片（不用列表下标）：rollout 会把特征化录成 CUDA 图，列表下标每次要从主机拷索引张量，捕获期间不允许。
 F_BULLET_NO_DT, F_ENEMY_NO_DT = 5, 6
 
 
@@ -47,9 +46,14 @@ class DangerTopKV6(DangerTopKV5):
             return torch.zeros_like(obs.player_xy)
         return super().player_velocity(obs)
 
-    def _enemy_topk(self, obs: RawObs, relative: Tensor):
+    def _rollout_velocity(self, obs: RawObs) -> Tensor | None:
+        if self.frame == "static" and not self.dt:
+            return None
+        return super()._rollout_velocity(obs)
+
+    def _enemy_topk(self, obs: RawObs, relative: Tensor, vp: Tensor | None):
         if not self.reserve_boss_slot:
-            return super()._enemy_topk(obs, relative)
+            return super()._enemy_topk(obs, relative, vp)
 
         edge = relative.norm(dim=-1) - obs.enemies[..., 2] - obs.player_hit_r[:, None]
         valid = obs.enemies_mask
@@ -59,22 +63,11 @@ class DangerTopKV6(DangerTopKV5):
         missing_boss = boss.any(dim=1, keepdim=True) & ~boss.gather(1, idx).any(dim=1, keepdim=True)
         # 仅当原名单漏掉全部 Boss 时，用边缘距离最近的 Boss 替换末位。
         idx = torch.cat([idx[:, :-1], torch.where(missing_boss, nearest_boss, idx[:, -1:])], dim=1)
-        zeros = torch.zeros_like(idx, dtype=relative.dtype)
-        return idx, valid.gather(1, idx), zeros, zeros
+        return idx, valid.gather(1, idx), None, None
 
     def _topk(self, p: Tensor, v: Tensor, radius: Tensor, mask: Tensor, hit_r: Tensor, k: int):
         if self.dt:
             return super()._topk(p, v, radius, mask, hit_r, k)
         edge = p.norm(dim=-1) - radius - hit_r[:, None]
         kval, idx = torch.topk(edge.masked_fill(~mask, float("inf")), k, dim=1, largest=False)
-        zeros = torch.zeros_like(kval)
-        return idx, torch.isfinite(kval), zeros, zeros    # d / t 占位，__call__ 里连列一起删掉
-
-    def __call__(self, obs: RawObs, timer=None) -> dict[str, Tensor]:
-        out = super().__call__(obs, timer=timer)
-        if not self.dt:
-            e = out["enemies"]
-            out["bullets"] = out["bullets"][..., :5]
-            out["enemies"] = torch.cat([e[..., :3], e[..., 5:]], dim=-1)
-        return out
-
+        return idx, torch.isfinite(kval), None, None

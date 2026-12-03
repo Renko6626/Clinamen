@@ -9,6 +9,7 @@ import contextlib
 import os
 from dataclasses import dataclass
 
+import numpy as np
 import stg_rl
 import torch
 from stgagent import consts as C
@@ -98,15 +99,24 @@ def _off(table: str, field: str) -> int:
     return stg_rl.OFFSETS[table][field][0]
 
 
-def _i32(rows: Tensor, off: int) -> Tensor:
+def _i32(rows: Tensor, off: int, words: int = 1) -> Tensor:
     """rows[..., off:off+4] 小端 int32。先压平再 view：规避 size-1 维度步长不整除 4 的问题。"""
-    part = rows[..., off:off + 4]
+    part = rows[..., off:off + 4 * words]
     flat = part.contiguous().reshape(-1)
     if flat.storage_offset() % 4 != 0:
         # size-1 / 空张量在 PyTorch 眼里“连续”，`.contiguous()` 是 no-op，会留下不整除 4 的存储偏移
         # （如 bullets `radius` 偏移 22），`view(int32)` 仍会报错；clone 成偏移 0 的紧凑副本。
         flat = flat.clone()
-    return flat.view(torch.int32).reshape(part.shape[:-1])
+    shape = part.shape[:-1] if words == 1 else (*part.shape[:-1], words)
+    return flat.view(torch.int32).reshape(shape)
+
+
+def _word_fields(rows: Tensor, table: str, fields: tuple[str, ...]) -> Tensor:
+    """Read adjacent native words with a single realignment of the byte rows."""
+    offsets = [_off(table, field) for field in fields]
+    if all(off == offsets[0] + 4 * i for i, off in enumerate(offsets)):
+        return _i32(rows, offsets[0], len(fields))
+    return torch.stack([_i32(rows, off) for off in offsets], dim=-1)
 
 
 def _fx(rows: Tensor, off: int) -> Tensor:
@@ -540,12 +550,51 @@ def _phase(timer, name: str):
     return timer.phase(name) if timer is not None else contextlib.nullcontext()
 
 
+_SMALL_KEYS = ("done", "events", "ep_frames", "start_index", "player")
+
+
+@dataclass
+class _PackedEntityRows:
+    rows: Tensor
+    slots: Tensor  # Flat index in the original [N, native_cap] table.
+
+    def scatter(self, values: Tensor, n: int, cap: int) -> Tensor:
+        dense = values.new_zeros((n * cap, *values.shape[1:]))
+        dense.index_copy_(0, self.slots, values)
+        return dense.view(n, cap, *values.shape[1:])
+
+
+class _SmallObsSlab:
+    """Disjoint, aligned native views into one byte allocation for H2D."""
+    def __init__(self, buffers: dict[str, Tensor], n: int, *, pin: bool):
+        fields = {k: buffers[k] for k in _SMALL_KEYS}
+        fields["near_edge"] = torch.empty(n, dtype=torch.float32)
+        self.layout = {}
+        end = 0
+        for key, field in fields.items():
+            align = field.element_size()
+            start = (end + align - 1) // align * align
+            end = start + field.numel() * align
+            self.layout[key] = (start, end, field.dtype, field.shape)
+        self.slab = torch.zeros(end, dtype=torch.uint8, pin_memory=pin)
+        views = self.views(self.slab, compact=True)
+        buffers.update({k: views[k] for k in _SMALL_KEYS})
+        self.near_edge = views["near_edge"]
+        self.full_end = self.layout["player"][1]
+
+    def views(self, slab: Tensor, *, compact: bool) -> dict[str, Tensor]:
+        return {k: slab[start:end].view(dtype).view(shape)
+                for k, (start, end, dtype, shape) in self.layout.items()
+                if compact or k != "near_edge"}
+
+
 class EnvWrapper:
     def __init__(self, cfg: dict, images: dict, starts: list, device: torch.device, seed: int,
                  num_envs: int | None = None, mirror: bool | None = None,
                  groups: list[tuple[dict, "stg_rl.Start"]] | None = None,
                  start_intent_mixes: list[dict[str, float]] | None = None,
-                 native_groups: bool = False, eval_pool: bool = False, eval_replicas: int | None = None):
+                 native_groups: bool = False, eval_pool: bool = False, eval_replicas: int | None = None,
+                 compact_bullets: bool = True):
         """`groups` 非空 = 批量评测：每个 (images, start) 一组、每组 `num_envs` 个 env，并成一批（默认 MultiVecEnv，native_groups=True 时使用单个固定起点 VecEnv）。
         此时 `images` / `starts` 不用；意图与运动层的随机数按组各自为政，与逐组单跑逐位相同。"""
         e = cfg["env"]
@@ -563,6 +612,10 @@ class EnvWrapper:
         self.cap = int(e["bullets_cap"])
         self.frame_skip = int(e["frame_skip"])
         self.device = device
+        self._compact_bullets = (compact_bullets and getattr(stg_rl, "COMPACT_BULLET_STRIDE", None) == 24
+                                 and not (groups and not native_groups))
+        self._small_slab: _SmallObsSlab | None = None
+        self._near_edge: Tensor | None = None
         self.card_mix_enabled = bool(cfg["intent"].get("card_mix_enabled", False))
         self.use_target_valid = cfg.get("featurize", {}).get("target_valid", False)
         if self.card_mix_enabled:
@@ -580,7 +633,14 @@ class EnvWrapper:
             self.buf = self.env.buf
             self.intent = StackedIntent(make_intent, len(groups), k)
         else:
-            self.buf = stg_rl.alloc_buffers(self.n, self.cap, backend="torch", pin=device.type == "cuda")
+            # The old engine remains usable for comparison and diagnostics.
+            # Replay/inspection callers can explicitly keep the full byte layout.
+            bullet_layout = {"compact_bullets": True} if self._compact_bullets else {}
+            self.buf = stg_rl.alloc_buffers(self.n, self.cap, backend="torch", pin=device.type == "cuda",
+                                            **bullet_layout)
+            if device.type == "cuda":
+                self._small_slab = _SmallObsSlab(self.buf, self.n, pin=True)
+                self._near_edge = self._small_slab.near_edge
             fixed = {}
             if groups:
                 images = {name: image for group_images, _ in groups for name, image in group_images.items()}
@@ -590,7 +650,7 @@ class EnvWrapper:
             self.env = stg_rl.VecEnv(
                 self.n, threads, images, starts, frame_skip=self.frame_skip, max_frames=int(e["max_frames"]),
                 warmup_max=int(e["warmup_max"]), bullets_cap=self.cap, seed=int(seed), buffers=self.buf,
-                force_enemy_invulnerable=e.get("force_enemy_invulnerable"), **fixed,
+                force_enemy_invulnerable=e.get("force_enemy_invulnerable"), **fixed, **bullet_layout,
             )
             if groups and cfg["intent"]["name"] == "follow_player_v1":
                 self.intent = INTENTS.get("follow_player_v1")(cfg, self.n, device, seed)
@@ -639,8 +699,22 @@ class EnvWrapper:
             self._hit_gen = torch.Generator().manual_seed((int(seed) * 1000003 + 71) % (2**63))
             self.hit_extra = torch.zeros(self.n)
 
-        self._near_edge: Tensor | None = None
+        self._entity_staging: dict[str, Tensor] = {}
+        self._entity_env_indices = np.arange(self.n, dtype=np.int64)
+        self._entity_row_indices = np.empty(0, dtype=np.int64)
+        self._masked_input_cpu = self._masked_input_dev = None
+        if device.type == "cuda":
+            # Contiguous native uint32 buttons followed by one byte per active slot.
+            self._masked_input_cpu = torch.empty(5 * self.n, dtype=torch.uint8, pin_memory=True)
+            self._masked_input_dev = torch.empty(5 * self.n, dtype=torch.uint8, device=device)
+            self._masked_buttons_dev = self._masked_input_dev[:4 * self.n].view(torch.int32)
+            self._masked_active_dev = self._masked_input_dev[4 * self.n:].view(torch.bool)
+            self._masked_buttons_cpu = self._masked_input_cpu[:4 * self.n].view(torch.uint32)
+            self._masked_active_cpu = self._masked_input_cpu[4 * self.n:].view(torch.bool)
         self._step_graphs = (device.type == "cuda") and bool(cfg.get("ppo", {}).get("rollout_cudagraphs", True))
+        self._window_batch = None
+        self._batched_windows = 0
+        self._window_mode = cfg.get("control", {}).get("mode", "frame")
         self._pre_graph = None
         self._post_tick_graph = None
         self._post_state_graph = None
@@ -679,6 +753,57 @@ class EnvWrapper:
         # 在那之前 env 不会再写缓冲。CPU：必须 clone，否则 RawObs 与下一步被覆写的缓冲共享内存。
         return t.to(self.device, non_blocking=True) if self.device.type == "cuda" else t.clone()
 
+    def _copy_sparse_entity_rows(self, key: str, width: int, counts: np.ndarray,
+                                 m: int) -> tuple[_PackedEntityRows, int, int]:
+        """One pinned transfer containing native slot indices and only their live bytes."""
+        table = self.buf[key]
+        n, cap, stride = table.shape
+        if not m:
+            return _PackedEntityRows(torch.empty((0, stride), dtype=table.dtype, device=self.device),
+                                     torch.empty(0, dtype=torch.int64, device=self.device)), 0, 0
+        size = m * (8 + stride)
+        host = self._entity_staging.get(key)
+        if host is None or host.numel() < size:
+            capacity = max(m, n * width // 4)
+            host = torch.empty(capacity * (8 + stride), dtype=torch.uint8, pin_memory=self.device.type == "cuda")
+            self._entity_staging[key] = host
+        if self._entity_row_indices.size < m:
+            self._entity_row_indices = np.arange(max(m, n * width // 4), dtype=np.int64)
+        slots = host[:8*m].view(torch.int64)
+        # Row j belongs to an env whose compact prefix starts at offsets[env].
+        # Its native slot is j + env*cap - offsets[env]. No [N,width] scan.
+        offsets = np.cumsum(counts, dtype=np.int64) - counts
+        np.add(self._entity_row_indices[:m], np.repeat(self._entity_env_indices * cap - offsets, counts),
+               out=slots.numpy())
+        torch.index_select(table.view(-1, stride), 0, slots, out=host[8*m:size].view(m, stride))
+        slab = self._dev(host[:size])
+        return _PackedEntityRows(slab[8*m:].view(m, stride), slab[:8*m].view(torch.int64)), size, 1
+
+    def _copy_entity_rows(self, key: str, width: int) -> tuple[Tensor | _PackedEntityRows, int, int]:
+        """Sparse CUDA transport for low-occupancy native tables; otherwise direct copy."""
+        table = self.buf[key]
+        n = table.shape[0]
+        if self.device.type == "cuda" and table.is_pinned():
+            counts = self.buf[f"{key}_count"].numpy()
+            m = int(counts.sum(dtype=np.int64))
+            # Sparse indexing pays off when considerably fewer than the
+            # bucket's rows are live. Dense tables avoid a host repack entirely.
+            if m * 4 <= n * width:
+                return self._copy_sparse_entity_rows(key, width, counts, m)
+            src = table
+        else:
+            src = table[:, :width] if self.device.type == "cpu" else table
+        return self._dev(src), src.numel() * src.element_size(), 1
+
+    def _step_inputs(self, buttons: Tensor, active: Tensor | None) -> tuple[Tensor, Tensor | None]:
+        if active is None or self._masked_input_cpu is None:
+            return buttons.to("cpu"), None if active is None else active.to("cpu").contiguous()
+        self._masked_buttons_dev.copy_(buttons)
+        self._masked_active_dev.copy_(active)
+        # One blocking transfer also fences previous pinned observation uploads.
+        self._masked_input_cpu.copy_(self._masked_input_dev)
+        return self._masked_buttons_cpu, self._masked_active_cpu
+
     def _draw_mirror(self, mask: Tensor) -> None:
         if not self.mirror_enabled:
             return
@@ -700,6 +825,8 @@ class EnvWrapper:
     def reset(self) -> RawObs:
         if self.eval_pool:
             raise RuntimeError("eval_pool must be initialized using reset_eval_slots")
+        if self.device.type == "cuda":
+            torch.cuda.current_stream(self.device).synchronize()
         self.env.reset()
         self._draw_hit(torch.ones(self.n, dtype=torch.bool))
         if self.card_mix_enabled:
@@ -754,6 +881,23 @@ class EnvWrapper:
         # 当前/下一局的起点独立读取；step 缓冲 start_index 仍归属于刚结束的一局。
         indices = torch.as_tensor(self.env.current_start_indices(), dtype=torch.int64, device=self.device)
         self.intent.use_start_indices(indices)
+
+    @property
+    def supports_batched_hold6(self) -> bool:
+        from .intent import MixedIntent
+        return (type(self) is EnvWrapper and self._window_mode == "hold6" and self.frame_skip == 1
+                and self._group_k is None and not self.eval_pool and not self.card_mix_enabled
+                and type(self.intent) is MixedIntent and type(self.motor) is MotorLayer
+                and self.motor.slow and self.request_reward and self.supports_compact_ticks
+                and (self.device.type == "cpu" or self._step_graphs))
+
+    def batched_hold6(self, action, timer=None):
+        from .window_batch import Hold6Batch
+        if self._window_batch is None:
+            self._window_batch = Hold6Batch(self)
+        result = self._window_batch.run(action, timer)
+        self._batched_windows += 1
+        return result
 
     def _can_use_pre_graph(self, active: Tensor | None) -> bool:
         return (self._step_graphs and active is not None and self.motor is not None
@@ -1018,14 +1162,17 @@ class EnvWrapper:
             ids = torch.where(self.mirrored, self._mirror[action_ids], action_ids)
             buttons = self._buttons[ids]
         with _phase(timer, "env_step"):
-            if compact:
-                # Match the two-element norm's accumulation order on the observation device.
-                self.env.step_masked_summary(buttons.to("cpu"), active.to("cpu").contiguous(), self._near_edge,
-                                             fused_norm=self.device.type == "cpu")
-            elif active is None:
-                self.env.step(buttons.to("cpu"))
-            else:
-                self.env.step_masked(buttons.to("cpu"), active.to("cpu").contiguous())
+            with _phase(timer, "env_step_d2h"):
+                cpu_buttons, cpu_active = self._step_inputs(buttons, active)
+            with _phase(timer, "env_step_summary" if compact else "env_step_full"):
+                if compact:
+                    # Match the two-element norm's accumulation order on the observation device.
+                    self.env.step_masked_summary(cpu_buttons, cpu_active, self._near_edge,
+                                                 fused_norm=self.device.type == "cpu")
+                elif active is None:
+                    self.env.step(cpu_buttons)
+                else:
+                    self.env.step_masked(cpu_buttons, cpu_active)
         with _phase(timer, "h2d"):
             # 子阶段计时（2026-09-24）：「h2d」名不副实，拷贝之外还有解码、敌人速度匹配与意图状态，分开量
             with _phase(timer, "h2d_copy"):
@@ -1135,6 +1282,38 @@ class EnvWrapper:
             obs = self._decode_tick(raw, timer) if compact else self._decode(raw, timer, active=active)
         return obs, info
 
+    def _copy_small(self, *, compact: bool) -> dict[str, Tensor]:
+        if self._small_slab is not None:
+            grouped = self._small_slab
+            host = grouped.slab if compact else grouped.slab[:grouped.full_end]
+            return grouped.views(self._dev(host), compact=compact)
+        raw = {k: self._dev(self.buf[k]) for k in _SMALL_KEYS}
+        if compact:
+            raw["near_edge"] = self._dev(self._near_edge)
+        return raw
+
+    def _record_copy(self, timer, raw: dict[str, Tensor], *, compact: bool,
+                     entity_transfers: dict[str, tuple[int, int]] | None = None,
+                     small_already_copied: bool = False) -> None:
+        if timer is None:
+            return
+        entity_transfers = entity_transfers or {}
+        nbytes, copies = 0, 0
+        for key, value in raw.items():
+            if small_already_copied and key in _SMALL_KEYS:
+                continue
+            size, count = (entity_transfers[key] if key in entity_transfers else
+                           (value.numel() * value.element_size(), 1))
+            nbytes += size
+            copies += count
+        if self._small_slab is not None and not small_already_copied:
+            keys = (*_SMALL_KEYS, "near_edge") if compact else _SMALL_KEYS
+            copies -= len(keys) - 1
+            end = self._small_slab.slab.numel() if compact else self._small_slab.full_end
+            nbytes += end - sum(raw[k].numel() * raw[k].element_size() for k in keys)
+        maybe_record(timer, "h2d_bytes", nbytes)
+        maybe_record(timer, "h2d_copies", copies)
+
     def _copy_summary(self, timer=None) -> dict[str, Tensor]:
         b = self.buf
         if timer is not None:
@@ -1146,8 +1325,8 @@ class EnvWrapper:
             maybe_record(timer, "bullets_env_max", int(counts.max()))
             maybe_record(timer, "bullets_dropped", int(dropped.sum()))
             maybe_record(timer, "bullets_drop_envs", int((dropped > 0).sum()))
-        raw = {k: self._dev(b[k]) for k in ("done", "events", "ep_frames", "start_index", "player")}
-        raw["near_edge"] = self._dev(self._near_edge)
+        raw = self._copy_small(compact=True)
+        self._record_copy(timer, raw, compact=True)
         return raw
 
     def _decode_tick(self, raw: dict[str, Tensor], timer=None) -> TickObs:
@@ -1163,7 +1342,7 @@ class EnvWrapper:
             px = px * sign
         return TickObs(torch.stack([px, py], dim=-1), hit_r, target, raw["near_edge"])
 
-    def _copy_in(self, timer=None) -> dict[str, Tensor]:
+    def _copy_in(self, timer=None, *, raw_small=None) -> dict[str, Tensor]:
         """本步要用的缓冲一次性搬上设备。计数全取自 CPU 缓冲，不触发 GPU 同步。"""
         b, n = self.buf, self.n
         m = int(b["bullets_offsets"][n])  # CPU 缓冲，读它不触发 GPU 同步
@@ -1178,47 +1357,53 @@ class EnvWrapper:
                 maybe_record(timer, "bullets_dropped", int(dropped.sum()))
                 maybe_record(timer, "bullets_drop_envs", int((dropped > 0).sum()))
         lmax = int(b["lasers_count"].max())
-        copy_keys = ("done", "events", "ep_frames", "start_index", "player", "enemies", "enemies_count")
+        raw = self._copy_small(compact=False) if raw_small is None else dict(raw_small)
+        entity_transfers = {}
+        raw["enemies"], size, copies = self._copy_entity_rows("enemies", enemy_width(emax))
+        entity_transfers["enemies"] = size, copies
         if lmax > 0:
-            copy_keys += ("lasers", "lasers_count")
-        raw = {k: self._dev(b[k]) for k in copy_keys}
+            raw["lasers"], size, copies = self._copy_entity_rows("lasers", laser_width(lmax))
+            entity_transfers["lasers"] = size, copies
+        for key in entity_transfers:
+            if not isinstance(raw[key], _PackedEntityRows):
+                raw[f"{key}_count"] = self._dev(b[f"{key}_count"])
         raw["bullets"] = self._dev(b["bullets"][:m])
         raw["bullets_offsets"] = self._dev(b["bullets_offsets"])
+        self._record_copy(timer, raw, compact=False, entity_transfers=entity_transfers,
+                          small_already_copied=raw_small is not None)
         raw["m"], raw["emax"], raw["lmax"] = m, emax, lmax
         return raw
 
-    def _decode_enemies(self, en: Tensor, ecount: Tensor, emax: int, timer=None,
+    def _decode_enemies(self, en: Tensor | _PackedEntityRows, ecount: Tensor | None, emax: int, timer=None,
                         sign: Tensor | None = None) -> tuple[Tensor, Tensor]:
-        """敌人字节表 → ([n, ENEMIES_CAP, 6], 掩码)；提供 `sign` 时仅在有效宽 `:ew` 上做镜像。
-
-        速度由引擎给出（本帧实际位移，瞬移不计入）——直接读 Tier 0 的 `vx`/`vy` 字段，不再靠训练侧差分。
-        只在前 `enemy_width(emax)` 列上算：实测所有 env 里最多也就五六十只敌人，而表按 256 列摆。
-        输出仍是满宽，特征化的 CUDA 图不受影响。
-        Rust 只覆写前 count 行、后面是以前的**陈旧行**：行本身清零。
-        拷贝仍是整表——pinned 缓冲按列切出来不连续，搬上设备前会先在 CPU 上同步整理一遍，反而更慢。
-        """
+        """Decode live slots, preserving noncollidable enemies and the fixed RawObs width."""
         with _phase(timer, "h2d_enemies"):
+            cap = stg_rl.ENEMIES_CAP
+            packed = en if isinstance(en, _PackedEntityRows) else None
             ew = enemy_width(emax)
-            en = en[:, :ew]
-            live = self._arange_e[None, :ew] < ecount.to(torch.int64)[:, None]
+            en = packed.rows if packed is not None else en[:, :ew]
             eflags = _u16(en, _off("enemies", "flags"))
-            emask_w = live & ((eflags & ENEMY_FLAG_COLLIDABLE) != 0)
-            ex, ey = _fx(en, _off("enemies", "x")), _fx(en, _off("enemies", "y"))
-            evx, evy = _fx(en, _off("enemies", "vx")), _fx(en, _off("enemies", "vy"))
+            collidable = (eflags & ENEMY_FLAG_COLLIDABLE) != 0
+            ex, ey = (_word_fields(en, "enemies", ("x", "y")).float() * FX_SCALE).unbind(-1)
+            evx, evy = (_word_fields(en, "enemies", ("vx", "vy")).float() * FX_SCALE).unbind(-1)
             if sign is not None:
-                ex = ex * sign[:, None]
-                evx = evx * sign[:, None]
+                scale = sign[packed.slots // cap] if packed is not None else sign[:, None]
+                ex = ex * scale
+                evx = evx * scale
             rows = torch.stack([
                 ex, ey, _fx(en, _off("enemies", "hit_w")),
                 ((eflags & ENEMY_FLAG_BOSS) != 0).to(torch.float32), evx, evy,
-            ], dim=-1) * live.unsqueeze(-1)
-            enemies = torch.zeros(self.n, stg_rl.ENEMIES_CAP, 6, device=self.device)
-            emask = torch.zeros(self.n, stg_rl.ENEMIES_CAP, dtype=torch.bool, device=self.device)
-            enemies[:, :ew] = rows
-            emask[:, :ew] = emask_w
-        return enemies, emask
+            ], dim=-1)
+            if packed is not None:
+                return packed.scatter(rows, self.n, cap), packed.scatter(collidable, self.n, cap)
+            live = self._arange_e[None, :ew] < ecount[:, None]
+            rows = rows * live.unsqueeze(-1)
+            mask = live & collidable
+            if ew == cap:
+                return rows, mask
+            return torch.nn.functional.pad(rows, (0, 0, 0, cap - ew)), torch.nn.functional.pad(mask, (0, cap - ew))
 
-    def _decode_lasers(self, lz: Tensor | None, lcount: Tensor | None, lmax: int, timer=None) -> tuple[Tensor, Tensor, Tensor]:
+    def _decode_lasers(self, lz: Tensor | _PackedEntityRows | None, lcount: Tensor | None, lmax: int, timer=None) -> tuple[Tensor, Tensor, Tensor]:
         """激光字节表 → (未镜像的12列、掩码、设定棒长)。陈旧行清零；`lmax == 0` 直接跳过解码。"""
         with _phase(timer, "h2d_lasers"):
             if lmax == 0:
@@ -1226,21 +1411,28 @@ class EnvWrapper:
                         torch.zeros(self.n, stg_rl.LASERS_CAP, dtype=torch.bool, device=self.device),
                         torch.zeros(self.n, stg_rl.LASERS_CAP, device=self.device))
             lw = laser_width(lmax)
-            lz = lz[:, :lw]
-            live = self._arange_l[None, :lw] < lcount.to(torch.int64)[:, None]
-            f = lambda name: _fx(lz, _off("lasers", name))   # noqa: E731
-            cols = [f("x"), f("y"), _u16(lz, _off("lasers", "angle")).to(torch.float32) * _TWO_PI_OVER_BAM,
-                    f("start"), f("end"), f("half_h"), f("speed"), f("omega"), f("vx"), f("vy"),
-                    _i32(lz, _off("lasers", "t_active")).to(torch.float32),
-                    lz[..., _off("lasers", "state")].to(torch.float32)]
-            rows = torch.stack(cols, dim=-1) * live.unsqueeze(-1)
-            lasers = torch.zeros(self.n, stg_rl.LASERS_CAP, len(LASER_COLS), device=self.device)
-            lmask = torch.zeros(self.n, stg_rl.LASERS_CAP, dtype=torch.bool, device=self.device)
-            lasers[:, :lw] = rows
-            lmask[:, :lw] = live
-            start_len = torch.zeros(self.n, stg_rl.LASERS_CAP, device=self.device)
-            start_len[:, :lw] = f("start_len") * live
-        return lasers, lmask, start_len
+            cap = stg_rl.LASERS_CAP
+            packed = lz if isinstance(lz, _PackedEntityRows) else None
+            lz = packed.rows if packed is not None else lz[:, :lw]
+            x, y = (_word_fields(lz, "lasers", ("x", "y")).float() * FX_SCALE).unbind(-1)
+            fields = ("start", "end", "start_len", "speed", "half_h", "omega", "vx", "vy", "t_active")
+            words = _word_fields(lz, "lasers", fields).float()
+            words[..., :-1].mul_(FX_SCALE)
+            start, end, start_len, speed, half_h, omega, vx, vy, t_active = words.unbind(-1)
+            angle = _u16(lz, _off("lasers", "angle")).float() * _TWO_PI_OVER_BAM
+            state = lz[..., _off("lasers", "state")].float()
+            rows = torch.stack((x, y, angle, start, end, half_h, speed, omega, vx, vy, t_active, state), dim=-1)
+            if packed is not None:
+                mask = torch.zeros(self.n * cap, dtype=torch.bool, device=self.device)
+                mask.index_fill_(0, packed.slots, True)
+                return packed.scatter(rows, self.n, cap), mask.view(self.n, cap), packed.scatter(start_len, self.n, cap)
+            live = self._arange_l[None, :lw] < lcount[:, None]
+            rows = rows * live.unsqueeze(-1)
+            start_len = start_len * live
+            if lw == cap:
+                return rows, live, start_len
+            return (torch.nn.functional.pad(rows, (0, 0, 0, cap - lw)),
+                    torch.nn.functional.pad(live, (0, cap - lw)), torch.nn.functional.pad(start_len, (0, cap - lw)))
 
     def _decode(self, raw: dict | None = None, timer=None, *, active: Tensor | None = None) -> RawObs:
         raw = self._copy_in() if raw is None else raw
@@ -1260,25 +1452,34 @@ class EnvWrapper:
             offs = raw["bullets_offsets"].to(torch.int64)
             counts = offs[1:] - offs[:-1]
             env_idx = torch.repeat_interleave(self._arange_n, counts, output_size=m)
-            slot = torch.arange(m, device=dev) - offs[:-1][env_idx]
-            bx = _fx(rows, _off("bullets", "x"))
-            by = _fx(rows, _off("bullets", "y"))
-            bvx = _fx(rows, _off("bullets", "vx"))
-            bvy = _fx(rows, _off("bullets", "vy"))
-            br = _fx(rows, _off("bullets", "radius"))
-            if sign is not None and not needs_raw_bullets and m > 0:
-                s_row = sign[env_idx]
-                bx = bx * s_row
-                bvx = bvx * s_row
-            feats = torch.stack([bx, by, bvx, bvy, br], dim=-1)
-            collidable = (rows[:, _off("bullets", "flags")] & BULLET_FLAG_COLLIDABLE) != 0
+            base = self._arange_n * cap - offs[:-1]
+            slot = torch.arange(m, device=dev) + base.index_select(0, env_idx)
+            if self._compact_bullets:
+                # Aligned x/y/vx/vy/radius Q16.16 followed by collidable 0/1.
+                fields = rows.view(torch.int32)
+                feats = fields[:, :5].to(torch.float32).mul_(FX_SCALE)
+                collidable = fields[:, 5] != 0
+                if sign is not None and not needs_raw_bullets and m > 0:
+                    feats[:, :4:2] *= sign[env_idx, None]
+            else:
+                bx = _fx(rows, _off("bullets", "x"))
+                by = _fx(rows, _off("bullets", "y"))
+                bvx = _fx(rows, _off("bullets", "vx"))
+                bvy = _fx(rows, _off("bullets", "vy"))
+                br = _fx(rows, _off("bullets", "radius"))
+                if sign is not None and not needs_raw_bullets and m > 0:
+                    s_row = sign[env_idx]
+                    bx = bx * s_row
+                    bvx = bvx * s_row
+                feats = torch.stack([bx, by, bvx, bvy, br], dim=-1)
+                collidable = (rows[:, _off("bullets", "flags")] & BULLET_FLAG_COLLIDABLE) != 0
             bullets = torch.zeros(n, cap, 5, device=dev)
             bmask = torch.zeros(n, cap, dtype=torch.bool, device=dev)
-            bullets[env_idx, slot] = feats
-            bmask[env_idx, slot] = collidable
+            bullets.view(-1, 5).index_copy_(0, slot, feats)
+            bmask.view(-1).index_copy_(0, slot, collidable)
 
         enemies, emask = self._decode_enemies(
-            raw["enemies"], raw["enemies_count"], raw["emax"], timer,
+            raw["enemies"], raw.get("enemies_count"), raw["emax"], timer,
             sign=None if needs_raw_enemies else sign,
         )
         lasers, lmask, start_len = self._decode_lasers(

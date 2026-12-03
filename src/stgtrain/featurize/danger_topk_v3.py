@@ -23,20 +23,19 @@ from .danger_topk_v2 import DangerTopKV2
 class DangerTopKV3(DangerTopKV2):
     F_ENEMY = DangerTopKV2.F_ENEMY + 2
 
-    def _enemy_topk(self, obs: RawObs, relative: Tensor):
-        velocity = obs.enemies[..., 4:6] - self.player_velocity(obs)[:, None, :]
+    def _enemy_topk(self, obs: RawObs, relative: Tensor, vp: Tensor | None):
+        velocity = obs.enemies[..., 4:6]
+        if self.dt and vp is not None:
+            velocity = velocity - vp[:, None, :]
         return self._topk(relative, velocity, obs.enemies[..., 2], obs.enemies_mask, obs.player_hit_r, self.ke)
 
-    def __call__(self, obs: RawObs, timer=None) -> dict[str, Tensor]:
-        out = super().__call__(obs, timer=timer)
+    def _enemy_features(self, obs: RawObs, pos: Tensor, vp: Tensor | None, timer=None):
         with maybe_phase(timer, "feat_enemies_motion"):
-            pos = obs.player_xy[:, None, :]
             pe = obs.enemies[..., 0:2] - pos
-            idx, sel, ed, et = self._enemy_topk(obs, pe)
-            enemies = torch.cat([
-                _gather(pe, idx) / 192.0, _gather(obs.enemies[..., 2:3], idx) / 32.0,
-                ed.unsqueeze(-1), et.unsqueeze(-1), _gather(obs.enemies[..., 3:4], idx),
-                _gather(obs.enemies[..., 4:6], idx) / 8.0,
-            ], dim=-1) * sel.unsqueeze(-1)
-            out["enemies"], out["enemies_mask"] = enemies, sel
-        return out
+            idx, sel, ed, et = self._enemy_topk(obs, pe, vp)
+            cols = [_gather(pe, idx) / 192.0, _gather(obs.enemies[..., 2:3], idx) / 32.0]
+            if self.dt:
+                cols.extend([ed.unsqueeze(-1), et.unsqueeze(-1)])
+            cols.extend([_gather(obs.enemies[..., 3:4], idx), _gather(obs.enemies[..., 4:6], idx) / 8.0])
+            enemies = torch.cat(cols, dim=-1) * sel.unsqueeze(-1)
+        return enemies, sel

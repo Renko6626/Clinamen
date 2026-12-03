@@ -57,13 +57,15 @@ class PhaseTimer:
         if self.cuda:
             torch.cuda.synchronize()
 
-    def start_iteration(self, iteration: int) -> None:
+    def start_iteration(self, iteration: int) -> PhaseTimer | None:
+        """Only pass a timer to rollout on sampled iterations, where counters are consumed."""
         self._sync = iteration % self.sync_every == 0
         self._acc = {}
         self._counts = {}
         if self._sync:
             self._synchronize()
         self._t0 = time.perf_counter()
+        return self if self._sync else None
 
     @contextlib.contextmanager
     def phase(self, name: str):

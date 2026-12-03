@@ -19,7 +19,7 @@ def test_decode_env_matches_rawobs(cfg):
     cards = discover(cfg["env"]["cards_dir"])
     images = compile_cards(cards)
     envw = EnvWrapper(cfg, images, [stg_rl.Start("example_ring", 0, 2)], torch.device("cpu"), seed=5,
-                      num_envs=3, mirror=False)
+                      num_envs=3, mirror=False, compact_bullets=False)
     obs = envw.reset()
     for _ in range(90):
         obs, _info = envw.step(torch.zeros(3, dtype=torch.int64))
@@ -72,7 +72,7 @@ def test_decode_lasers_matches_rawobs_and_renders():
     C = {name: k for k, name in enumerate(LASER_COLS)}
     images = compile_cards(discover(FIXTURES / "laser_cards"))
     envw = EnvWrapper(small_cfg(), images, [stg_rl.Start("example_laser", 0, 2)], torch.device("cpu"), seed=5,
-                      num_envs=3, mirror=False)
+                      num_envs=3, mirror=False, compact_bullets=False)
     envw.reset()
     for _ in range(140):
         obs, _info = envw.step(torch.zeros(3, dtype=torch.int64))

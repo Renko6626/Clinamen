@@ -20,7 +20,7 @@ from pathlib import Path
 import stg_rl
 import torch
 
-from . import console, plots
+from . import console
 from .actions import policy_table_version
 from .cards import EvalSpec, all_card_specs, card_manifest, compile_cards, configured_cards, load_splits, quick_eval_specs, train_starts, start_intent_mixes
 from .checkpoint import load_checkpoint, restore_rng, save_checkpoint
@@ -311,11 +311,11 @@ def train(cfg: dict, run_dir: Path, resume: dict | None = None, pack_result: boo
     try:
         obs = envw.reset()
         for update in range(start, total + 1):
-            timer.start_iteration(update)
+            active_timer = timer.start_iteration(update)
             t0 = time.perf_counter()
-            obs, container, next_value = ppo.rollout(envw, featurizer, reward_fn, tracker, timer, obs)
+            obs, container, next_value = ppo.rollout(envw, featurizer, reward_fn, tracker, active_timer, obs)
             with timer.phase("update"):
-                stats = ppo.train_step(container, next_value, update, lr_schedule_updates, timer=timer)
+                stats = ppo.train_step(container, next_value, update, lr_schedule_updates, timer=active_timer)
             if "world_steps" in container.keys():
                 steps_per_iter = int(container["world_steps"].sum().item())
             del container, next_value  # release this rollout before evaluation / the next rollout
@@ -421,6 +421,8 @@ def train(cfg: dict, run_dir: Path, resume: dict | None = None, pack_result: boo
     say(console.finish_line(update, env_steps, time.perf_counter() - t_start, best, stopped_early is not None))
     _update_env_json(run_dir, perf_summary=summarize(phase_rows, sampler.summary(), steps_per_iter),
                      stopped_early_at_update=stopped_early)
+    from . import plots
+
     plots.plot_runs({run_dir.name: read_jsonl(run_dir / "metrics.jsonl")}, run_dir / "plots")
     plots.plot_load(plots.load_perf(run_dir / "perf.jsonl"), run_dir / "plots")
     if pack_result:

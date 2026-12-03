@@ -5,6 +5,7 @@ from typing import Mapping
 
 import torch
 from torch import Tensor, nn
+from torch.nn import functional as F
 
 from ..registry import MODELS
 from .set_attn_v1 import SelfAttnBlock
@@ -22,6 +23,7 @@ class SetAttnV3(SetAttnV2):
             raise ValueError("model.joint_sa_layers 须≥0")
         super().__init__(cfg, spec)
         self.density_enabled = bool(m.get("density_enabled", True))
+        self.density_channels_last = bool(m.get("density_channels_last", True))
         if not self.density_enabled:
             self._spec.pop("density")
         d, heads = int(m["d"]), int(m["heads"])
@@ -55,15 +57,34 @@ class SetAttnV3(SetAttnV2):
             h = block(h, mask) * mask[..., None]
         return h, mask
 
-    def global_summary(self, feats: Mapping[str, Tensor], ctx: Tensor) -> Tensor:
+    def global_summary(self, feats: Mapping[str, Tensor], ctx: Tensor, *, update: bool = False) -> Tensor:
         if not self.density_enabled:
             hd = torch.zeros_like(ctx)
         elif self.density_fp32:
             with torch.autocast(feats["density"].device.type, enabled=False):
-                hd = self.dens_proj(self.density(feats["density"].float()))
+                x = feats["density"].float()
+                if self.density_channels_last and update:
+                    hd = self._density_channels_last(x)
+                else:
+                    hd = self.dens_proj(self.density(x))
         else:
             hd = self.dens_proj(self.density(feats["density"]))
         return hd
+
+    def _density_channels_last(self, x: Tensor) -> Tensor:
+        # Keep the existing NCHW parameter layout (including Adam state). Convert
+        # only convolution inputs/weights; the compiler can fuse ingress conversion.
+        x = x.contiguous(memory_format=torch.channels_last)
+        for i in (0, 2):
+            conv = self.density[i]
+            x = F.conv2d(x, conv.weight.contiguous(memory_format=torch.channels_last),
+                         conv.bias, conv.stride, conv.padding).relu()
+        n, c, h, w = x.shape
+        projection = self.dens_proj[0]
+        # Flatten the activation in its physical NHWC order; permute the much
+        # smaller linear weight rather than materializing an NCHW activation.
+        weight = projection.weight.reshape(-1, c, h, w).permute(0, 2, 3, 1).reshape(-1, c*h*w)
+        return F.linear(x.permute(0, 2, 3, 1).reshape(n, -1), weight, projection.bias).relu()
 
     def forward(self, feats: Mapping[str, Tensor]) -> tuple[Tensor, Tensor]:
         ctx = self.ctx(torch.cat([feats["player"], feats["cond"]], dim=-1))

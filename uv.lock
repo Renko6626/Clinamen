@@ -825,13 +825,13 @@ wheels = [
 
 [[package]]
 name = "stg-rl"
-version = "0.4.16"
-source = { path = "magnus/wheels/stg_rl-0.4.16-cp310-abi3-manylinux_2_34_x86_64.whl" }
+version = "0.4.17"
+source = { path = "magnus/wheels/stg_rl-0.4.17-cp310-abi3-manylinux_2_34_x86_64.whl" }
 dependencies = [
     { name = "numpy" },
 ]
 wheels = [
-    { filename = "stg_rl-0.4.16-cp310-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:767b075e041deead53cca88ef4c7a59d1e343e1987c7356763fa0866a36e4679" },
+    { filename = "stg_rl-0.4.17-cp310-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:bc41afe75354f75078ae55e4da6af0da8837fcbd6d2614b329521a51cbe20ce6" },
 ]
 
 [package.metadata]
@@ -881,7 +881,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "nvidia-ml-py" },
     { name = "psutil" },
-    { name = "stg-rl", path = "magnus/wheels/stg_rl-0.4.16-cp310-abi3-manylinux_2_34_x86_64.whl" },
+    { name = "stg-rl", path = "magnus/wheels/stg_rl-0.4.17-cp310-abi3-manylinux_2_34_x86_64.whl" },
     { name = "stgagent", git = "https://github.com/Renko6626/stg-agent-proto?rev=v0.1.0" },
     { name = "tensorboard" },
     { name = "tensordict", specifier = "==0.14.2" },

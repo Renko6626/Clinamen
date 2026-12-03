@@ -22,7 +22,7 @@ def track_active(tracker, prev, nxt, info, total, raw, active):
 
 
 def run_window(envw, obs, action, mode, *, gamma=1.0, timer=None, active=None,
-               on_step=None, before_step=None, max_ticks=None, compact=False):
+               on_step=None, before_step=None, max_ticks=None, compact=False, batch_ticks=False):
     """Return final observation, first terminal code per row and discounted interval reward.
 
     A callback sees every world tick, with a mask identifying rows that actually
@@ -30,6 +30,21 @@ def run_window(envw, obs, action, mode, *, gamma=1.0, timer=None, active=None,
     Opting into compact allows callbacks to receive TickObs on interior ticks.
     The returned observation is always full, including for frozen rows.
     """
+    # Only a trusted caller whose callback consumes the supplied snapshots
+    # (and does not read or mutate the live env) opts into deferred callbacks.
+    if (batch_ticks and compact and mode == "hold6" and active is None
+            and before_step is None and max_ticks is None
+            and getattr(envw, "supports_batched_hold6", False)):
+        done = torch.zeros_like(action, dtype=torch.int64)
+        reward = torch.zeros_like(action, dtype=torch.float32)
+        for phase, (nxt, info, mask) in enumerate(envw.batched_hold6(action, timer)):
+            if on_step is not None:
+                total = on_step(obs, nxt, info, mask)
+                reward = reward + gamma ** phase * torch.where(mask, total, 0)
+            done = torch.where(mask, info.done, done)
+            obs = nxt
+        return obs, done, reward
+
     ticks = actions.decision_frames(mode)
     if max_ticks is not None:
         ticks = min(ticks, max_ticks)

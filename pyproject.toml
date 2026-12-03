@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Clinamen trains and evaluates PPO policies for dynamic obstacle avoidance in stg-engine, based on LeanRL."
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "stg-rl==0.4.16",
+  "stg-rl==0.4.17",
   "stgagent @ git+https://github.com/Renko6626/stg-agent-proto@v0.1.0",
   "torch==2.14.0",
   "tensordict==0.14.2",
@@ -42,4 +42,4 @@ filterwarnings = [
 ]
 
 [tool.uv.sources]
-stg-rl = { path = "magnus/wheels/stg_rl-0.4.16-cp310-abi3-manylinux_2_34_x86_64.whl" }
+stg-rl = { path = "magnus/wheels/stg_rl-0.4.17-cp310-abi3-manylinux_2_34_x86_64.whl" }

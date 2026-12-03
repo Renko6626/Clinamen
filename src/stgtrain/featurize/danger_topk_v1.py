@@ -36,6 +36,7 @@ def _gather(x: Tensor, idx: Tensor) -> Tensor:
 @FEATURIZERS.register("danger_topk_v1")
 class DangerTopKV1:
     F_BULLET, F_ENEMY, F_PLAYER, F_COND = 7, 6, 3, 4
+    dt = True
 
     def __init__(self, cfg: dict):
         f = cfg["featurize"]
@@ -74,30 +75,42 @@ class DangerTopKV1:
         d_norm = kval.clamp(-self.d_max, self.d_max) / self.d_max
         return idx, sel, d_norm, _gather(t, idx) / self.horizon
 
+    def _rollout_velocity(self, obs: RawObs) -> Tensor | None:
+        return self.player_velocity(obs)
+
+    def _enemy_features(self, obs: RawObs, pos: Tensor, vp: Tensor | None, timer=None):
+        with maybe_phase(timer, "feat_enemies_static"):
+            pe = obs.enemies[..., 0:2] - pos
+            ve = (-vp)[:, None, :].expand_as(pe)
+            idx, sel, ed, et = self._topk(pe, ve, obs.enemies[..., 2], obs.enemies_mask,
+                                         obs.player_hit_r, self.ke)
+            enemies = torch.cat([
+                _gather(pe, idx) / 192.0, _gather(obs.enemies[..., 2:3], idx) / 32.0,
+                ed.unsqueeze(-1), et.unsqueeze(-1), _gather(obs.enemies[..., 3:4], idx),
+            ], dim=-1) * sel.unsqueeze(-1)
+        return enemies, sel
+
     def __call__(self, obs: RawObs, timer=None) -> dict[str, Tensor]:
         with maybe_phase(timer, "feat_common"):
             n = obs.player_xy.shape[0]
             dev = obs.player_xy.device
             pos = obs.player_xy[:, None, :]
-            vp = self.player_velocity(obs)
+            vp = self._rollout_velocity(obs)
 
         with maybe_phase(timer, "feat_bullets"):
             pb = obs.bullets[..., 0:2] - pos
-            vb = obs.bullets[..., 2:4] - vp[:, None, :]
+            vb = obs.bullets[..., 2:4]
+            if vp is not None:
+                vb = vb - vp[:, None, :]
             idx, bsel, bd, bt = self._topk(pb, vb, obs.bullets[..., 4], obs.bullets_mask, obs.player_hit_r, self.kb)
-            bullets = torch.cat([
+            cols = [
                 _gather(pb, idx) / 192.0, _gather(vb, idx) / 8.0, _gather(obs.bullets[..., 4:5], idx) / 8.0,
-                bd.unsqueeze(-1), bt.unsqueeze(-1),
-            ], dim=-1) * bsel.unsqueeze(-1)
+            ]
+            if self.dt:
+                cols.extend([bd.unsqueeze(-1), bt.unsqueeze(-1)])
+            bullets = torch.cat(cols, dim=-1) * bsel.unsqueeze(-1)
 
-        with maybe_phase(timer, "feat_enemies_static"):
-            pe = obs.enemies[..., 0:2] - pos
-            ve = (-vp)[:, None, :].expand_as(pe)
-            eidx, esel, ed, et = self._topk(pe, ve, obs.enemies[..., 2], obs.enemies_mask, obs.player_hit_r, self.ke)
-            enemies = torch.cat([
-                _gather(pe, eidx) / 192.0, _gather(obs.enemies[..., 2:3], eidx) / 32.0,
-                ed.unsqueeze(-1), et.unsqueeze(-1), _gather(obs.enemies[..., 3:4], eidx),
-            ], dim=-1) * esel.unsqueeze(-1)
+        enemies, esel = self._enemy_features(obs, pos, vp, timer)
 
         if not self.omit_density:
             with maybe_phase(timer, "feat_density"):

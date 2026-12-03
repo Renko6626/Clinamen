@@ -130,7 +130,7 @@ def record(cfg: dict, ppo, featurizer, image, card: str, rank: int, episodes: in
     """与 evaluate.run_group 同一组 VecEnv；按顺序记录指定 env 的第一局，每步记「当前状态 + 本步按键」。"""
     cfg = eval_cfg(cfg)
     envw = EnvWrapper(cfg, {card: image}, [stg_rl.Start(card, 0, rank)], device,
-                      seed=int(cfg["eval"]["seed"]), num_envs=episodes, mirror=False)
+                      seed=int(cfg["eval"]["seed"]), num_envs=episodes, mirror=False, compact_bullets=False)
     hold_r = float(cfg["reward"]["hold_radius"])
     eps = {i: Episode(card, rank, i, hold_r, envw.frame_skip) for i in indices}
     live = set(indices)

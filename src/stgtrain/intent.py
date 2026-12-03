@@ -85,17 +85,22 @@ class MixedIntent(LowerHalfUniform):
         self.mode = torch.zeros(int(num_envs), dtype=torch.int64, device=device)
         self._mode_pos = self.BLOCK
         self._mode_u_buf: Tensor | None = None
+        self._fixed_modes: Tensor | None = None
         super().__init__(cfg, num_envs, device, seed)
 
     def _sample_modes(self) -> Tensor:
-        # 逆 CDF 采样 + 分块预抽，替代每帧 float64 torch.multinomial 的高启动开销，分布严格一致。
         if self._mode_pos >= self.BLOCK or self._mode_u_buf is None:
-            self._mode_u_buf = torch.rand(self.BLOCK, self.n, generator=self.gen, device=self.device)
+            u = torch.rand(self.BLOCK, self.n, generator=self.gen, device=self.device)
+            # Per-card CDFs can change mid-block after reset; retain the original draws.
+            self._mode_u_buf = u
+            if self.env_cdf is None:
+                self._fixed_modes = (u >= self.cdf[0]).long() + (u >= self.cdf[1]).long()
             self._mode_pos = 0
-        u = self._mode_u_buf[self._mode_pos]
+        pos = self._mode_pos
         self._mode_pos += 1
         if self.env_cdf is None:
-            return (u >= self.cdf[0]).to(torch.int64) + (u >= self.cdf[1]).to(torch.int64)
+            return self._fixed_modes[pos]
+        u = self._mode_u_buf[pos]
         return (u >= self.env_cdf[:, 0]).to(torch.int64) + (u >= self.env_cdf[:, 1]).to(torch.int64)
 
     @property

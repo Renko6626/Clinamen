@@ -117,3 +117,45 @@ def test_gru_layer_norm_equations_and_default_compatibility():
     candidate = torch.tanh(ln(nx + reset * nh))
     torch.testing.assert_close(enabled._advance(enabled._input_gates(summary), state),
                                candidate + update * (state - candidate))
+
+
+@pytest.mark.parametrize("amp", [False, True])
+def test_model_perf_paths_preserve_sequence_and_gradients(amp):
+    """Default sequence kernels preserve the checkpoint ABI and reset semantics."""
+    reference, frames = recurrent_model(gru_layer_norm=True, density_fp32=True,
+                                        gru_grouped_ln=False, density_channels_last=False,
+                                        enemy_packed_kv=False)
+    fast, _ = recurrent_model(gru_layer_norm=True, density_fp32=True)
+    assert fast.gru_grouped_ln and fast.density_channels_last and fast.enemies.packed_kv
+    fast.load_state_dict(reference.state_dict(), strict=True)
+    assert [p.stride() for p in reference.parameters()] == [p.stride() for p in fast.parameters()]
+    starts = torch.tensor([[False, True], [True, False], [False, False]])
+    state = torch.randn(2, reference.hidden_size)
+    # Rollout logits and carry state must remain bitwise equal under either
+    # precision, independent of any sequence-only optimizer flags.
+    with torch.no_grad(), torch.autocast("cpu", dtype=torch.bfloat16, enabled=amp):
+        ref_state = fast_state = state
+        for t, start in enumerate(starts):
+            f = {k:v[t] for k,v in frames.items()}
+            ref_step = reference.forward_step(f, ref_state.masked_fill(start[:, None], 0))
+            fast_step = fast.forward_step(f, fast_state.masked_fill(start[:, None], 0))
+            torch.testing.assert_close(ref_step, fast_step, atol=0, rtol=0)
+            ref_state, fast_state = ref_step[2], fast_step[2]
+    results = []
+    for model in (reference, fast):
+        hidden = state.clone().requires_grad_()
+        with torch.autocast("cpu", dtype=torch.bfloat16, enabled=amp):
+            outputs = model.forward_sequence(frames, hidden, starts)
+        loss = outputs[0].float().square().sum() + outputs[1].float().sum() + outputs[2].square().sum()
+        loss.backward()
+        results.append((outputs, hidden.grad, {n: p.grad for n, p in model.named_parameters()}))
+    a, da, ga = results[0]
+    b, db, gb = results[1]
+    # FP32 strict elementwise; low precision may differ by last-bit rounding.
+    rtol, atol = (2e-2, 2e-3) if amp else (1e-4, 1e-5)
+    torch.testing.assert_close(a, b, rtol=rtol, atol=atol)
+    torch.testing.assert_close(da, db, rtol=rtol, atol=atol)
+    if not amp:
+        torch.testing.assert_close(ga, gb, rtol=rtol, atol=atol)
+    else:
+        assert all(torch.isfinite(gb[n]).all() for n in ga)

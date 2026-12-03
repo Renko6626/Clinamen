@@ -89,11 +89,60 @@ def test_decode_matches_raw_buffers():
     for i in range(8):
         r = rows[offs[i]:offs[i + 1]]
         k = len(r)
-        assert np.allclose(o.bullets[i, :k, 0].numpy(), fx_col(r, bo["x"][0]))
-        assert np.allclose(o.bullets[i, :k, 4].numpy(), fx_col(r, bo["radius"][0]))
-        assert o.bullets_mask[i, :k].numpy().tolist() == ((r[:, bo["flags"][0]] & 1) != 0).tolist()
+        if w._compact_bullets:
+            fields = r.view("<i4").reshape(k, 6)
+            assert np.allclose(o.bullets[i, :k].numpy(), fields[:, :5] / 65536)
+            assert o.bullets_mask[i, :k].numpy().tolist() == (fields[:, 5] != 0).tolist()
+        else:
+            assert np.allclose(o.bullets[i, :k, 0].numpy(), fx_col(r, bo["x"][0]))
+            assert np.allclose(o.bullets[i, :k, 4].numpy(), fx_col(r, bo["radius"][0]))
+            assert o.bullets_mask[i, :k].numpy().tolist() == ((r[:, bo["flags"][0]] & 1) != 0).tolist()
         assert not o.bullets_mask[i, k:].any()
     assert (o.enemies_mask.sum(1) >= 1).all(), "boss 本体可碰撞"
+
+
+@pytest.mark.skipif(getattr(stg_rl, "COMPACT_BULLET_STRIDE", None) != 24, reason="new engine required")
+@pytest.mark.parametrize("intent", ["mixed_v1", "boss_or_free_v1"])
+@pytest.mark.parametrize("device", [CPU, pytest.param(torch.device("cuda"), marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="CUDA required"))])
+def test_compact_bullets_match_legacy_observations_and_rewards(intent, device):
+    from dataclasses import fields
+    from stgtrain.reward import RewardFn
+
+    cfg = small_cfg(env={"mirror": True, "warmup_max": 0, "max_frames": 120},
+                    intent={"name": intent},
+                    featurize={"target_valid": True})
+    starts = [stg_rl.Start("example_ring", 0, 2)]
+    a = EnvWrapper(cfg, IMAGES, starts, device, seed=17, compact_bullets=False)
+    b = EnvWrapper(cfg, IMAGES, starts, device, seed=17)
+    assert a.buf["bullets"].shape[1] == stg_rl.STRIDES["bullets"]
+    assert b.buf["bullets"].shape[1] == 24
+    reward = RewardFn(cfg)
+
+    def compare(x, y):
+        for f in fields(x):
+            px, py = getattr(x, f.name), getattr(y, f.name)
+            assert px is None and py is None or torch.equal(px, py), f.name
+
+    oa, ob = a.reset(), b.reset()
+    compare(oa, ob)
+    gen = torch.Generator().manual_seed(2)
+    seen_bullets = seen_done = False
+    for _ in range(170):
+        actions = torch.randint(0, 18, (a.n,), generator=gen).to(device)
+        active = (torch.rand(a.n, generator=gen) > 0.2).to(device)
+        na, ia = a.step(actions, active=active)
+        nb, ib = b.step(actions, active=active)
+        compare(na, nb)
+        compare(ia, ib)
+        ra, pa = reward(oa, na, ia)
+        rb, pb = reward(ob, nb, ib)
+        assert torch.equal(ra, rb)
+        assert all(torch.equal(pa[k], pb[k]) for k in pa)
+        seen_bullets |= bool(na.bullets_mask.any())
+        seen_done |= bool(ia.done.any())
+        oa, ob = na, nb
+    assert seen_bullets and seen_done
 
 
 def test_mirror_flips_x_consistently():
@@ -253,8 +302,104 @@ def test_step_reports_h2d_subphases_and_counts():
     w.step(still(w.n), timer)
     row = timer.pop_iteration()
     assert H2D_SUBPHASES <= row.keys()
+    assert {"env_step_s", "env_step_d2h_s", "env_step_full_s", "h2d_bytes_mean"} <= row.keys()
+    assert row["env_step_s"] >= row["env_step_d2h_s"] + row["env_step_full_s"]
     assert {"bullet_rows_mean", "bullet_rows_max", "bullets_env_max_max", "enemies_max_mean", "enemies_max_max"} <= row.keys()
     assert row["enemies_max_max"] <= stg_rl.ENEMIES_CAP
+
+
+@pytest.mark.parametrize("device", [CPU, pytest.param(torch.device("cuda"), marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="CUDA required"))])
+@pytest.mark.parametrize("key,widths", [("enemies", (16, 64, 32, stg_rl.ENEMIES_CAP, 16)),
+                                        ("lasers", (8, 32, 16, stg_rl.LASERS_CAP, 8))])
+def test_sparse_entity_rows_preserve_live_bytes_and_decoded_observations(device, key, widths):
+    w = EnvWrapper(small_cfg(), IMAGES, [stg_rl.Start("example_ring", 0, 2)], device, seed=1)
+    w.reset()
+    if device.type == "cuda":
+        torch.cuda.current_stream(device).synchronize()
+    table, counts = w.buf[key], w.buf[f"{key}_count"]
+    for width in (*widths, 0):
+        # One env reaches the bucket width; all others have few live rows.
+        # Stale rows contain distinct synthetic bytes and must be masked out.
+        table.random_(0, 256)
+        counts.zero_()
+        if width:
+            counts[0] = width
+            counts[1] = 1
+        bucket = width or widths[0]
+        expected = table[:, :bucket].clone()
+        live = torch.arange(bucket)[None, :] < counts[:, None]
+        m = int(counts.sum())
+        # Exercise the same packing/materialization on CPU when CUDA is absent.
+        actual, nbytes, ncopies = w._copy_sparse_entity_rows(key, bucket, counts.numpy(), m)
+        if device.type == "cuda":
+            # Match step's blocking D2H before reusing the staging buffers.
+            torch.cuda.current_stream(device).synchronize()
+            actual, nbytes, ncopies = w._copy_entity_rows(key, bucket)
+        native_slots = (torch.arange(w.n)[:, None] * table.shape[1] + torch.arange(bucket))[live]
+        assert torch.equal(actual.slots.cpu(), native_slots)
+        assert torch.equal(actual.rows.cpu(), expected[live])
+        assert nbytes == m * (table.shape[-1] + 8)
+        assert ncopies == int(m > 0)
+        from stgtrain.perf import PhaseTimer
+        timer = PhaseTimer(1, device)
+        timer.start_iteration(1)
+        raw = w._copy_small(compact=False)
+        if w._small_slab is None:
+            small_bytes = sum(t.numel() * t.element_size() for t in raw.values())
+            small_copies = len(raw)
+        else:
+            small_bytes, small_copies = w._small_slab.full_end, 1
+        raw[key] = actual
+        w._record_copy(timer, raw, compact=False, entity_transfers={key: (nbytes, ncopies)})
+        profile = timer.pop_iteration()
+        assert profile["h2d_bytes_mean"] == small_bytes + nbytes
+        assert profile["h2d_copies_mean"] == small_copies + ncopies
+        count_dev = counts.to(device)
+        if key == "enemies":
+            dense_result = w._decode_enemies(expected.to(device), count_dev, width)
+            sparse_result = w._decode_enemies(actual, count_dev, width)
+        else:
+            dense_result = w._decode_lasers(expected.to(device), count_dev, width)
+            sparse_result = w._decode_lasers(actual, count_dev, width)
+        assert all(torch.equal(a, b) for a, b in zip(dense_result, sparse_result))
+        # Dense fallback copies unchanged rows directly rather than repacking.
+        counts.fill_(bucket)
+        dense, nbytes, ncopies = w._copy_entity_rows(key, bucket)
+        assert torch.equal(dense.cpu()[:, :bucket], expected)
+        assert nbytes == (table.numel() if device.type == "cuda" else expected.numel())
+        assert ncopies == 1
+
+
+def test_small_obs_slab_matches_native_independent_buffers():
+    from stgtrain.envwrap import _SmallObsSlab, _SMALL_KEYS
+
+    n, cap = 3, 256  # odd n exercises alignment padding after done
+    plain = stg_rl.alloc_buffers(n, cap, backend="torch", pin=False)
+    grouped = stg_rl.alloc_buffers(n, cap, backend="torch", pin=False)
+    slab = _SmallObsSlab(grouped, n, pin=False)
+    starts = [stg_rl.Start("example_ring", 0, 2)]
+    a = stg_rl.VecEnv(n, 1, IMAGES, starts, buffers=plain, bullets_cap=cap, seed=13)
+    b = stg_rl.VecEnv(n, 1, IMAGES, starts, buffers=grouped, bullets_cap=cap, seed=13)
+    a.reset()
+    b.reset()
+    near = torch.empty(n)
+    mask = torch.tensor([True, False, True])
+    for compact in (False, True, True, False):
+        if compact:
+            a.step_masked_summary(still(n), mask, near)
+            b.step_masked_summary(still(n), mask, slab.near_edge)
+        else:
+            a.step_masked(still(n), mask)
+            b.step_masked(still(n), mask)
+        # Model the transfer with one CPU clone, then reconstruct typed views.
+        host = slab.slab if compact else slab.slab[:slab.full_end]
+        copied = slab.views(host.clone(), compact=compact)
+        assert copied.keys() == set(_SMALL_KEYS) | ({"near_edge"} if compact else set())
+        for key in _SMALL_KEYS:
+            assert torch.equal(plain[key], copied[key]), key
+        if compact:
+            assert torch.equal(near, copied["near_edge"])
 
 
 def test_step_outputs_identical_with_and_without_timer():

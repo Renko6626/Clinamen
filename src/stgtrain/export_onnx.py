@@ -161,7 +161,7 @@ class DangerTopKV2Export(_ExportTopK, DangerTopKV2):
 
 
 class DangerTopKV3Export(_ExportTopK, DangerTopKV3):
-    """v3 的敌人行再走一遍 `_topk`（带相对速度），同样落在 mixin 重写的那一份上。"""
+    """v3 的敌人按相对速度选行，复用 mixin 的可导出 Top-K。"""
 
 
 class DangerTopKV4Export(_ExportTopK, DangerTopKV4):
@@ -178,7 +178,7 @@ class DangerTopKV6Export(DangerTopKV6):
     - `dt = true`：与 v2–v5 相同，走 `_ExportTopK` 那一份（按 d 选、`d ≤ d_max`）。
     - `dt = false`：按当前边缘距离选、不设上限。原版用 `masked_fill(inf)` + `isfinite(kval)` 判「这一行是真弹」；
       这里换成哨兵 1e30 + `kval < 1e29`。真实边缘距离在 1e4 以内，哨兵照样排在所有真弹之后，选出的 `idx`
-      与原版逐位相同；d / t 占位在 `__call__` 里连列删掉，不进图。
+      与原版逐位相同；此配置仅构造最终使用的列。
     """
 
     def _topk(self, p: Tensor, v: Tensor, radius: Tensor, mask: Tensor, hit_r: Tensor, k: int):
@@ -186,8 +186,7 @@ class DangerTopKV6Export(DangerTopKV6):
             return _ExportTopK._topk(self, p, v, radius, mask, hit_r, k)
         edge = p.norm(dim=-1) - radius - hit_r[:, None]
         kval, idx = torch.topk(torch.where(mask, edge, torch.full_like(edge, SENTINEL)), k, dim=1, largest=False)
-        zeros = torch.zeros_like(kval)
-        return idx, kval < SENTINEL * 0.1, zeros, zeros
+        return idx, kval < SENTINEL * 0.1, None, None
 
 
 class DangerTopKV7Export(DangerTopKV6Export, DangerTopKV7):
