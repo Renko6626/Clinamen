@@ -72,6 +72,6 @@ stagger01最终采用round3独立复审，旧final/frozen-manifest中的round2�
 
 ## 前两批验收
 
-第一批10张、第二批20张为原作底子上的激光变体；独立Luna审核与机器验收的最终汇总分别见[第一批](reports/acceptance-summary.json)和[第二批](reports/batch2-acceptance-summary.json)。独立审阅曾发现并修正时序、几何、字段与父卡继承问题；以汇总绑定的最终版本为准，不用早期作者自报或失效轮次替代。结果仍只代表已声明rank/seed和检查范围，不是全域可躲证明。
+第一批10张、第二批20张为原作底子上的激光变体；独立Luna审核与机器验收的最终汇总分别见[第一批](reports/laser/acceptance-summary.json)和[第二批](reports/laser/batch2-acceptance-summary.json)。独立审阅曾发现并修正时序、几何、字段与父卡继承问题；以汇总绑定的最终版本为准，不用早期作者自报或失效轮次替代。结果仍只代表已声明rank/seed和检查范围，不是全域可躲证明。
 
 新合成任务按[当前生产入口](../../transcribe/synthetic/README.md)和[通用独立审核约定](../../transcribe/contracts/review.md)执行，不恢复旧批次的hash冻结门或临时派发模板。

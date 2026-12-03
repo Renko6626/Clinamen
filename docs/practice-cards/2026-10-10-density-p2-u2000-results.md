@@ -63,7 +63,7 @@ CNN后500轮专项明显改善，瞄准卡在该seed从7.81%升到50.00%；无CN
 两臂各9份最终JSON（5952局）及4份阶段JSON（2304局），合计16512逐局记录，全部manifest completed=true。检查了：配置仅density_enabled不同、checkpoint/update/帧数与seed、SHA、rank/首局身份唯一、跨臂配对键及start/mode/motor一致、数值有限、逐局存活与汇总重算一致。所有检查通过；三eval seed属于同一个训练seed，不是三个独立训练重复，不据此宣称训练差异具有统计显著性。
 
 - 重算命令：`python runs/archive/2026-11-before-full-pretrain/density-p2-u2000-20261009/analyze.py`。
-- 可版本管理的[逐组汇总与来源SHA](reports/density-p2-u2000-summary.json)；原始JSON与checkpoint在`runs/job-<ID>/`，忽略入库。
+- 可版本管理的[逐组汇总与来源SHA](reports/model-comparison/density-p2-u2000-summary.json)；原始JSON与checkpoint在`runs/job-<ID>/`，忽略入库。
 - CNN结果包SHA256：`2cbc1a9f0c36a8d1bfaa0c9d8c02bf123515b9a22871546d43b8e08bba14d0f1`。
 - 无CNN结果包SHA256：`74e8aa78990b15b39287d736dea070f6ab14181a6bb3e69a2660a5d6ba7bc8d7`。
 - 自动取回最初失败：SDK Result含尾换行，监视脚本直接传给CLI导致InvalidURL。已复现根因，在运行脚本中对结果`.strip()`，重启监视器后两臂均downloaded complete=True，监视器正常退出；没有丢失产物，也未重跑训练。脚本属于runs运行产物，无生产训练代码修改。
@@ -82,4 +82,4 @@ CNN后500轮专项明显改善，瞄准卡在该seed从7.81%升到50.00%；无CN
 
 退化集中Lunatic及个别卡，高密度子集没有一致下降。额外真实前向显示空图CNN输出64维中37维非零，L2范数5.5535、最大值2.1184；消融同时去掉常量基准激活。因此不能把差值解释成远场子弹信息价值，也不能推出无CNN重训上限。单checkpoint/单eval seed、包含分布突变、CPU只与本轮CPU比较；两臂仍构密度图，用时差不是完整删分支的部署省算收益。
 
-[P1分组计数及来源](reports/density-ablation-p1-summary.json)，原始输出、冻结输入与逐局重算位于runs/archive/2026-11-before-full-pretrain/density-ablation-20261008/。P1与P2均为已完成结果，不授权新训练、部署或恢复旧Perceiver任务。
+[P1分组计数及来源](reports/model-comparison/density-ablation-p1-summary.json)，原始输出、冻结输入与逐局重算位于runs/archive/2026-11-before-full-pretrain/density-ablation-20261008/。P1与P2均为已完成结果，不授权新训练、部署或恢复旧Perceiver任务。

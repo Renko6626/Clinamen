@@ -1,6 +1,6 @@
 # 四组评测的共同弱项分析
 
-2026-11-17。使用639段四组、81792局已有记录及当前卡片脚本分析，没有新增评测或训练。将每组通过数≤8/32（≤25%）称为明显弱项，≥24/32（≥75%）称为较稳；另保留零通过和其他阈值检查。以下集合有重叠，不能相加。
+2026-11-17。使用639段四组、81792局已有记录及当前卡片脚本分析，没有新增评测或训练。将每组通过数≤8/32（≤25%）称为明显弱项，≥24/32（≥75%）称为较稳；另保留零通过和其他阈值检查。以下集合有重叠，不能相加。 2026-12-03 已清理当时生成的 GIF，引用画面的分析保留；逐局数据、轨迹与代表帧仍可查。
 
 ## 最重要的区别
 
@@ -70,7 +70,7 @@
 
 发现并修复TH16分类导入问题：旧subsets.json含all总计，原导入循环将110卡覆盖为all。现只导入wave/nonspell/spell，修正manifest和440份结果文件的分类字段，重新导出完整表格；独立确认四组overall字典逐项相等，81792条逐局结果及639个GIF未改变。修正后总分类为道中308、非符155、符卡176。未新增永久测试或重跑模型；已有完整analyze.py重新核验通过。
 
-[完整统计JSON](reports/2026-11-17-shared-weakness.json)；[68张共同弱卡CSV](../../runs/research/2026-11-16-full-card-comparison/weakness-analysis/common-weak.csv)；[52张闸敏感卡CSV](../../runs/research/2026-11-16-full-card-comparison/weakness-analysis/gate-rescue.csv)。完整特征表、脚本、阈值敏感性和原始计算保存在`runs/research/2026-11-16-full-card-comparison/weakness-analysis/`。
+[完整统计JSON](reports/model-comparison/2026-11-17-shared-weakness.json)；[68张共同弱卡CSV](../../runs/research/2026-11-16-full-card-comparison/weakness-analysis/common-weak.csv)；[52张闸敏感卡CSV](../../runs/research/2026-11-16-full-card-comparison/weakness-analysis/gate-rescue.csv)。完整特征表、脚本、阈值敏感性和原始计算保存在`runs/research/2026-11-16-full-card-comparison/weakness-analysis/`。
 
 ## 补充：有闸势场与模型的表现轮廓
 

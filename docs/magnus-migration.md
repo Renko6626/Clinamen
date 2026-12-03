@@ -92,7 +92,7 @@ PYTHONPATH=src <检查目录>/v062/bin/python -m pytest -q tests/test_ppo.py
 ### 当前版本与来源（2026-12-02）
 
 - 当前 **stg_rl 0.4.17／ENGINE_VER39** 从引擎本地 `1d826ee` 加本轮修改构建，`build_info().git_sha = 1d826ee-dirty`，内建表哈希 `7091aec34290ffd7`。本地和 Magnus 使用同一个 abi3 wheel。训练使用 24B 紧凑弹行，默认公共协议及回放素材仍使用 30B 行。分项计时 API 为 `step_masked_profiled`。[同轨验证与吞吐](perf-baseline.md#0417-同轨拆分与观测搬运2026-12-02)
-- **stg_rl 0.4.15／ENGINE_VER39** 提供 `step_masked_summary`，供 15 Hz 非决策帧使用。它推进世界并返回玩家、事件、终局和最近可碰撞弹的边缘距离。下一次完整观测会补齐冻结槽及局部重置后的实体表。该版 wheel 从已发布源码 `7a6075a`（tag `rl-v0.4.15`）以 `maturin build --release --locked --compatibility manylinux_2_34` 重建，`build_info().git_sha = 7a6075a`，内建表哈希 `7091aec34290ffd7`。替换前 `3794b2d-dirty` wheel 曾在本地栈和 Magnus 对应的旧 CPU 栈对拍，三张真实卡的 1002 次完整观测与 0.4.14 一致，4500 个最近边缘距离与对应 PyTorch CPU 计算逐位一致；新旧两版在本机 8 环境 × 300 步固定种子与动作下，19 项观测缓冲和起点索引逐字节一致。已提交的 15 Hz 双组训练使用各自输入包中的 0.4.14。[精简观测测速](perf-baseline.md#15-hz-中间帧精简观测)
+- **stg_rl 0.4.15／ENGINE_VER39** 提供 `step_masked_summary`，供 15 Hz 非决策帧使用。它推进世界并返回玩家、事件、终局和最近可碰撞弹的边缘距离。下一次完整观测会补齐冻结槽及局部重置后的实体表。该版 wheel 从已发布源码 `7a6075a`（tag `rl-v0.4.15`）以 `maturin build --release --locked --compatibility manylinux_2_34` 重建，`build_info().git_sha = 7a6075a`，内建表哈希 `7091aec34290ffd7`。替换前 `3794b2d-dirty` wheel 曾在本地栈和 Magnus 对应的旧 CPU 栈对拍，三张真实卡的 1002 次完整观测与 0.4.14 一致，4500 个最近边缘距离与对应 PyTorch CPU 计算逐位一致；新旧两版在本机 8 环境 × 300 步固定种子与动作下，19 项观测缓冲和起点索引逐字节一致。已提交的 15 Hz 双组训练使用各自输入包中的 0.4.14。[精简观测测速](archive/performance/multiframe-and-evaluation.md#15-hz-中间帧精简观测)
 - **stg_rl 0.4.14／ENGINE_VER39** 新增 `VecEnv.step_masked(actions, active)`：跳过不活动槽，保留其下一局 ready observation、帧和实体数据，不重复产生终局事件。构建标识为 `3794b2d-dirty`，内建表哈希为 `7091aec34290ffd7`，wheel 路径为 `magnus/wheels/stg_rl-0.4.14-cp310-abi3-manylinux_2_34_x86_64.whl`。本机对照 0.4.13 普通 `step`、0.4.14 普通 `step`、0.4.14 全 true mask：`th06_s1_w01`、`th18_s1_b2`、`th18_s5_b2` 三卡，Hard、6 环境、frame_skip=4、固定 seed/动作序列；随机起点与固定起点各 700 步，所有 18 项有效输出缓冲（含终局统计）和当前起点索引逐步相同，两种起点设置各产生 66 次超时终局。Python 3.11.15 的旧 CPU 栈（torch 2.5.1+cpu、tensordict 0.6.2、numpy 2.2.6）当时使用同一 0.4.14 wheel 完成对照。
 - **stg_rl 0.4.13／ENGINE_VER39** 提供评测槽重分配和停驻。已完成的槽可加载新的卡档和局内复制编号。构建标识为 `3794b2d-dirty`，内建表哈希为 `7091aec34290ffd7`。在三张真实卡、6 个环境、相同动作下，普通训练用起点采样和旧固定起点评测各跑 700 步，两个 wheel 的 18 项观测缓冲逐步对拍一致。
 - **0.4.12／ENGINE_VER39** 在原生 VecEnv 中支持按槽固定起点，随机种子按同起点的局内序号分配。wheel 从 3794b2d 的源码归档叠加评测相关改动构建，构建版本中的 Git SHA 为 `unknown`，内建表哈希为 `7091aec34290ffd7`。旧 CUDA 作业 19d8e0115e372968 使用提交时打包的 0.4.11。
@@ -104,7 +104,7 @@ PYTHONPATH=src <检查目录>/v062/bin/python -m pytest -q tests/test_ppo.py
 - 默认仍为 LEGACY／擦弹开启。0.4.5→0.4.6 的 ENGINE_VER32 修改了擦弹统计，旧版 graze 不能直接作同口径对照；该轮三卡回放其余缓冲一致。校验值只维护在 lock 和 `SHA256SUMS`，不在记忆另抄一份。
 - `stgagent` wheel 为 0.1.0，来自 `stg-agent-proto` 的 `v0.1.0`（`6b61fa052640377d640e5a7ecee9641b6ac3df96`）。
 
-早期接入的来源与检查分别见 [0.4.3](practice-cards/reports/stg-rl-043-adoption.json)、[0.4.4](practice-cards/reports/stg-rl-044-adoption.json)、[0.4.5](practice-cards/reports/stg-rl-045-adoption.json)；更早实验保留当时版本，不因升级改写其结果。
+早期接入的来源与检查分别见 [0.4.3](practice-cards/reports/performance/stg-rl-043-adoption.json)、[0.4.4](practice-cards/reports/performance/stg-rl-044-adoption.json)、[0.4.5](practice-cards/reports/performance/stg-rl-045-adoption.json)；更早实验保留当时版本，不因升级改写其结果。
 
 ## 续训与结果保留
 

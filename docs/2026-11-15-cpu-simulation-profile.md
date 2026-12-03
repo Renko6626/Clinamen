@@ -1,6 +1,6 @@
 # CPU模拟吞吐与内存实测
 
-2026-11-15，在本机双路Xeon Gold 6330上测量训练所用的`stg_rl 0.4.7 / ENGINE_VER 35`。本轮只运行模拟，没有启动训练或租机。原始三轮数据、机器信息与内存快照见[汇总JSON](practice-cards/reports/2026-11-15-cpu-simulation-profile.json)。
+2026-11-15，在本机双路Xeon Gold 6330上测量训练所用的`stg_rl 0.4.7 / ENGINE_VER 35`。本轮只运行模拟，没有启动训练或租机。原始三轮数据、机器信息与内存快照见[汇总JSON](practice-cards/reports/performance/2026-11-15-cpu-simulation-profile.json)。
 
 主要结果：约678颗直线弹的稳定场景中，一个CPU硬件线程批量推进64个环境，合计约5.95万环境帧/秒；单进程28个物理线程约69.2万；两个进程分别绑定两路CPU、各28线程，合计约133.6万。4096个原生环境实测约5.87GiB RSS，换成正式668训练起点卡池后约5.91GiB。以上均不含神经网络推理、PyTorch包装、PPO和渲染。
 

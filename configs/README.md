@@ -4,14 +4,14 @@
 
 | 用途 | 配置与使用条件 |
 | --- | --- |
-| `4096×20, λ=0.95` 大轮次 | [u4000 首段](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u4000.toml) · [u6000 续训](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u6000.toml)：2.0s BPTT 窗口 + 4096 环境 + `gae_lambda=0.95`、`mb=16`、`epochs=4`、`curriculum.interval=10`（32 CPU / `threads=30`；u4000 全池 83.72%，正续训至 u6000）。 |
+| `4096×20, λ=0.95` 大轮次 | [u4000 首段](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u4000.toml) · [u6000 续训](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam95-u6000.toml)：2.0s BPTT 窗口 + 4096 环境 + `gae_lambda=0.95`、`mb=16`、`epochs=4`、`curriculum.interval=10`（32 CPU / `threads=30`；u4000 全池 83.72%，u6000 已回收，末轮 84.35%）。 |
 | 2.0s BPTT 单变量对照（方案 A） | [hold6 targetvalid + LN + e2048-s20 u2000](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-e2048-s20-u2000.toml)：相对有效位 u2000 基线仅改 `num_envs=2048, num_steps=20`（保持同世界帧、同 minibatch 5,120 决策、`gae_lambda=0.95`、`lr_schedule_updates=4000`）。 |
 | 2.0s 窗口 + `gae_lambda=0.98` 对照 | [hold6 targetvalid + LN + s20-lam98 u2000](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam98-u2000.toml)：在有效位臂（`target_valid=true`, `readout_null=true`, `gru_layer_norm=true`, `quick_shift=0`）上将窗口扩大至 `4096×20`（2.0s）、`gae_lambda=0.98`、`num_minibatches=16`、`update_epochs=3`、`curriculum.interval=10`、`lr_schedule_updates=3000`（已完成，不续训）。 |
 | 目标有效位 + GRU LayerNorm | [u2000 消融](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-u2000.toml) · [u6000 续训](exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-u6000.toml)：显式第 5 维 `target_valid`、GRU 门内 LayerNorm、`readout_null=true`、`quick_shift=0`。 |
 | 1024 弹全局 GRU 对照 | [Global + GRU u4000](exp-killable-hard-global-gru128-hold6-q12-mixed-null-ln-quickshift-u4000.toml)，与下列 CNN 臂同时训练；用 32 个全局查询及两层融合替换密度 CNN。 |
 | Shift 快速反切与 GRU 归一化 | [hold6 mixed null + LN + quick_shift u4000](exp-killable-hard-gru128-hold6-q12-mixed-null-ln-quickshift-u4000.toml)，在 null-only 基线上合并测试 GRU LayerNorm、12 帧内反切奖励和新训练配比（free 60%、anchor 15%、follow 25%）。 |
 | 稀疏残弹跟点实验 | [hold6 mixed null-only u4000](exp-killable-hard-gru128-hold6-q12-mixed-null-u4000.toml)，在混合 B1 对照上单独启用 readout null key。[探针与评测口径](../docs/next-steps.md) |
-| 10 Hz 无点按激进降抖双臂（`hold6`） | [纯 free](exp-killable-hard-gru128-hold6-q12-free-u4000.toml) · [混合 B1](exp-killable-hard-gru128-hold6-q12-mixed-u4000.toml)：18 动作 6 帧保持（无点按）、旧运动闸、`quick_frames=12`、`key_press=-0.003`、`quick_change=-0.01`、24 CPU 配额（`threads=22`）、u4000。[研究计划](../docs/next-steps.md#正在进行10-hz-无点按-hold6--激进-quick_change-双臂-u4000-对照) |
+| 10 Hz 无点按激进降抖双臂（`hold6`） | [纯 free](exp-killable-hard-gru128-hold6-q12-free-u4000.toml) · [混合 B1](exp-killable-hard-gru128-hold6-q12-mixed-u4000.toml)：18 动作 6 帧保持（无点按）、旧运动闸、`quick_frames=12`、`key_press=-0.003`、`quick_change=-0.01`、24 CPU 配额（`threads=22`）、u4000。[双臂结果](../docs/experiments/mq4-hold6.md#10-hz-无点按hold6与激进快速换向u4000) |
 | 10 Hz `intent6` 混合意图试跑（B1） | [10 Hz intent6 混合意图 u4000](exp-killable-hard-gru128-intent6-mixed-u4000.toml)：已于 u2500 终止存档；`mixed_v1`（`free=0.60 / anchor=0.25 / follow=0.15`、`interval=[360,720]`）+ `reward.mask_free_position_terms = true`。 |
 | 新运动闸频率实验 | [15 Hz](exp-killable-hard-gru128-intent4.toml) 与 [10 Hz](exp-killable-hard-gru128-intent6.toml) 各从零按 u6000 安排学习率，同一 34 动作表、每环境每更新最多 60 世界帧。[参数与评测](../docs/next-steps.md#新运动闸的-15-hz-与-10-hz-实验) |
 | 标准火力 Hard 可击破训练 | 旧闸基线为 [15 Hz 可点按模板](exp-killable-hard-gru128-tap4.toml)，对照用 [15 Hz 仅保持](exp-killable-hard-gru128-hold4.toml)和[历史 60 Hz](exp-killable-hard-gru128.toml)。[训练与分档评测协议](../docs/next-steps.md#15-hz-保持与点按) |
@@ -67,7 +67,7 @@ bash run.sh configs/base.toml parallel-shot --shot-profile configs/shots/paralle
 
 ## 复现五作混合训练
 
-本地五作卡池引用 `runs/modern-drafts/data.toml`；上传时解引用复制到单一 cards 目录。686 份材料形成 668 个训练起点。现代 16 卡用作诊断，其中的 Hard 卡参与训练，须保留原留出划分。早期 CNN 模板自带当时的卡池。
+本地五作卡池引用 `runs/modern-drafts/data.toml`；上传时解引用复制到单一 cards 目录。历史提交包有 686 份启用材料、668 个训练起点。TH15 Extra 第四波停用后，本机旧版混合池为 685 张启用卡、667 个训练起点。现代 16 卡用作诊断，其中的 Hard 卡参与训练，须保留原留出划分。早期 CNN 模板自带当时的卡池。
 
 K128历史运行入口（现代诊断与旧留出分别保存；本轮已结束，命令仅供复现，不是续训授权）：
 

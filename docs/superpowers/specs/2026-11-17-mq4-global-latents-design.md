@@ -2,7 +2,7 @@
 
 日期：2026-11-17。
 
-这份设计记录 2026-11-17 的架构选择及当时待测的问题。最终使用 1024 逐弹输入、56 弹＋8 激光近场；正式训练、两组续训与 graph 8 导出均已完成。[实测与导出](../../experiments/mq-global.md) · [参数与资源核算](../../practice-cards/reports/2026-11-17-mq-global-resource-estimate.json)
+这份设计记录 2026-11-17 的架构选择及当时待测的问题。最终使用 1024 逐弹输入、56 弹＋8 激光近场；正式训练、两组续训与 graph 8 导出均已完成。[实测与导出](../../experiments/mq-global.md) · [参数与资源核算](../../practice-cards/reports/performance/2026-11-17-mq-global-resource-estimate.json)
 
 ## 目标与依据
 

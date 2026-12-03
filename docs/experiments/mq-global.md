@@ -1,6 +1,6 @@
 # 逐弹全局 MQ4 的成本与能力
 
-模型沿用自由躲弹任务，以 32 个全局查询读取最多 1024 颗普通弹的逐弹编码，与 4 个近场摘要融合，替换远场密度图和 CNN。最终近场为 56 弹＋8 激光；原 64 弹 MQ4 保留独立输入契约。[架构设计](../superpowers/specs/2026-11-17-mq4-global-latents-design.md) · [资源估算及参数分解](../practice-cards/reports/2026-11-17-mq-global-resource-estimate.json)
+模型沿用自由躲弹任务，以 32 个全局查询读取最多 1024 颗普通弹的逐弹编码，与 4 个近场摘要融合，替换远场密度图和 CNN。最终近场为 56 弹＋8 激光；原 64 弹 MQ4 保留独立输入契约。[架构设计](../superpowers/specs/2026-11-17-mq4-global-latents-design.md) · [资源估算及参数分解](../practice-cards/reports/performance/2026-11-17-mq-global-resource-estimate.json)
 
 ## 成本短测
 
@@ -8,12 +8,12 @@
 
 | 设备与条件 | 实测结果 |
 |---|---|
-| RTX 5090，初始实现 | minibatch 32768 时两档均 OOM。减到 8192 后，512 槽完成 30 更新、39,246 帧/s；1024 槽完成 1 更新，第二轮末尾估值 OOM。[初测](../practice-cards/reports/2026-11-17-mq-global-short.json) · [8192 对照](../practice-cards/reports/2026-11-17-mq-global-mb32-short.json) |
-| 48 GB Ada / PRO 5000，minibatch 8192 | 512 槽都完成 30 更新，分别为 28,663 / 28,139 帧/s；1024 槽分别在 19 / 28 更新停测，未出现 OOM。[Ada 原始测量](../practice-cards/reports/2026-11-17-mq-global-ada-short.json) · [PRO 5000 原始测量](../practice-cards/reports/2026-11-17-mq-global-pro5000-short.json) |
-| RTX 5090，1024 槽、minibatch 8192 | 释放旧缓存并启用 BF16 缓存后完成 30 更新、22,985 帧/s，NVML 峰值 24.292 GiB。叠加实验性 K/V 重排为 23,667 帧/s、21.917 GiB。默认采用前两项。单批参数梯度相对 L2 差在 FP32 为 1.41e−7，在 BF16 为 0.087；用户接受 BF16 舍入，临时 5% 筛查线不作为项目门槛。[缓存估算](../practice-cards/reports/2026-11-17-mq-global-cache-estimate.json) · [三组测量及数值对照](../practice-cards/reports/2026-11-17-mq-global-optimization-short.json) |
-| Magnus A100 PCIe 80 GB | 稠密全局读出约 14.6k 帧/s；使用跳块 FlexAttention、56 弹近场和逐弹前缀跳空块后达到 47,704 帧/s。正式作业用高速实验快照。[各项实测及原始 trace](../perf-baseline.md#逐弹全局-mq4-的-a100-算子与端到端吞吐) |
+| RTX 5090，初始实现 | minibatch 32768 时两档均 OOM。减到 8192 后，512 槽完成 30 更新、39,246 帧/s；1024 槽完成 1 更新，第二轮末尾估值 OOM。[初测](../practice-cards/reports/performance/2026-11-17-mq-global-short.json) · [8192 对照](../practice-cards/reports/performance/2026-11-17-mq-global-mb32-short.json) |
+| 48 GB Ada / PRO 5000，minibatch 8192 | 512 槽都完成 30 更新，分别为 28,663 / 28,139 帧/s；1024 槽分别在 19 / 28 更新停测，未出现 OOM。[Ada 原始测量](../practice-cards/reports/performance/2026-11-17-mq-global-ada-short.json) · [PRO 5000 原始测量](../practice-cards/reports/performance/2026-11-17-mq-global-pro5000-short.json) |
+| RTX 5090，1024 槽、minibatch 8192 | 释放旧缓存并启用 BF16 缓存后完成 30 更新、22,985 帧/s，NVML 峰值 24.292 GiB。叠加实验性 K/V 重排为 23,667 帧/s、21.917 GiB。默认采用前两项。单批参数梯度相对 L2 差在 FP32 为 1.41e−7，在 BF16 为 0.087；用户接受 BF16 舍入，临时 5% 筛查线不作为项目门槛。[缓存估算](../practice-cards/reports/performance/2026-11-17-mq-global-cache-estimate.json) · [三组测量及数值对照](../practice-cards/reports/performance/2026-11-17-mq-global-optimization-short.json) |
+| Magnus A100 PCIe 80 GB | 稠密全局读出约 14.6k 帧/s；使用跳块 FlexAttention、56 弹近场和逐弹前缀跳空块后达到 47,704 帧/s。正式作业用高速实验快照。[各项实测及原始 trace](../archive/performance/multiframe-and-evaluation.md#逐弹全局-mq4-的-a100-算子与端到端吞吐) |
 
-租机阶段的 16384 方案没有执行。11 月 21 日核验最后一台租机及磁盘已删除；后续的 A100 数据来自本机 Magnus。[资源收尾记录](../practice-cards/reports/2026-11-18-5090-consolidation.json)
+租机阶段的 16384 方案没有执行。11 月 21 日核验最后一台租机及磁盘已删除；后续的 A100 数据来自本机 Magnus。[资源收尾记录](../practice-cards/reports/performance/2026-11-18-5090-consolidation.json)
 
 ## 从零训练与续训
 

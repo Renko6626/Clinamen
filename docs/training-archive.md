@@ -1,20 +1,21 @@
 # 实验产物与历史路径索引
 
-最后核对：2026-11-29。训练结论见[实验记录](experiments.md)、[性能记录](perf-baseline.md)及各专题。本页只定位仍保留的产物，不作为待执行队列。
+最后核对：2026-12-03。训练结论见[实验记录](experiments.md)、[性能记录](perf-baseline.md)及各专题。本页只定位仍保留的产物，不作为待执行队列。
 
 ## 标准火力 Hard 可击破训练
 
-60 Hz 从零训练与续训的两段 B2 均为 Success。末轮权重、best.pt 和末轮评测均已核对本地快照与最终归档。每 500 次更新的评测 JSON 可在对应 eval 目录读取。[协议与结果](experiments/mq4.md#标准火力-hard-可击破训练)
+60 Hz 从零训练与续训的两段 B2 均为 Success。末轮权重、best.pt 和末轮评测均已核对本地快照与最终归档。每 500 次更新的评测 JSON 可在对应 eval 目录读取。[协议与结果](experiments/mq4-gru.md#标准火力-hard-可击破训练)
 
 | 模型或用途 | 本机产物 |
 |---|---|
+| 4096×20 有效位 CNN u6000，作业 `b3e7abfb9179194c` | [末轮权重](../runs/research/hold6-targetvalid-ln-s20-lam95-u6000/mixed-job/received/b3e7abfb9179194c/latest/checkpoints/u6000.pt) · [结果包](../runs/research/hold6-targetvalid-ln-s20-lam95-u6000/mixed-job/result.tar.gz) · [分档与跟点评测](experiments/mq4-hold6.md#409620-续训至-u6000) |
 | 有效位 CNN u6000，作业 `34622aeea39485ad` | [末轮及最佳权重](../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/checkpoints/u6000.pt) · [全池评测](../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/eval/) · [最终归档](../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/result.tar.gz) · [实战复评](../runs/research/hold6-targetvalid-ln-noquickshift-u6000/u6000__lower_half_uniform_v1.json) · [TH06NC x64 可玩包（图 12）](../dist/th06nc-ai-hold6-targetvalid-ln-u6000.zip) |
 | CNN 合并臂 u4000（null、GRU LayerNorm、quick_shift、新配比），作业 `5d17799274cd22d1` | [权重（同时为 best）](../runs/research/hold6-null-ln-quickshift/mixed-job/received/5d17799274cd22d1/latest/checkpoints/u4000.pt) · [八轮全池评测](../runs/research/hold6-null-ln-quickshift/mixed-job/received/5d17799274cd22d1/latest/eval/) · [最终归档](../runs/research/hold6-null-ln-quickshift/mixed-job/result.tar.gz) · [目标与按键复评](../runs/research/hold6-null-ln-quickshift/) |
 | 10 Hz 无点按 `hold6` q12 混合 B1 续训 u6000（继承 `b337aeebafa5c0ee`），作业 `0efd9b54628d03f9` | [best(u5500).pt](../runs/research/hold6-q12-u6000/mixed-job/received/0efd9b54628d03f9/latest/checkpoints/best.pt) · [u6000.pt](../runs/research/hold6-q12-u6000/mixed-job/received/0efd9b54628d03f9/latest/checkpoints/u6000.pt) · [十二轮评测](../runs/research/hold6-q12-u6000/mixed-job/received/0efd9b54628d03f9/latest/eval/) · [最终归档](../runs/research/hold6-q12-u6000/mixed-job/result.tar.gz) · [目标指引评测](../runs/research/hold6-q12-u6000/follow-eval/) · [TH06NC x64 包（图 11）](../dist/th06nc-ai-hold6-mixed-u6000.zip) |
 | 10 Hz 无点按 `hold6` q12 混合 B1 u4000，作业 `b337aeebafa5c0ee` | [u4000.pt](../runs/research/hold6-q12-u4000/mixed-job/received/b337aeebafa5c0ee/latest/checkpoints/u4000.pt) · [八轮评测](../runs/research/hold6-q12-u4000/mixed-job/received/b337aeebafa5c0ee/latest/eval/) · [最终归档](../runs/research/hold6-q12-u4000/mixed-job/result.tar.gz) · [六卡诊断](../runs/research/hold6-q12-u4000/smoothness-6cards.json) · [TH06NC x64 包（图 11）](../dist/th06nc-ai-hold6-mixed-u4000.zip) |
 | 10 Hz 无点按 `hold6` q12 纯 free u4000，作业 `09fde21a8f799605` | [u4000.pt](../runs/research/hold6-q12-u4000/free-job/received/09fde21a8f799605/latest/checkpoints/u4000.pt) · [八轮评测](../runs/research/hold6-q12-u4000/free-job/received/09fde21a8f799605/latest/eval/) · [最终归档](../runs/research/hold6-q12-u4000/free-job/result.tar.gz) |
 | 10 Hz `intent6` 混合 B1 试跑（u2500 终止），作业 `71a9c810a1f172ef` | [u2500.pt](../runs/research/mixed-intent6-u4000/intent6-mixed-job/received/71a9c810a1f172ef/latest/checkpoints/u2500.pt) · [中期评测](../runs/research/mixed-intent6-u4000/intent6-mixed-job/received/71a9c810a1f172ef/latest/eval/) |
-| 15 Hz 可点按 u4000，后续训练参考 | [末轮权重](../runs/research/15hz-first/tap4-job/received/6caf1144bbae0e48/latest/checkpoints/u4000.pt) · [配置及八轮评测](../runs/research/15hz-first/tap4-job/received/6caf1144bbae0e48/latest/) · [分档与点按统计](experiments/mq4.md#u4000-全池结果) |
+| 15 Hz 可点按 u4000，后续训练参考 | [末轮权重](../runs/research/15hz-first/tap4-job/received/6caf1144bbae0e48/latest/checkpoints/u4000.pt) · [配置及八轮评测](../runs/research/15hz-first/tap4-job/received/6caf1144bbae0e48/latest/) · [分档与点按统计](experiments/mq4-gru.md#u4000-全池结果) |
 | 15 Hz 仅保持 u4000，同频对照 | [末轮权重](../runs/research/15hz-first/hold4-job/received/c5496e4ae1cbf5fb/latest/checkpoints/u4000.pt) · [配置及八轮评测](../runs/research/15hz-first/hold4-job/received/c5496e4ae1cbf5fb/latest/) |
 | 60 Hz 可击破 u4000，从零训练，作业 `8dfd22b3b234289e` | [u4000.pt](../runs/magnus-recovery/received/8dfd22b3b234289e/latest/checkpoints/u4000.pt) · [快照](../runs/magnus-recovery/received/8dfd22b3b234289e/latest/) · [最终归档](../runs/magnus-recovery/jobs/8dfd22b3b234289e/results.tar.gz) |
 | 可击破 u6000，继承上行 u4000，作业 `a269dc167ceb7228` | [u6000.pt](../runs/magnus-killable-u6000/received/a269dc167ceb7228/latest/checkpoints/u6000.pt) · [十二轮评测](../runs/magnus-killable-u6000/received/a269dc167ceb7228/latest/eval/) · [最终归档](../runs/magnus-killable-u6000/jobs/a269dc167ceb7228/results.tar.gz) |
@@ -40,7 +41,7 @@
 | 无位置任务MQ4 | [runs/mq4-free-experiment-20261117/](../runs/mq4-free-experiment-20261117/)；[u4000 最终权重](../runs/mq4-free-resume-shaanxi-20261117/results/mq4-free-experiment-20261117/runs/20261116-233328-mq4-free-zero/checkpoints/u4000.pt) |
 | MQ4自机token | [runs/mq4-player-experiment-20261116/results/](../runs/mq4-player-experiment-20261116/results/) |
 | MQ4被终止的续训 | [runs/mq4-resume-shaanxi-20261116/results/](../runs/mq4-resume-shaanxi-20261116/results/)，latest u5250、best u4000 |
-| 全639段四组评测与639个GIF | [runs/research/2026-11-16-full-card-comparison/](../runs/research/2026-11-16-full-card-comparison/)，含CSV/JSON、GIF索引及weakness-analysis/ |
+| 全 639 段四组评测 | [逐局 CSV、汇总 JSON 与操作轨迹](../runs/research/2026-11-16-full-card-comparison/README.md)；回放索引记录当时的文件名与校验结果。 |
 | MQ4与旧K64同CPU比较 | [runs/mq4-u4000-compare-20261115/](../runs/mq4-u4000-compare-20261115/) |
 | MQ4混合训练／TH16-only | [runs/mq4-experiment-20261115/](../runs/mq4-experiment-20261115/)；[runs/th16-mq4-probe-20261115/](../runs/th16-mq4-probe-20261115/) |
 | K128及同量对照 | [runs/k128-experiment-20261115/](../runs/k128-experiment-20261115/)；[runs/k64-k128-u2000-compare-20261115/](../runs/k64-k128-u2000-compare-20261115/) |
@@ -48,7 +49,7 @@
 | 临时训练数据 | [runs/modern-drafts/](../runs/modern-drafts/)及其相对链接目标，不能随清理删除 |
 | 性能短测 | [runs/vast-profile-20261113/](../runs/vast-profile-20261113/)；[runs/sa2-short-20261114/](../runs/sa2-short-20261114/)；[runs/token-profile-20261115/](../runs/token-profile-20261115/)；[runs/cpu-architecture-bench-20261114/](../runs/cpu-architecture-bench-20261114/) |
 
-版本化聚合结果位于docs/practice-cards/reports/；机器JSON、CSV和图像保留。逐局日志、checkpoint、原始回放和结果包位于被忽略的runs，不随本轮文档清理删除。
+2026-12-03 清理了 `runs/` 下 813 个 GIF。五作比较的 639 份操作轨迹、逐局 CSV/JSON、渲染元数据和旧验收脚本均保留。复验使用当时的 stg_rl 0.4.7（ENGINE_VER 35）和[提交包内的卡](../runs/full-pretrain-20261113/payload/cards/)。先用 [render.py](../runs/research/2026-11-16-full-card-comparison/render.py) 按卡 ID 从轨迹重新渲染全部 639 个 GIF，再运行 [analyze.py](../runs/research/2026-11-16-full-card-comparison/analyze.py)。版本化的聚合结果见[专题证据](practice-cards/README.md)。
 
 ## TH06 与 P2 参考权重
 

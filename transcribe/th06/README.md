@@ -35,7 +35,7 @@ src/stgtranscribe/        工具：thecl 解析 / 结构摘要 / 切分校验 / 
 带参 xform 从 ENGINE_VER28 起支持，单值 STEP 扩展从29起支持，模板体 rand 从30起支持；
 引擎源码、release harness 和 Python wheel 是三个需分别核对的状态，升级方法见
 [wheel 同步说明](../../docs/magnus-migration.md#项目自有-wheel)，本次来源与验证见
-[`stg-rl-045-adoption.json`](../../docs/practice-cards/reports/stg-rl-045-adoption.json)与[大表接入记录](../th18/bullet-types.md)。
+[`stg-rl-045-adoption.json`](../../docs/practice-cards/reports/performance/stg-rl-045-adoption.json)与[大表接入记录](../th18/bullet-types.md)。
 
 运行期变换参数优先按 mapping §5 转成 `NAME(args)`，在原 `bullet_effects` 配置点保存值，保留随机取样位置与共享范围。
 模板体 rand 按原求值标记选择绑定、每弹出生或操作进入时抽样；配置随机仍保持共享，STEP/等待中不重抽。

@@ -24,12 +24,12 @@ TH18仅另外使用其原生 `01-boss-interrupts-and-spellcard.md`和`02-item-dr
 
 | 用途 | 原生或我方证据 |
 |---|---|
-| 原生VM时间门、call、特殊系统码 | [TH16解释循环](/data/sunyunbo/www/renkolab/engine/ecl/th16/04-ecl-vm-interpreter.md:48)、[41与18/19/20](/data/sunyunbo/www/renkolab/engine/ecl/th16/04-ecl-vm-interpreter.md:156) |
-| 原生变量与abs/rel/共享槽 | [变量字段图](/data/sunyunbo/www/renkolab/engine/ecl/th16/01-ecl-context-and-variables.md:33) |
-| 原生创建与继承参数块 | [创建证据](/data/sunyunbo/www/renkolab/engine/ecl/th16/05-fire-interface.md:68)；TH16函数0x423050 |
+| 原生VM时间门、call、特殊系统码 | [TH16解释循环，原记录第 48 行](../../../../renkolab/engine/ecl/th16/04-ecl-vm-interpreter.md)、[41与18/19/20，原记录第 156 行](../../../../renkolab/engine/ecl/th16/04-ecl-vm-interpreter.md) |
+| 原生变量与abs/rel/共享槽 | [变量字段图，原记录第 33 行](../../../../renkolab/engine/ecl/th16/01-ecl-context-and-variables.md) |
+| 原生创建与继承参数块 | [创建证据，原记录第 68 行](../../../../renkolab/engine/ecl/th16/05-fire-interface.md)；TH16函数0x423050 |
 | 本轮反编译核对 | functions.jsonl中0x472030、0x41dcb0、0x474430、0x4744e0、0x473bc0、0x471db0；每个JSON记录给对应JSONL行号 |
-| 我方调度、调用和异步取消 | [vm.rs](/data/sunyunbo/www/stg-engine/crates/stg-core/src/ecl/vm.rs:179)、[取消域](/data/sunyunbo/www/stg-engine/crates/stg-core/src/ecl/vm.rs:433)、[任务帧相位](/data/sunyunbo/www/stg-engine/crates/stg-core/src/ecl/vm.rs:546) |
-| 我方共享槽和创建清零 | [enemy_vars.rs](/data/sunyunbo/www/stg-engine/crates/stg-core/src/world/enemy_vars.rs:26)、[新敌初始化](/data/sunyunbo/www/stg-engine/crates/stg-core/src/ecl/syscall/enemy.rs:263) |
+| 我方调度、调用和异步取消 | [vm.rs，原记录第 179 行](../../../../stg-engine/crates/stg-core/src/ecl/vm.rs)、[取消域，原记录第 433 行](../../../../stg-engine/crates/stg-core/src/ecl/vm.rs)、[任务帧相位，原记录第 546 行](../../../../stg-engine/crates/stg-core/src/ecl/vm.rs) |
+| 我方共享槽和创建清零 | [enemy_vars.rs，原记录第 26 行](../../../../stg-engine/crates/stg-core/src/world/enemy_vars.rs)、[新敌初始化，原记录第 263 行](../../../../stg-engine/crates/stg-core/src/ecl/syscall/enemy.rs) |
 | 社区版本继承资料 | [TH16指令页](https://priw8.github.io/#b=modding/&p=ins&table=16)、[变量页](https://priw8.github.io/#b=modding/&p=vars)；本轮本地解析清单仅作社区来源，不替代原生case |
 
 ## 关键机制对照

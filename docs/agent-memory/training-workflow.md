@@ -1,6 +1,6 @@
 # 训练启动概况
 
-最后核对 2026-11-28（当前主力训练在 Magnus B2，使用可重排恢复入口）。
+最后核对 2026-12-03（当前主力训练在 Magnus B2，使用可重排恢复入口）。
 
 此页保留可复用操作；具体方案、预算及运行结果见[下一步](../next-steps.md)和[实验记录](../experiments.md)。旧实例号、价格、余额与停止记录不作为当前事实。
 
@@ -24,7 +24,7 @@ bash run.sh --resume runs/<运行目录>
 - 开跑前查 CPU cgroup `cpu.max`/`cpu.stat`、亲和性和 GPU；`nproc` 与逐核占用可能来自宿主机。线程数按当前配额和实测选，不照抄历史核数。
 - `--resume` 恢复权重、Adam、RNG、全局计数及课程统计，游戏环境和局内 GRU 状态重建；扩大总更新终点会重算 LR，不等价无缝续训。
 - 后台启动须核对真实 Python 进程、日志和 CPU/GPU 占用；监控同时处理完成与提前退出。
-- **云端租机归档（2026-11-18 已收尾）**：Vast.ai 租机阶段已结束（[删除记录](../practice-cards/reports/2026-11-18-5090-consolidation.json)），不自动租机或恢复旧守候。若将来用户再次授权启用，凭据在被 Git 忽略的 `.env`（`0600`）与独立工具 `/data/sunyunbo/.local/bin/vastai`，切勿将凭据或含令牌响应写入日志。
+- **云端租机归档（2026-11-18 已收尾）**：Vast.ai 租机阶段已结束（[删除记录](../practice-cards/reports/performance/2026-11-18-5090-consolidation.json)），不自动租机或恢复旧守候。若将来用户再次授权启用，凭据在被 Git 忽略的 `.env`（`0600`）与独立工具 `/data/sunyunbo/.local/bin/vastai`，切勿将凭据或含令牌响应写入日志。
 
 ## 临时现代作卡池
 
