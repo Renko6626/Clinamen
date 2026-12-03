@@ -101,7 +101,7 @@
 
 ### CNN 合并臂 u4000
 
-2026-11-29 回收 Magnus B2 作业 `5d17799274cd22d1`。从零训练 980,883,084 个世界帧，u4000 为全池最佳。最终归档内末轮、best、latest 权重及八份评测 JSON 已与接收快照核对。相对于同种子 null-only u4000，本臂同时修改 GRU 门内 LayerNorm、快速 Shift 反切奖励及意图采样（free/anchor/follow 为 60%/15%/25%）。[权重与八轮评测](../../runs/research/hold6-null-ln-quickshift/mixed-job/received/5d17799274cd22d1/latest/) · [最终归档](../../runs/research/hold6-null-ln-quickshift/mixed-job/result.tar.gz)
+2026-11-29 回收 Magnus B2 作业 `5d17799274cd22d1`。从零训练 980,883,084 个世界帧，u4000 为全池最佳。最终归档内末轮、best、latest 权重及八份评测 JSON 已与接收快照核对。相对于同种子 null-only u4000，本臂同时修改 GRU 门内 LayerNorm、快速 Shift 反切奖励及意图采样（free/anchor/follow 为 60%/15%/25%）。[权重与八轮评测](../../runs/research/hold6-null-ln-quickshift/mixed-job/received/5d17799274cd22d1/latest/)
 
 | 更新 | 通过 / 8816 | 实际 Shift 次/秒 |
 |---|---:|---:|
@@ -130,7 +130,7 @@
 
 ### CNN 关闭 quick_shift 的单变量消融
 
-同 seed 1，从零到 u4000。复用上一节 CNN 合并臂输入包，只把 `quick_shift` 从 −0.01 设为 0，保留 GRU 门内 LayerNorm、60/15/25 意图配比、死亡率课程和普通 Shift 切换成本。作业 `043236db70f1def1` 已完成。[配置](../../configs/exp-killable-hard-gru128-hold6-q12-mixed-null-ln-noquickshift-u4000.toml) · [权重、训练日志与八轮评测](../../runs/research/hold6-null-ln-noquickshift/mixed-job/received/043236db70f1def1/latest/) · [最终归档](../../runs/research/hold6-null-ln-noquickshift/mixed-job/result.tar.gz)
+同 seed 1，从零到 u4000。复用上一节 CNN 合并臂输入包，只把 `quick_shift` 从 −0.01 设为 0，保留 GRU 门内 LayerNorm、60/15/25 意图配比、死亡率课程和普通 Shift 切换成本。作业 `043236db70f1def1` 已完成。[配置](../../configs/exp-killable-hard-gru128-hold6-q12-mixed-null-ln-noquickshift-u4000.toml) · [权重、训练日志与八轮评测](../../runs/research/hold6-null-ln-noquickshift/mixed-job/received/043236db70f1def1/latest/)
 
 | u4000 指标 | 开 quick_shift | 关 quick_shift |
 |---|---:|---:|
@@ -153,7 +153,7 @@
 
 ### 目标有效位 CNN 从 u2000 续训至 u6000
 
-作业 `34622aeea39485ad` 已完成并回收。沿用 GRU 门内 LayerNorm、`quick_shift=0` 和 60/15/25 意图配比。从 `d3814777f4c36ed6` 的 u2000 恢复权重、Adam 与课程统计，到 u6000 共 1,471,536,057 个世界帧。归档内末轮、latest、best 及 12 份评测 JSON 与已回收快照逐份一致；best 对应 u6000。[权重](../../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/checkpoints/u6000.pt) · [全池评测](../../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/eval/6000.json) · [最终归档](../../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/result.tar.gz)
+作业 `34622aeea39485ad` 已完成并回收。沿用 GRU 门内 LayerNorm、`quick_shift=0` 和 60/15/25 意图配比。从 `d3814777f4c36ed6` 的 u2000 恢复权重、Adam 与课程统计，到 u6000 共 1,471,536,057 个世界帧。归档内末轮、latest、best 及 12 份评测 JSON 与已回收快照逐份一致；best 对应 u6000。[权重](../../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/checkpoints/u6000.pt) · [全池评测](../../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/eval/6000.json) · [最终快照](../../runs/research/hold6-targetvalid-ln-noquickshift-u6000/mixed-job/received/34622aeea39485ad/latest/)
 
 | 同协议指标 | u2000 | u6000 |
 |---|---:|---:|
@@ -169,7 +169,7 @@
 
 ### 2.0 秒窗口 + 放宽 GAE 衰减（`4096×20`, `gae_lambda=0.98`）u2000 对照
 
-2026-11-30 完成并回收 Magnus B2 作业 `04c72a4994a99f07`（1× A100 / 24 CPU / 48G RAM，`env.threads = 22`）。在有效位 CNN 基线（`target_valid=true`, `readout_null=true`, `gru_layer_norm=true`, `quick_shift=0`, seed 1）上从零训练至 u2000（980,796,951 世界帧，耗时 2h29m，稳态吞吐 128.2k 帧/秒，峰值预留显存 5.36 GiB）。将窗口由 `4096×10`（1.0 s）扩至 `4096×20`（2.0 s），同步调整 `gae_lambda = 0.98`（10 Hz 每决策步 `0.98^6 = 0.886`）、`num_minibatches = 16`（单 mb 保持 5,120 决策）、`update_epochs = 3`（每更新 48 次 Adam 步）、`curriculum.interval = 10` 及 `lr_schedule_updates = 3000`。[配置](../../configs/exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam98-u2000.toml) · [权重与八轮评测](../../runs/research/hold6-targetvalid-ln-s20-lam98-u2000/mixed-job/received/04c72a4994a99f07/latest/) · [最终归档](../../runs/research/hold6-targetvalid-ln-s20-lam98-u2000/mixed-job/result.tar.gz)
+2026-11-30 完成并回收 Magnus B2 作业 `04c72a4994a99f07`（1× A100 / 24 CPU / 48G RAM，`env.threads = 22`）。在有效位 CNN 基线（`target_valid=true`, `readout_null=true`, `gru_layer_norm=true`, `quick_shift=0`, seed 1）上从零训练至 u2000（980,796,951 世界帧，耗时 2h29m，稳态吞吐 128.2k 帧/秒，峰值预留显存 5.36 GiB）。将窗口由 `4096×10`（1.0 s）扩至 `4096×20`（2.0 s），同步调整 `gae_lambda = 0.98`（10 Hz 每决策步 `0.98^6 = 0.886`）、`num_minibatches = 16`（单 mb 保持 5,120 决策）、`update_epochs = 3`（每更新 48 次 Adam 步）、`curriculum.interval = 10` 及 `lr_schedule_updates = 3000`。[配置](../../configs/exp-killable-hard-gru128-hold6-q12-mixed-null-targetvalid-ln-noquickshift-s20-lam98-u2000.toml) · [权重与八轮评测](../../runs/research/hold6-targetvalid-ln-s20-lam98-u2000/mixed-job/received/04c72a4994a99f07/latest/)
 
 | 模拟世界帧 | 新臂 (`s20-lam98`) | 全池 /8816 | Hard /3824 | Lunatic /3824 | Extra /1168 | 基线 (`s10-lam95`) | 基线全池 /8816 | 差值 |
 |---:|---|---:|---:|---:|---:|---|---:|---:|

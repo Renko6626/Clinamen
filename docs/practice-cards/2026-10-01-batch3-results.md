@@ -66,7 +66,7 @@ held-out按布局预划分，制作和审查与训练布局分开。开发验收
 | laser_sp_sweep_03 | train | FINITE_SAMPLE_QUALIFIED | PASS | 7/8 | sweep-train-review.md |
 | laser_sp_sweep_04 | held-out | FINITE_SAMPLE_QUALIFIED | PASS | 8/8 | heldout-review.md |
 
-stagger01最终采用round3独立复审，旧final/frozen-manifest中的round2已被替代；其余按final-current-manifest与验收汇总核对。corridor02的动态证据另来自cell控制器，仅rank0/1成功；不能只看上表18f控制器成功数决定收卡。3张NOT_PROVEN仍禁用，不能将失败认定为无解。
+[最终证据索引](reports/batch3/current-evidence-index.json)逐卡指向机器和玩家报告。stagger01 采用 round3 独立复审，sweep03 采用 final-docfix，其余 18 张采用 final。corridor02的动态证据另来自cell控制器，仅rank0/1成功；不能只看上表18f控制器成功数决定收卡。3张NOT_PROVEN仍禁用，不能将失败认定为无解。
 
 机器工具、18f真实玩家检查器和补充cell控制器原先均由非作者独立审阅；历史工具审查只覆盖当时实现与样本，不证明全随机域可解，也不保证训练收益。held-out开发接触范围及静止幸存样本的限制仍按上文保留。
 
