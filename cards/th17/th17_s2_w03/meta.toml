@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 第 3 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，道中 MainSub02/MainSub02b 闭包；入口见任务单"
+source_ref = "st02.ecl.txt:853-874, 972-1056, 425-431, 750-756, 58-104"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1600
+original_time_limit = 1480
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源局部时钟约620帧；120帧开场缓冲只加一次。原时限为按源段估计，非原生计时。差异见 report.md"

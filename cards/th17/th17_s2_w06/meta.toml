@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 第 6 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 道中，MainSub04：提前击破 MBoss 后的四轮奖励编队，72 只 HP300 Phantom01c"
+source_ref = "st02.ecl.txt:1111-1137,1448-1467,1469-1507；Boss 槽门 0x4211ce；MBoss 槽释放见 st02mbs.ecl.txt:185-243"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2120
+original_time_limit = 2000
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程 1008 帧（4×18×14）+ 120 帧开场缓冲；独立卡按 MBoss 已离场，72 只全额创建；源/卡帧关系与已接受差异见 report.md"

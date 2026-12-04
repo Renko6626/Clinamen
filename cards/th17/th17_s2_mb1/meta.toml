@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 中Boss 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 中Boss 非符（MBoss/MBoss1），普通流程 E/N/H/L"
+source_ref = "st02.ecl.txt:1751-1757; st02mbs.ecl.txt:6-218"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2280
+original_time_limit = 2160
+tags = ["aimed", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲计入目标时限；源攻击时钟 2160 帧从缓冲后开始。源四处反弹先预测四个事件时刻，逐次武装 1 面或角撞同帧双面（同帧角撞仍算 1 个事件），首次折返后改为源 r。"

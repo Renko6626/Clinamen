@@ -6,7 +6,7 @@
 
 ## 作品参考与后续分面
 
-新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路；二面以后尚未切段或逐卡实射。
+新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路；二面已完成逐卡实射与独审，三面及以后尚待切分。
 
 | 面 | 写审时优先检查 |
 |---|---|
@@ -38,3 +38,7 @@
 **一面 15 段中已收录 14 段**。w01–w10、mb1、b1–b3 已通过双模式实射与独立审核，均已升为 verified。mb1 的非阻塞移动与原有等待并行，E/N/H/L 组周期分别为 280/240/120/120 帧。[正式卡库](../../cards/th17) · [mb1 返工独审](../work/th17/th17_s1_mb1/review/verdict.json)
 
 **搁置 th17_s1_b4**。末符要求活动弹在越界当帧读取持续变化的反弹底墙，固定边界无法表达。流水线已在派发及收卡入口拦截该 ID。工作包与未收稿保留在本机。[b4 作者结论](../work/th17/th17_s1_b4/report.md) · [本地任务清单](../work/th17/tasks.json)
+
+## 二面收录
+
+二面共 16 张，均已通过实射和独立审核并升为 verified：道中 `w01–w10`、中 Boss 非符 `mb1`、关底 `b1–b5`。末符保留 Boss3 的过场。中 Boss 主扇在 E/N/H/L 的组周期为 220/220/190/160 帧。道中按敌 ID 补队见 [w04 实射](../work/th17/stage02/th17_s2_w04/validate.json)，三张实际放大的关底卡为 b1、b2、b4，见 [SIZE 语义](effects.md)及[二面任务包](../work/th17/stage02/tasks.json)。

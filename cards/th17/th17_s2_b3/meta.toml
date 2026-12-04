@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 关底第二非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，关底第二非符 Boss2"
+source_ref = "st02bs.ecl.txt:176-259,261-299"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["wall", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 1800 帧；源显示 16200、下一线 2200，普通可削 14000。四发反弹与首反弹后改速按报告用 bounce_arm 拆分；入口/帧关系与已接受差异见 report.md"

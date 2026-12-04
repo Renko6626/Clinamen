@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 关底第二符 溺符「三途の淪溺」"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，关底第二符 BossCard2（练习直达）"
+source_ref = "st02bs.ecl.txt:6-51 (Boss 入口/HP), 484-541, 543-578, 580-624"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["aimed", "random", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲+2400源时限；源显示HP2200×7=15400到零；30/19型成对使用同一1→2 SIZE曲线，各自基础半径12/8.5；源/卡帧关系与差异见 report.md"

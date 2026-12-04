@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 第 4 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 道中，MainSub03（含 GirlD01/GirlD01_at、MainSub03a/b 与 Phantom01d/Phantom01d_at）"
+source_ref = "st02.ecl.txt:1058-1079,602-675,1081-1121,1509-1578"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1700
+original_time_limit = 1580
+tags = ["ring", "spiral", "aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生 HP 中断或超时；1580 为源调度、真实敌自然退场与尾弹的练习预算估计，非原生计时。120 帧开场缓冲只加一次，真实敌不附加练习无敌。480 帧轮询按持存句柄判死并补队。差异见 report.md"

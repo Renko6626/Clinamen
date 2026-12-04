@@ -1,0 +1,14 @@
+verified = true
+title = "TH17 Stage 2 道中 第 9 波（GirlD02 中心 + 双侧 Phantom01c）"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，st02.ecl MainSub07 与并行 MainSub07b 普通编队"
+source_ref = "st02.ecl.txt:1232-1247,1249-1261,677-700,702-748,1448-1467,1469-1507"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1670
+original_time_limit = 1550
+tags = ["ring", "split", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+force_enemy_invulnerable_by_default = false
+notes = "源无原生超时；700=MainSub07 排程，1550 为覆盖主敌退场、同波幻影与反复子发射尾弹的本地练习预算，不计作原生时钟。120帧缓冲只加一次；源/卡帧换算与已接受差异见 report.md"

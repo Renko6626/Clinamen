@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 2 道中 第 5 波（左右妖精编队）"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 道中；MainSub02c1/MainSub02c2 左右对称 GirlA01 编队"
+source_ref = "st02.ecl.txt:1028-1056,750-756,425-431,58-104; 编队调用 st02.ecl.txt:869-871"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1280
+original_time_limit = 1160
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "独立练习从两侧编队调用起算；120 帧缓冲只加一次，TIME_LIMIT=1280（1160 段预算+缓冲）。源无本段 HP 中断/超时，原时限为估计预算。左右各 5 对 HP200 妖精，每 20 帧一只，30 帧水平移动后 120 帧二次入转向；E 档概率发弹、N/H/L 按源次数/速度/间隔。y 每只独立按 signed_random 抽取；源创建的最后一项掉落参数 1 按已批准动物灵省略取 drop_table=0；ANM/精灵表现未映射。"

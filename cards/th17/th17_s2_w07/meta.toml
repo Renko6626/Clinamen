@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 中Boss后奖励编队"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 道中；中Boss提前击破后的奖励编队 MainSub05（st02.ecl.txt:1139-1144）及 GirlC02/Phantom02b"
+source_ref = "st02.ecl.txt:1139-1144,562-600,1651-1702"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 开场缓冲一次；父敌 t>300 第二段 moveVelTime 角度为 +pi/2(向下)，子敌椭圆轴取 moveVel 前的 ABS 角 0；F 门按完整奖励编队固定创建，源/卡帧关系见 report.md"

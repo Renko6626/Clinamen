@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 第 1 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 道中第 1 波；MainSub00/MainSub00b 双编队（st02.ecl.txt:932-961）及 Phantom01 闭包（1334-1394）"
+source_ref = "st02.ecl.txt:932-961,1334-1394"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1520
+original_time_limit = 1400
+tags = ["aimed", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生超时，1400 为练习预算估计；120 帧缓冲在段内；左右各 5 只 HP500 Phantom01 于 t=0/40/80/120/160 同步创建，动物灵与掉落省略；源/卡帧关系见 report.md"

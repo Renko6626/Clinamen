@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 关底第二符 鬼符「デーモンシージ」/「ハングリーデーモンシージ」"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，关底 BossCard3（练习直达；源 st02bs.ecl.txt:342-381,626-746）"
+source_ref = "st02bs.ecl.txt:342-381 (Boss3 入口/过渡), 626-746 (BossCard3/_at); 不可达 748-787（BossCard3_at2/at2b）未转写"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2680
+original_time_limit = 2400
+tags = ["random", "wall", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "TIME_LIMIT=2680 = 120练习缓冲 + 160 Boss3过渡 + 源2400符卡窗口；显示HP3000×7=21000；源BOUNCE a=4/mask=L|R|U 的首次触边改速与四次反弹按静态墙配方逐弹预解（bounded division），发射前一帧起短任务、源发射帧读本体位置发弹；动画/掉落/动物灵省略。源/卡帧关系与差异见 report.md"

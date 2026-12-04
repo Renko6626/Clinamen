@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 第8波"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，道中奖励编队 MainSub06（提前击破中 Boss 后的完整编队）"
+source_ref = "st02.ecl.txt:1146-1172 (MainSub06), 1202-1230 (c1/c2), 58-72,74-104 (GirlA01/at), 750-756,425-431 (Red/Blue A01)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1220
+original_time_limit = 1100
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲计入1220，源/卡帧差120；完整44只HP200奖励编队，F/MF镜像仅作用于该实体自身运动；E仅1/3概率实发、N一发、H三发、L最多100次由出界回收自然截断；已批准省略动物灵，源/卡差异见 report.md"

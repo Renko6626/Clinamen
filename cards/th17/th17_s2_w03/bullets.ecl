@@ -1,0 +1,25 @@
+// TH17 v1.00b logical shape bases; pass the source color separately.
+const TH17_PELLET: int = 352;
+const TH17_BALL: int = 416;
+const TH17_BALL2: int = 432;
+const TH17_RING_BALL: int = 448;
+const TH17_RING_BALL2: int = 464;
+const TH17_RICE: int = 480;
+const TH17_KUNAI: int = 496;
+const TH17_SHARD: int = 512;
+const TH17_ARROWHEAD: int = 544;
+const TH17_INVERT_RICE: int = 592;
+const TH17_STAR_R: int = 608;
+const TH17_BIG_BALL: int = 640;
+const TH17_BIG_BALL2: int = 656;
+const TH17_OVAL: int = 672;
+const TH17_DAGGER: int = 688;
+const TH17_BIG_STAR_R: int = 720;
+const TH17_FIREBALL_RED: int = 752;
+const TH17_FIREBALL_PURPLE: int = 768;
+const TH17_FIREBALL_BLUE: int = 784;
+const TH17_FIREBALL_YELLOW: int = 800;
+const TH17_ARROW: int = 848;
+const TH17_GLOW_BALL: int = 880;
+const TH17_DROPLET: int = 896;
+const TH17_STAR_L: int = 944;

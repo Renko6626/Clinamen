@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 道中 第 2 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，道中 MainSub01；具体入口见任务单"
+source_ref = "st02.ecl.txt:963-970, 486-560, 1580-1649"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1520
+original_time_limit = 1400
+tags = ["random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧开场缓冲只加一次；源/卡帧换算与已接受差异见 report.md"

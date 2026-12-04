@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 2 道中 第 10 波（GirlB01 四组 34 只）"
+source = "th17"
+origin = "TH17 v1.00b Stage 2 MainSub08 + GirlB01/GirlB01_at"
+source_ref = "st02.ecl.txt:1263-1299,296-313,315-362,876-891,1751-1762"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1350
+original_time_limit = 1230
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲仅一次）。源排程 100+4×8×30=1060，MainLatter wait(170) 后清场，故原作 1230；TIME_LIMIT=1230+120。34 只 HP300 无源 setInvuln；尾敌仅掉落参数 33 不同，掉落省略。动物灵/掉落/anm 省略。差异见 report.md"

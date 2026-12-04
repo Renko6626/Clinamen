@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 关底 首段非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，关底 Boss1；入口 st02bs.ecl.txt:53-81"
+source_ref = "st02bs.ecl.txt:53-81 (deps Boss1_at:83-127, Boss1_at2:129-148, Boss1_at2b:150-174); 入口状态 st02bs.ecl.txt:6-51"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["aimed", "random", "mixed", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲+1800源中断窗口；等效可削HP 14000到零（源 lifeSet16200、首槽阈值2200）。普通弹四次反弹以逐弹动态首次折返 tick 改速并重武装；type33/19 成对实弹 SIZE 1→2 与 VELTIME 3→0.8。源/卡帧关系与已接受差异见 report.md"

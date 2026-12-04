@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 2 关底第一符 石符「ストーンベイビー」"
+source = "th17"
+origin = "TH17 v1.00b Stage 2，关底第一符 BossCard1（练习直达，源 st02bs.ecl.txt:383-482）"
+source_ref = "st02bs.ecl.txt:383-482"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["aimed", "ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入1920；源1800帧从缓冲后起算，首对在源t90。两颗同源普通弹（type33/19）每轮各B发；VELTIME 60后 SIZE160按 size_over(1,3,160) 各自放大。源/卡帧关系与差异见 report.md。"
