@@ -90,12 +90,12 @@ ANIM进入时保留 `position -= 4 * velocity`；出生阶段的减速、无判�
 | ACCEL | 组合 | 效果进入取固定方向，`set_gravity(r*cos(q), r*sin(q))`；到期清两轴 | 普通非零向量、无冲突子集；零向量时原作保留角/标量的特殊分支另核 |
 | WAIT | 直接/组合 | ENGINE_VER34的`wait(a)`；旧版可用`@a add_speed(0fx)` | 只停游标，运动及已有持续效果继续 |
 | DELAY | 部分/近似 | 出生前可 `wait` 后 `fire`；中途停弹可暂存速度再置 0 | 中途置 0 仍有判定，不能冒充原作 DELAY 的运动/判定门 |
-| SETSPRITE | 部分 | `set_sprite(shape,color)` | 目标只换sprite，保留出生时旧radius；源会重读新type默认半径，ANM interrupt亦未复现 |
+| SETSPRITE | 几何支持 | `set_sprite_scaled(shape,color)` | ENGINE_VER40 刷新基础半径并保留倍率；旧 `set_sprite` 只换外观。ANM interrupt 仍单独处理 |
 | SAVE | 组合 | 弹任务局部变量保存位置、角、速 | 必须每弹独立；目标无独立 SAVE xform 操作 |
 | MOVE | 源语义已核；通用目标配方待补 | 见下文的进入、持续与结束规则 | 相对基点在效果进入时取值；到期恢复进入时保存的speed，不能只做位置补间 |
 | STEP | 组合/未全核 | 弹任务按下述递推降速，在段界设角和恢复目标速 | 通用情况不能直接替成 `step_angle` 或 `step_speed`；已验证单段特例见下文，d 未核，c 各分支分别实现 |
 | VELTIME | 部分组合/近似 | 进入保存 `delta=(r-old_speed)/a` 与方向，笛卡尔加速 | 原作标量 speed 独立增加，不从向量模长回填；后续读 speed 时需另存逻辑标量 |
-| SIZE / HITBOX | 不支持通用动态几何 | 固定圆形可选择已有近似半径的目标弹型 | 无每弹动态半径/缩放写口；换图与改变致死范围分开记录 |
+| SIZE / HITBOX | 支持线性 SIZE | `size_over(from,to,frames,0)` | ENGINE_VER40 以显式起终倍率缩放基础半径。非线性 SIZE 和独立 HITBOX 写入仍须单列 |
 | DELETE | 部分/近似 | xform `set_life(1)` | 目标到清理相位才回收，该帧仍积分、碰撞/擦弹；不等价于源立即进入取消态，cancel script/掉落亦未复现 |
 | BOUNCE | 部分组合 | `bounce_arm`，重新编码墙 mask | 原作 U/D/L/R=1/2/4/8，目标 L/R/U/D=1/2/4/8；次数/自定义尺寸另核 |
 | GOTO / LOOP | 部分组合 | ENGINE_VER34的标签、`goto label;`、`loop(label,n)` | 同tick续取指；源为逐弹共享GOTO计数，目标每条loop独立计数且n是总执行次数，不能直接照搬b |
@@ -212,7 +212,7 @@ sub main() {
 
 ANGLE_ACCEL 与 ACCEL 可在原作同时 active，原作 handler 的固定先后顺序会决定最后写入的速度。目标 `set_gravity` 开笛卡尔模式并清极坐标模式，不能把两组 setter 相邻写下就声称保留原作并行；要在一个弹任务中按原作顺序组合本帧更新。
 
-WAIT 只停 EX 游标。DELAY 还有普通运动及碰撞门，已有 handler 仍可能推进。目标可延后调用 `fire`，但这期间连实体和显示都没有；“速度置零再等”仍会杀伤玩家，不能用来替代途中 DELAY。SIZE/HITBOX 缺动态几何写口时如实保留限制，不以换图掩盖判定差异。
+WAIT 只停 EX 游标。DELAY 还有普通运动及碰撞门，已有 handler 仍可能推进。目标可延后调用 `fire`，但这期间连实体和显示都没有；“速度置零再等”仍会杀伤玩家，不能用来替代途中 DELAY。线性 SIZE 见上表；独立 HITBOX 的限制仍须记录。
 
 ## EX配置的其他入口
 

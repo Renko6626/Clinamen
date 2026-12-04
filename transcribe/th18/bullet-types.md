@@ -87,4 +87,4 @@ sub main() {
 
 ### 换型和动态几何的边界
 
-原作SETSPRITE会重新读新type默认半径；当前目标xform `set_sprite` / `set_shape` / `set_color`仍只换外观，保留出生半径。基础表不提供通用动态半径/缩放setter。HITBOX/SIZE与换型刷新仍按实际攻击单列，不能把基础表完成当作全部EX几何已等价。
+原作SETSPRITE会重新读新type默认半径；当前目标xform `set_sprite` / `set_shape` / `set_color`仍只换外观，保留出生半径。ENGINE_VER40 可用 `set_sprite_scaled` 显式刷新基础半径并保留倍率，线性 SIZE 用 `size_over`。独立 HITBOX 的处置见[效果配方](ex-effects.md)。

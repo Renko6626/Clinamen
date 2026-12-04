@@ -46,6 +46,7 @@ class Bullet:
     y: float
     deg: float
     sprite: int
+    scale: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -119,8 +120,9 @@ def parse_at(text: str) -> Snapshot:
             p = lines[i].split()
             if kind == "敌" and len(p) == 5 and p[0].isdigit():
                 enemies.append(Enemy(float(p[1]), float(p[2]), int(p[4])))
-            elif kind == "弹" and len(p) == 7 and p[0].isdigit():
-                bullets.append(Bullet(float(p[1]), float(p[2]), float(p[4]), int(p[6])))
+            elif kind == "弹" and len(p) in (7, 8) and p[0].isdigit():
+                scale = float(p[7]) if len(p) == 8 else 1.0
+                bullets.append(Bullet(float(p[1]), float(p[2]), float(p[4]), int(p[6]), scale))
             elif kind == "激光" and len(p) == 14 and p[0].isdigit():
                 warn, _, fade = (int(v) for v in p[12].split("/"))
                 lasers.append(Laser(float(p[1]), float(p[2]), float(p[4]), float(p[5]), float(p[6]),
@@ -312,8 +314,25 @@ class Renderer:
             im.paste(self.player, (round(px - self.player.width / 2), round(py - self.player.height / 2)), self.player)
         im = draw_lasers(im, snap.lasers)
         for b in snap.bullets:
+            if b.scale <= 0:
+                continue
             spr = self.sprite(b.sprite, b.deg)
-            im.paste(spr, (round(b.x + HALF_W - spr.width / 2), round(b.y + HEADER_H - spr.height / 2)), spr)
+            cx, cy = b.x + HALF_W, b.y + HEADER_H
+            if b.scale == 1:
+                im.paste(spr, (round(cx - spr.width / 2), round(cy - spr.height / 2)), spr)
+                continue
+            # Sample only the visible rectangle, even for very large legal scales.
+            left = cx - spr.width * b.scale / 2
+            top = cy - spr.height * b.scale / 2
+            x0, y0 = max(0, math.floor(left)), max(0, math.floor(top))
+            x1 = min(im.width, math.ceil(cx + spr.width * b.scale / 2))
+            y1 = min(im.height, math.ceil(cy + spr.height * b.scale / 2))
+            if x0 < x1 and y0 < y1:
+                inv = 1 / b.scale
+                tile = spr.transform((x1 - x0, y1 - y0), Image.Transform.AFFINE,
+                                     (inv, 0, (x0 - left) * inv, 0, inv, (y0 - top) * inv),
+                                     resample=Image.Resampling.BILINEAR)
+                im.paste(tile, (x0, y0), tile)
         return im
 
 

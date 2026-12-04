@@ -191,3 +191,18 @@ def test_preview_discovers_source_folders_and_reads_catalog_titles(tmp_path, mon
     out = tmp_path / 'preview'
     (out / card.name).mkdir(parents=True)
     assert '一面非符' in preview.write_index(out).read_text()
+
+
+def test_snapshot_scale_controls_drawn_extent(monkeypatch):
+    scaled = preview.parse_at(AT_TEXT.replace("7.480      86", "7.480      86 3.0")).bullets[0]
+    legacy = preview.parse_at(AT_TEXT).bullets[0]
+    assert (legacy.scale, scaled.scale) == (1, 3)
+    renderer = object.__new__(preview.Renderer)
+    renderer.player = None
+    tile = Image.new("RGBA", (4, 4), "white")
+    monkeypatch.setattr(renderer, "sprite", lambda *_: tile)
+    for bullet, width in ((legacy, 4), (scaled, 12)):
+        canvas = renderer.draw(preview.Snapshot(1, [], [bullet]), "")
+        line = canvas.crop((0, round(bullet.y) + preview.HEADER_H,
+                            canvas.width, round(bullet.y) + preview.HEADER_H + 1))
+        assert sum(n for n, color in line.getcolors(line.width) if color == (255, 255, 255)) == width
