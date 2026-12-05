@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 关底第一符 水符「水配りの試練」"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，关底第一符 BossCard1（练习直达，源 st03bs.ecl.txt:480-537,539-636）"
+source_ref = "st03bs.ecl.txt:480-537,539-636"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2220
+original_time_limit = 2100
+tags = ["aimed", "ring", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入2220；源2100帧从缓冲后起算，首轮在源t90。独立段只保留练习开场保护（120+生成/任务启动2帧偏移）；Boss()剧情入口的setInvuln(120)在正常流程中早已耗尽，不重复叠加。每大组25轮，每轮color8+color13两组，Lunatic第三组color6无尾等待、与下轮第一组同tick。源/卡帧关系与差异见 report.md。"

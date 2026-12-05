@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 1 波 Phantom01 左右编队"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，MainFront → MainSub00 / MainSub00b；入口见任务单"
+source_ref = "st03.ecl.txt:938-965,1289-1364"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1280
+original_time_limit = 1160
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲；左右两路同层 spawn、同帧派生保持 00/00b 同步；源/卡帧关系与已接受差异见 report.md"

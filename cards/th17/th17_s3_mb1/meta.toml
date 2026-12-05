@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 中Boss 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 中Boss 非符（MBoss/MBoss1/MBoss1_at/MBoss1_at2），普通流程 E/N/H/L"
+source_ref = "st03.ecl.txt:1622-1629; st03mbs.ecl.txt:6-158"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2280
+original_time_limit = 2160
+tags = ["random", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲计入目标时限；源攻击时钟 2160 帧从缓冲后开始。首发源 t120；红/蓝扇各 90 帧后异步 at2 与 moveRand 和 wait120 重叠，组周期 300 帧。"

@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 3 道中 第 14 波（GirlD02 末波补怪）"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 MainSub09 + GirlD02/GirlD02_at"
+source_ref = "st03.ecl.txt:1227-1246,678-701,703-752"
+ranks = [0, 3]
+marks = [0]
+time_limit = 880
+original_time_limit = 760
+tags = ["ring", "split", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲只加一次）。源段 100+300×2+60=760，随后关内清场；TIME_LIMIT=880。HP3000 首敌，补怪自 3000 起每次实际补建 +500；补怪只看本段真实 GirlD02 生灭。GirlD02 源 t850 的 -2.3 反转在 t760 清场之后，未运行。动物灵/掉落/anm 省略；子弹任务晚一帧、随机与角度量化差异见 report.md"

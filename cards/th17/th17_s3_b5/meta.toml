@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 3 Boss 三非（Boss3）"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 Boss3（第三次非符）；入口 st03bs.ecl:333"
+source_ref = "st03bs.ecl.txt:333-478"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["spiral", "ring", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "练习缓冲120+源时钟1800；入口18700减下一阈值2600=可削16100。源/卡帧差与Easy门控按源实现见 report.md"

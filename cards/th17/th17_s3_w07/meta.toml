@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 7 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中，MainSub06/MainSub06b（含 Phantom01/Phantom01_at）"
+source_ref = "st03.ecl.txt:1074-1101,1289-1364"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1440
+original_time_limit = 1320
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生 HP 中断或超时；1320 为完整排程、自然退场与尾弹的练习预算估计，非原生计时。120 帧开场缓冲只加一次，真实敌不附加练习无敌。F/MF 的 Boss 槽门不实现，左右 40 只全部创建。差异见 report.md"

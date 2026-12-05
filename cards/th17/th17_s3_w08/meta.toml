@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第8波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，道中 MainSub07（GirlBlueA02/GirlRedA02 镜像成对编队）"
+source_ref = "st03.ecl.txt:1164-1185 (MainSub07), 467-473, 774-780 (GirlBlue/RedA02), 154-168 (GirlA02), 170-225 (GirlA02_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1840
+original_time_limit = 1720
+tags = ["dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生 HP 中断或超时；1720 为 120 帧开局缓冲后 720 帧排程、真实敌自然退场与尾弹的独立练习预算估计，不冒充原生时钟。74 只 HP140，受击 24×24、体碰 16×16，无附加练习无敌；F=左、MF=右，镜像只作用于自身转向。首发固定向下扇 mode1，E/N/H/L 路数 5/9/9/9、角距 50/25/18/15°、速度 1.8/1.8/2.5/3.2，仅一轮。导演独立免伤无体碰，以练习时限结段。差异见 report.md"

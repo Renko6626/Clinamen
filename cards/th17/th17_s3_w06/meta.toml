@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 6 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中，MainFront → MainSub05（含 GirlC01/GirlC01_at）"
+source_ref = "st03.ecl.txt:1058-1072,507-529,531-588"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2400
+original_time_limit = 2280
+tags = ["aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "七只真实 GirlC01，t0/t300/t580/t860/t1140 依源创建（末对 2000 HP），y=-48。120 帧开场缓冲只加一次；真实敌不附加练习无敌，保留源 32/24 框与击破停火。源无原生 HP 中断或超时；2280 为完整调度、自然退场与尾弹的练习预算估计，非原生计时。逐段差异见 report.md"

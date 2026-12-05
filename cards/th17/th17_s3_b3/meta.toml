@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 关底第二非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，关底第二非符 Boss2（源 st03bs.ecl.txt:187-240,242-301,303-331）"
+source_ref = "st03bs.ecl.txt:187-240 (Boss2 入口), 242-301 (Boss2_at), 303-331 (Boss2_at2)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["aimed", "ring", "random", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 1800 帧；源 lifeSet 18700、下一线 2700，普通可削 16000。红方向异步、60 帧后蓝方向同步；at2 与 moveRand(60,4,0.7) 并发。ANIM 仅保留 4 帧反退，SPEEDUP/演出/掉落省略。源/卡帧关系与差异见 report.md"

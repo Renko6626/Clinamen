@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 4 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中 MainFront/MainSub03；入口见任务单"
+source_ref = "st03.ecl.txt:1012-1027；GirlA01 58-72、GirlA01_at 74-131；包装 447-453、754-760"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1560
+original_time_limit = 1440
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲；24 只 HP200 妖精按源 480 帧调度，独立卡不截短与 MainSub04 的重叠段；导演免伤无体碰，以练习时限结段。ANM 172/177 仅表现差异未映射。"

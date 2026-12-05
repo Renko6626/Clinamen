@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 关底第二符 光符「見渡しの試練」"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，关底第二符 BossCard2（spell 24）"
+source_ref = "st03bs.ecl.txt:638-801（at2a 710-743、at2b 745-801；前驱 187-240）"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2220
+original_time_limit = 2100
+tags = ["laser", "ring", "random", "wall"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 2100 帧；显示 HP 2700×7=18900。真正 Line 按原生 rod 逐帧维护 O/L/v，判定段 [0.1L,0.9L]、宽 8，L>16 起判（练习首有效帧源第 11 次增长）；越墙同帧由未裁剪棒首发一圈 rice，父棒不追加加速，整棒离屏后回收。侧翼出生保留原生 x，不夹边"

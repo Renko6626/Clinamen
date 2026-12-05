@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 11 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中，MainSub07b（GirlBlueA02/GirlRedA02 → GirlA02/GirlA02_at）"
+source_ref = "st03.ecl.txt:1187-1206,467-473,774-780,154-168,170-225"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1320
+original_time_limit = 1200
+tags = ["stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程 7x75=525，末批 t490；1200 为源调度、自然退场与尾弹的练习预算估计，非原生计时。120 帧开场缓冲只加一次。F/MF 的 Boss 槽检查按已批准的完整编队口径视为已离场。差异见 report.md"

@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 3 道中 第 10 波（MainSub06c/06d 左右 Phantom01 共 41 只）"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中，MainSub06c/MainSub06d + Phantom01/Phantom01_at"
+source_ref = "st03.ecl.txt:1102-1131,1289-1364"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1170
+original_time_limit = 1050
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲仅一次）。左同步 400 帧（19+尾1）、右异步 420 帧（20+尾1，spawn 首跑晚一帧），41 只 HP120 无源 setInvuln；尾敌仅掉落参数 33 不同，掉落省略。TIME_LIMIT=1050+120。差异见 report.md"

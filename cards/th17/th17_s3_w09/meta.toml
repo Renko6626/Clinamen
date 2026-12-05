@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 9 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中 MainSub08：8 只 GirlC01 的中 Boss 槽门编队"
+source_ref = "st03.ecl.txt:1208-1225,507-529,531-588"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2420
+original_time_limit = 2300
+tags = ["aimed", "stream", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲后另有源内 300 帧入口等待，真实敌 t≈420 起按源 200 帧间隔编队。源无原生超时，2300 为独立练习预算估计，保留末两敌完整攻击与尾弹。8 只 GirlC01 均无 setInvuln、普通 HP 可伤；不含中 Boss，F/MF 的 Boss 槽检查按已批准完整编队口径视为已离场。动物灵系统已批准省略。差异见 report.md"

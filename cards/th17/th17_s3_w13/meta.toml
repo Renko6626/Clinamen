@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 13 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，中 Boss 槽门条件编队 MainSub06e/f（左右各 44 只 HP90 + 一只 HP120 尾敌）"
+source_ref = "st03.ecl.txt:1133-1162 (MainSub06e/f), 1420-1436 (Phantom01d), 1438-1478 (Phantom01d_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1620
+original_time_limit = 1500
+tags = ["aimed", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧差122（控制敌1f+pattern 1f+120缓冲）；源排程680帧，TIME_LIMIT按源t1500关内清场边界。F/MF镜像只作用于本体运动；E每轮1/3概率、N/H/L三组全发；完整条件编队不补中Boss；已批准省略动物灵。差异见 report.md"

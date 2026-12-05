@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 3 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中，MainSub02/MainSub02b（Phantom01/Phantom01_at）"
+source_ref = "st03.ecl.txt:983-1010,1289-1364"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1280
+original_time_limit = 1160
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生 HP 中断或超时；1160 为 16 只 HP120 Phantom01 完整编队、自然退场与尾弹的练习预算估计，非原生计时。120 帧开场缓冲只加一次，真实敌不附加练习无敌。Easy 1/3 门控、镜像尾敌与发射时序见 report.md"

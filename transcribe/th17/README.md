@@ -6,12 +6,12 @@
 
 ## 作品参考与后续分面
 
-新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路；二面已完成逐卡实射与独审，三面及以后尚待切分。
+新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。前三面已收录 51 段（一面 14、二面 16、三面 21）。
 
 | 面 | 写审时优先检查 |
 |---|---|
 | 2 | 道中 MainSub03 击破后按敌 ID 补队。Boss 的 type 33/19 成对放大，基础半径不同，在 ENGINE_VER40 用同一 SIZE 曲线，分别验两颗弹的有效半径。 |
-| 3 | BossCard2 的 Line 携带反弹控制位和子发射，不能按普通弹反弹。BossCard3 另有 SIZE。 |
+| 3 | BossCard2 的 Line 在棒首越墙时发射子弹，原线继续前进。两处 SIZE 都在未调用的 BossCard3_at2b 中。 |
 | 4 | BossCard1/2 有逐帧向量追踪，部分弹同时缩放；BossCard3 的 VELADD 是额外向量。 |
 | 5 | 本次差集未见新增专属回调或动态弹径；普通加速、等待、道中子发射及击破分支仍须实射核对。 |
 | 6 | BossCard2 按组重排既有弹，BossCard3 由弹生成变宽 Infinite 激光；两段分别探路。后两符仅省略已批准的动物灵部分。 |
@@ -42,3 +42,7 @@
 ## 二面收录
 
 二面共 16 张，均已通过实射和独立审核并升为 verified：道中 `w01–w10`、中 Boss 非符 `mb1`、关底 `b1–b5`。末符保留 Boss3 的过场。中 Boss 主扇在 E/N/H/L 的组周期为 220/220/190/160 帧。道中按敌 ID 补队见 [w04 实射](../work/th17/stage02/th17_s2_w04/validate.json)，三张实际放大的关底卡为 b1、b2、b4，见 [SIZE 语义](effects.md)及[二面任务包](../work/th17/stage02/tasks.json)。
+
+## 三面收录
+
+三面 21 段均已升为 verified，包括道中 `w01–w14`、中 Boss 非符 `mb1` 和关底 `b1–b6`。关底二符已实测 Line 的碰撞起帧、越墙子发射与父线退场。[三面任务包](../work/th17/stage03/tasks.json) · [二符独审](../work/th17/stage03/th17_s3_b4/review/verdict.json)

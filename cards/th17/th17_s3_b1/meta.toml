@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 关底 Boss1 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 关底（Boss1 非符）；入口与攻击见 st03bs.ecl Boss/Boss1"
+source_ref = "st03bs.ecl.txt:8-54,56-76,78-137,139-185"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1920
+original_time_limit = 1800
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入1920时限；源可削16000（18700−2700）。源/卡帧关系与moveRand配方见 report.md"

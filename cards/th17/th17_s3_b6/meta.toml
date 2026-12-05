@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 关底 末符 鬼符「鬼渡の試練」"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，关底末符 BossCard3（鬼符「鬼渡の試練」／「鬼渡の上級試煉」／「鬼渡の獄級試煉」）"
+source_ref = "st03bs.ecl.txt:803-862 (BossCard3), 890-903 (BossCard3_at2), 977-1092 (BossPhantom01/_at/_DeadFunc/DeadAt); 入口 st03bs.ecl.txt:8-54, 333-386"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["random", "mixed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲 + 源2400帧；显示HP2600×7=18200到零。E4/NHL6只真实BossPhantom01子敌每160帧一组，存活发射type4每60/60/40/25帧一发（200轮上限），type25死亡反击仅真实HP击破且距离>64时生成控制体。源/卡帧关系、自然越界与死亡检测差异见 report.md。"

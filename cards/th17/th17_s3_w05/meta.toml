@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 5 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3 道中，MainSub04/MainSub04b（Phantom01/Phantom01_at）"
+source_ref = "st03.ecl.txt:1029-1057,1289-1364"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1280
+original_time_limit = 1160
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "两支各 7 只 + 尾敌共 16 只 HP120 Phantom01；右支 7 只 enmCreateM 镜像，两支尾敌都在左侧，右支尾敌非镜像。源无原生 HP 中断或超时，1280 为练习预算估计，非原生时钟。120 帧开场缓冲只加一次；动物灵与道具省略，源 item 2/22/21 统一 drop_table=0。差异见 report.md。"

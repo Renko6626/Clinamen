@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 3 道中 第 2 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 3，道中 MainFront 异步调用的 MainSub01；入口与原文见 task.md"
+source_ref = "st03.ecl.txt:856-877, 966-981, 447-453, 754-760, 58-131"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1560
+original_time_limit = 1440
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲一次 + 完整 480 帧调度; 真实敌可击破, 控制敌免伤承载练习时限; 源/卡帧偏移见 report.md"
