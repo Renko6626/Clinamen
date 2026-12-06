@@ -1,0 +1,12 @@
+verified = true
+title = "TH17 五面 道中 MainSub04 四人编队"
+source = "th17"
+origin = "Touhou Kikeijuu v1.00b st05.ecl MainSub04 / GirlRedA03 / GirlBlueA03 / GirlA03 / GirlA03_at"
+source_ref = "st05.ecl.txt:1067-1090, 803-809, 448-454, 232-246, 248-296"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3020
+original_time_limit = 2900
+tags = ["aimed"]
+laser_approx = false
+lower_half_blocked = false

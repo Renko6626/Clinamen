@@ -6,7 +6,7 @@
 
 ## 作品参考与后续分面
 
-新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。前三面已收录 51 段（一面 14、二面 16、三面 21）。
+新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。已收录 64 段（一面 14、二面 16、三面 21、五面 13），搁置 2 段。
 
 | 面 | 写审时优先检查 |
 |---|---|
@@ -46,3 +46,9 @@
 ## 三面收录
 
 三面 21 段均已升为 verified，包括道中 `w01–w14`、中 Boss 非符 `mb1` 和关底 `b1–b6`。关底二符已实测 Line 的碰撞起帧、越墙子发射与父线退场。[三面任务包](../work/th17/stage03/tasks.json) · [二符独审](../work/th17/stage03/th17_s3_b4/review/verdict.json)
+
+## 五面收录与搁置
+
+五面 14 段中已收录 13 段：道中 `w01–w03`、`w05–w06`，中 Boss `mb1`，关底 `b1–b7`。均已通过实射和独立审核并升为 verified。[五面任务包](../work/th17/stage05/tasks.json)
+
+**搁置 `th17_s5_w04`**。原生编队的逐弹变速超过 2048 个 xform 段的容量，Normal 和 Lunatic 分别出现 7 次和 26 次分配失败。派发和收卡入口均拦截该段。[作者结论](../work/th17/stage05/th17_s5_w04/report.md) · [Lunatic 诊断](../work/th17/stage05/th17_s5_w04/checks/run_rank3.log)

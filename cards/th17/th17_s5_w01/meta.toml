@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 道中 第 1 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 道中 MainSub00/MainSub00b + GirlA01/GirlA01_at + GirlD01/GirlD01_at（3 组四只×8 + 4 轮交替对 + HP3400 GirlD01）"
+source_ref = "st05.ecl.txt:930-956,783-789,428-434,88-102,104-143,616-637,639-681"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2470
+original_time_limit = 2350
+tags = ["aimed", "ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120 开场缓冲（仅一次）。源排程 8×88=704 帧后 4 轮×176 帧，MainSub00b 于源 t792 创建 GirlD01；源无独立血线/原生超时，original_time_limit=2350 为练习段预算，TIME_LIMIT=2470。普通敌 HP300、GirlD01 HP3400 保留原值无七倍；真实敌无额外无敌，方框取半边长（24/16→12/8，32/24→16/12）。GirlA01_at 扇 1 路、ACCEL 100 帧；GirlD01_at 环 10/20/20/30 路、WAIT120 后 VELTIME60 到 4。未调用的 GirlA01_at_l/GirlD01_at2 不转写；动物灵/掉落/anm 按批准省略。"

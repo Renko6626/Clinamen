@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 道中 第 3 波 GirlC01 六连编队"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 道中，MainSub02（含 GirlC01/GirlC01_at）；入口见任务单"
+source_ref = "st05.ecl.txt:992-1014,456-478,480-534"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2500
+original_time_limit = 2380
+tags = ["ring", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲后按源 0/264/528/792/1056/1188 创建六只 2500HP GirlC01；ANIM 出生反退按批准简化并入 etDist（净 24px）；源/卡帧关系与已接受差异见 report.md"

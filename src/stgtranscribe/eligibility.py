@@ -15,7 +15,7 @@ _DEFERRED = {
     """.split()),
     "th15": frozenset("s3_b4 s2_b4 s3_w4 s5_b4 s6_b4 s6_b9 s7_w4".split()),
     "th16": frozenset("s3_w8 s5_w4 s5_w6 s6_b8 s3_b4 s5_b2 s5_b7".split()),
-    "th17": frozenset({"s1_b4"}),
+    "th17": frozenset({"s1_b4", "s5_w4"}),
     "th18": frozenset("""
         s6_w8 s6_b10 s7_w7 s7_w9 s7_w10 s7_w11 s7_mb1 s7_mb2 s7_mb3
         s7_b4 s7_b6 s7_b10 s7_b12 s7_b14 s7_b17 s7_b18

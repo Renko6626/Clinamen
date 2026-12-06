@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 5 Boss 三非（Boss3）"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 Boss3（第三次非符）；入口 st05bs.ecl:276"
+source_ref = "st05bs.ecl.txt:276-337 (Boss3 入口/过渡), 319-335 (Boss3_1200 攻击循环), 339-414 (Boss3_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "练习缓冲120与原生setInvuln(120)合并为一段连续保护（首可伤帧242）；入口18300减下一阈值2300=可削16000。Boss3_at 35轮×2机会(各wait3)=210帧，前导90+80；ANIM反退4帧折入sh_dist，ACCEL(60)以set_gravity实现，Easy偶数轮门控保留。源/卡帧差与差异见 report.md"

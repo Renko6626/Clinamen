@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 关底第三符 埴輪「騎馬兵埴輪」"
+source = "th17"
+origin = "TH17 v1.00b Stage 5，关底第三符 BossCard3（spell 52）"
+source_ref = "st05bs.ecl.txt:1000-1140（BossCard3）、1142-1164（AtEt）、1166-1228（at）、1230-1270（at2）；前驱 Boss 8-60、Boss3 276-337"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2820
+original_time_limit = 2700
+tags = ["random", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 2700；源 t=0 对应卡 t=120，at2/骑兵编队在源 t120（卡 t240）。本体显示 HP 2300×7=16100、阈值 0、slot0 超时走失败。骑兵 HP 1500/1700/1800/1800 不乘七，受击 30×30→r15、体碰 48×48→r24，无源无敌、无死亡回调；编队四组循环 1120 帧。扇弹朝 -π/2、ANIM 四帧反退、ACCEL 300 帧向下向量加速；Boss 环首在源 t320，其后 200/100/100/100。"

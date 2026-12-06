@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 关底 Boss1 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 关底（Boss1 非符）；入口与攻击见 st05bs.ecl"
+source_ref = "st05bs.ecl.txt:8-60 (Boss 入口), 62-85 (Boss1), 87-158 (Boss1_at)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["spiral", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入2520时限；源可削16000（18500−2500）。红/蓝两向固定扇独立槽、每发推进基角、首波逐轮随机减速。源/卡帧关系与已接受差异见 report.md"

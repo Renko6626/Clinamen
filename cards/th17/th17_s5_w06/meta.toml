@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 道中 第 6 波（MainSub05 三对 GirlC02）"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 道中，MainSub05/GirlC02/GirlC02_at"
+source_ref = "st05.ecl.txt:1099-1120,536-558,560-614"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1624
+original_time_limit = 1504
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲只加一次）。源 wait300 后三对 HP2600 GirlC02，对间 352 帧，同对内左右同帧；左 F0=+1、右 F0=-1，镜像旋转。girl_fire 每轮 6 帧，C=44 轮；Easy 仅偶数 B 发前两波；H/L 追加第三波、L 再追加第四波。ANIM a=1 退位移与 etDist 合成为 24px。真实敌保留源 32/24 框与受击窗口，击破只停该敌发射，已发弹存续；动物灵与掉落省略。源无独立血线，1504 为练习段预算（1104 + MainLatter 400），1624=1504+120；交接清场由 phase 计时到期收尾。"

@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 关底 首符"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 关底首符（BossCard1）；入口见 st05bs.ecl Boss/BossCard1，前驱状态见 Boss1 非符"
+source_ref = "st05bs.ecl.txt:457-556 (BossCard1); deps st05bs.ecl.txt:558-577,579-616,618-648,650-695,697-728; entry st05bs.ecl.txt:8-60"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2820
+original_time_limit = 2700
+tags = ["aimed", "ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入2820时限；显示HP 2500按7倍等效17500。四只使魔为普通敌（HP3400），死亡经setDeath槽位补建。源/卡帧关系与已接受差异见 report.md"

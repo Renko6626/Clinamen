@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 道中 第 2 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 5，道中 MainSub01 + GirlB01/GirlB01_at（8 组右→左各一只 HP500）"
+source_ref = "st05.ecl.txt:965-990,298-316,318-365"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2220
+original_time_limit = 2100
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120 开场缓冲（仅一次）。源排程 8×88=704 帧，无原生超时或血线；original_time_limit=2100 为练习段预算，TIME_LIMIT=2220。第 4 组仅掉落参数不同，动物灵/掉落/anm/SPEEDUP 按已批准范围省略。真实敌 HP500、无额外无敌；控制敌免伤免体碰。差异见 report.md"

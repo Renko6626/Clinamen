@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 关底 第 3 段（二非）"
+source = "th17"
+origin = "TH17 v1.00b Stage 5 关底 Boss2（非符二）；具体入口见任务单"
+source_ref = "st05bs.ecl.txt:160-274"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 setInvuln 120 叠加在 120 帧练习缓冲后；可削 HP 为 18300-2300=16000；源/卡帧换算、moveRand 相位顺序与省略项见 report.md"

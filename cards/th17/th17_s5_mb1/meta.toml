@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 中 Boss 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 5，中 Boss MBoss（st05mbs）"
+source_ref = "st05.ecl.txt:1695-1705; st05mbs.ecl.txt:6-39,41-59,61-116,118-192"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1620
+original_time_limit = 1500
+tags = ["random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "TIME_LIMIT=1500源超时+120练习缓冲；源入场100帧移动与40+80+80等待保留；首发源t200。细节见report.md"

@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 5 关底符卡 埴輪「不敗の無尽兵団」"
+source = "th17"
+origin = "TH17 v1.00b Stage 5，关底末符 BossCard4（源 st05bs.ecl.txt:416-454,1272-1397）"
+source_ref = "st05bs.ecl.txt:416-454 (Boss4 入口), 1272-1397 (BossCard4), 558-695 (弓兵), 824-998 (剑兵), 1142-1228 (骑兵), 1399-1422 (BossDead)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3880
+original_time_limit = 3600
+tags = ["aimed", "ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 160 帧过场 + 源 3600 帧符卡窗；显示 3000 → 等效 HP 21000。弓兵/剑兵/骑兵保留普通 HP 与体碰，弓兵死亡按继承 I0 置 GI 位、两次骑兵组后 300 帧检查补队。ANIM 仅保留 4 帧反退，掉落/动物灵/演出省略。源/卡帧关系与已接受差异见 report.md"
