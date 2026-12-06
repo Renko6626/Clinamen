@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 关底 Boss2 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 关底非符（Boss2）；入口与攻击见 st04bs.ecl Boss2/Boss2_at"
+source_ref = "st04bs.ecl.txt:195-267 (Boss2, Boss2_at); deps default.ecl.txt:205-217 (EffChargePoint3, visual omitted); entry st04bs.ecl.txt:8-54"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2220
+original_time_limit = 2100
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲后接源入口setInvuln(120)，两段连续；源可削17400-2400=15000。三组固定方向环（3/3/3/6路，初速0.5，10帧后120帧加速到2/2/4/3），基角每轮累加约222.5度并微增，初始基角各带±5度随机。源/卡帧关系与省略项见 report.md"

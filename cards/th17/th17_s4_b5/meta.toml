@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 关底第三非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 4，关底第三非符 Boss3"
+source_ref = "st04bs.ecl.txt:377-438（Boss3 入口/主循环），440-501（Boss3_at）；入口状态见 8-54"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2220
+original_time_limit = 2100
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "TIME_LIMIT=2220 = 120 练习缓冲 + 源 2100；可削 13400（源 17400−4000）；源 setInvuln(120) 与缓冲连续，卡内 set_invuln(242)。固定方向环 3|6 路、初速 0.5，EX WAIT(10) 后 VELTIME(120) 线性升到 2.0/2.1/3.5/2.5；基角逐轮加减速递增，角度用 BAM+1/16384 分数累加避免量化偏差。源/卡帧关系与差异见 report.md"

@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 4 道中 第 10 波（MainSub09 四只 GirlC01）"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub09 + GirlC01/GirlC01_at"
+source_ref = "st04.ecl.txt:1375-1390,573-595,597-665,1044-1046,1923"
+ranks = [0, 3]
+marks = [0]
+time_limit = 960
+original_time_limit = 840
+tags = ["ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲仅一次）。源调度 480 帧（t0 两敌、t240 两敌）+ MainLatter 尾 360 帧，源 840 帧处 enmKillAll；TIME_LIMIT=840+120。四只 HP2000 真实可击破、无源 setInvuln；方框取半边长 hurtbox16/hitbox12。发射：type33 色1、mode3 固定向满环、计数 7/14/19/24、首速 2/2/2.5/3、每轮两发间隔 120/80/60/40、轮数 2/3/4/5，ANGLE_ACCEL a=240 s=±0.5°/帧按 F0 方向逐发交替。动物灵/掉落/ANM 省略。"

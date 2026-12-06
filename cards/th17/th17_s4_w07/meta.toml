@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 道中 第 7 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub06 编队（含 Phantom03 / Phantom03_at）"
+source_ref = "st04.ecl.txt:1287-1308,1803-1823,1825-1865"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1020
+original_time_limit = 900
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 MainSub06 为 4 轮×8 只共 32 只 Phantom03，760 帧排程后主程 enmKillAll/etClear，段界 900（本卡以时限收尾，不额外清场）。120 帧练习缓冲在段内，time_limit=120+900。每只 HP 280、可击破；导演敌在 (0,0) 免伤无体碰。环路数 E14/N36/H42/L42，目标速 E1.5/N2.2/H2.6/L3.0，L 发 3 次其余 1 次。差异见 report.md"

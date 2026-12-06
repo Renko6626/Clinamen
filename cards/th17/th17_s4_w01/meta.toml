@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 道中 第 1 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub00（Phantom01 左右交替编队）"
+source_ref = "st04.ecl.txt:1089-1111,1433-1510"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1320
+original_time_limit = 1200
+tags = ["aimed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生血线或超时；1320 为练习预算、1200 为源估计，非原生计时。120 帧开场缓冲只加一次，真实敌不附加练习无敌。共 33 只 Phantom01，首尾 HP 均 240；击破只停自身攻击，已发弹继续。动物灵与掉落按批准省略。"

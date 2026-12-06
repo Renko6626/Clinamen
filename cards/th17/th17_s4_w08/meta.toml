@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 道中 第 8 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainLatter → MainSub07（含 Phantom03/Phantom03_at）"
+source_ref = "st04.ecl.txt:1319-1340,1803-1823,1825-1865"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2370
+original_time_limit = 2250
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "enmCreateF 在 boss0 存活时跳过创建；独立练习按中Boss槽已释放重现完整 8×8 编队，主时钟照常推进。源无独立血线或超时；2250 为完整调度、真实敌自然移动与尾弹的练习预算估计，非原生计时。120 帧开场缓冲只加一次，真实敌不附加练习无敌。动物灵/掉落省略。差异见 report.md"

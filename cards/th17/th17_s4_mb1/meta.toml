@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 中Boss 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 中Boss 非符（MBoss/MBoss1/MBoss1_at），普通流程 E/N/H/L"
+source_ref = "st04.ecl.txt:1917-1925; st04mbs.ecl.txt:6-40,42-58,60-109"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2280
+original_time_limit = 2160
+tags = ["ring", "spiral", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入2280时限；源入口HP 20000、血线0、2160帧超时。MBoss1内两个MBoss1_at均为同步调用：色10旋转环200帧→色13旋转环200帧→moveRand(60,4,0.7)非阻塞且与wait120并行；组周期520帧。"

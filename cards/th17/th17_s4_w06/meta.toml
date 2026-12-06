@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 4 道中 第 6 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub05/MainSub05b：4 轮各 8 只 HP280 Phantom02，另加源时刻 400/800 的两只中心敌"
+source_ref = "st04.ecl.txt:1254-1276,1278-1285,1687-1707,1709-1757"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2120
+original_time_limit = 2000
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源排程 800 帧 + 120 帧练习缓冲；源无本段独立血线或超时，2000 为练习预算（含加速下沉与尾弹）；SPEEDUP(EX type1) 为表现；ANM/音效/掉落参数与动物灵省略；差异见 report.md"

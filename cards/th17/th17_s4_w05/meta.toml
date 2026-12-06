@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 四面 道中 MainSub04 双批 GirlC01"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub04（含 GirlC01/GirlC01_at）；入口见任务单"
+source_ref = "st04.ecl.txt:1237-1252,573-595,597-665"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1570
+original_time_limit = 1450
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲后按源 t0/t240 创建两批各两只 2000HP GirlC01（±64,-48，两批 F0 正负相反），无额外无敌、保留 32/24 原生框；固定环 7/14/19/24 路、初速 2/2/2.5/3、ANGLE_ACCEL ±0.5°/帧 240 帧交替；源无原生血线或超时，1450 为练习预算（含活敌与尾弹），非原生计时"

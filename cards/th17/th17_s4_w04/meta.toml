@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 4 道中 第 4 波（MainSub03 左右 Cir01/Cir00 各 25/50 + 03b 六对 Phantom01b）"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub03 + MainSub03b + Cir01/Cir00/Cir00_at/Cir01_at/Phantom01b/Phantom01b_at"
+source_ref = "st04.ecl.txt:6-122,1176-1235,1512-1571"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2170
+original_time_limit = 2050
+tags = ["random", "aimed", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲仅一次）。左 Cir01 同步 25(E)/50(NHL) 只、间隔 20/10，然后 @MainSub03b async，右 Cir00 同数同间隔。Cir HP320，Phantom01b HP280。TIME_LIMIT=2050+120。Cir at 单发随机方向 %RANDRAD、各档恒定初速（无 VELTIME）；Phantom 1.2 起速 VELTIME80 至 2.0/3.3/5.0，每发按当帧自机角，setup 后 wait(10) 再齐射。动物灵/掉落/anm 省略。差异见 report.md"

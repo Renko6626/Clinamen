@@ -1,0 +1,12 @@
+verified = true
+title = "TH17 Stage 4 BossCard2 鬼符「搦手の畜生」"
+source = "th17"
+origin = "TH17 v1.00b st04bs.ecl"
+source_ref = "st04bs.ecl.txt:752-812"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2520
+original_time_limit = 2400
+tags = ["aimed", "curve", "mixed"]
+laser_approx = false
+lower_half_blocked = false

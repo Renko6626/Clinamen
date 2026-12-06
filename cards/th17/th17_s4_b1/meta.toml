@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 关底 Boss1 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 关底（Boss1 非符）；入口与攻击见 st04bs.ecl Boss/Boss1"
+source_ref = "st04bs.ecl.txt:8-54,56-85,87-145,205-217"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2220
+original_time_limit = 2100
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入2220时限；源可削15000（17400−2400）；两方向环弹异步/同步重叠与moveRand配方见 report.md"

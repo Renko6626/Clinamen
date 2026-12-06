@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Stage 4 道中 第 9 波（MainSub08 三只 GirlD01 + 八对 Phantom01b）"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub08/MainSub08b + GirlD01/GirlD01_at/at2 + Phantom01b/Phantom01b_at"
+source_ref = "st04.ecl.txt:1342-1350,1352-1373,707-729,731-791,793-833,1512-1532,1534-1571"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1620
+original_time_limit = 1500
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲仅一次）。08b 异步首对晚一帧；同帧两只 GirlD01(1700)，源 t200 中心 GirlD01(2000)，08b 两轮各四对间隔 50 的 Phantom01b(280)。F 门检查的 Boss 槽已释放，全部创建照常；动物灵/掉落/anm/音效按已批准省略。TIME_LIMIT=1500+120。差异见 report.md"

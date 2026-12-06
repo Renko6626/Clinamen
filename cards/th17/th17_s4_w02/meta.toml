@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 道中 第 2 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中，MainSub01（含 Cir00/Cir00_at）"
+source_ref = "st04.ecl.txt:1113-1133,6-22,24-63"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1720
+original_time_limit = 1600
+tags = ["random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无独立血线或超时；1600 为本段练习预算估计，非原生计时。120 帧开场缓冲只加一次，真实 Cir00 按源 HP 320/受击框可击破，不附加练习无敌。源 enmCreate 的道具表与 dropExtra 随动物灵/道具经济省略；ANIM 出生反退保留，其余出生动画按已批准口径省略。源/卡帧换算见 report.md"

@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 4 道中 第 3 波"
+source = "th17"
+origin = "TH17 v1.00b Stage 4 道中 MainSub02/MainSub02b：7×GirlD01 + 24×Phantom01b"
+source_ref = "st04.ecl.txt:1135-1151,1153-1174,707-729,731-791,793-833,1512-1532,1534-1571"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3020
+original_time_limit = 2900
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源无原生 HP 中断或超时；120 帧开场缓冲后按源创建 7 只 HP2000/2000/2000/2000/1700/1700/2000 GirlD01（t0/330/660/1040/1420/1420/1620）与 24 只 HP280 Phantom01b（02b 自 t660 起每 50 帧一对×4×3 轮），无额外无敌。动物灵及掉落省略；控制敌(0,0)无敌禁体碰。击破即停该敌自身发射，已发弹保留。Phantom01b 发射方向=每发重读 ANGLE_PLAYER。"

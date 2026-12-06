@@ -6,7 +6,7 @@
 
 ## 作品参考与后续分面
 
-新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。已收录 64 段（一面 14、二面 16、三面 21、五面 13），搁置 2 段。
+新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。已收录 79 段（一面 14、二面 16、三面 21、四面 15、五面 13），搁置 4 段。
 
 | 面 | 写审时优先检查 |
 |---|---|
@@ -46,6 +46,13 @@
 ## 三面收录
 
 三面 21 段均已升为 verified，包括道中 `w01–w14`、中 Boss 非符 `mb1` 和关底 `b1–b6`。关底二符已实测 Line 的碰撞起帧、越墙子发射与父线退场。[三面任务包](../work/th17/stage03/tasks.json) · [二符独审](../work/th17/stage03/th17_s3_b4/review/verdict.json)
+
+## 四面收录与搁置
+
+四面 17 段中已收录 15 段：道中 `w01–w10`、中 Boss `mb1`、关底 `b1`、`b3–b5`。均已通过实射与独立审核并升为 verified。[四面任务包](../work/th17/stage04/tasks.json)
+
+- **搁置 `th17_s4_b2`**。首符的递归发射链在四档均耗尽敌槽和 xform 段池，部分子敌及其慢弹无法生成。[作者结论](../work/th17/stage04/th17_s4_b2/report.md) · [Easy 诊断](../work/th17/stage04/th17_s4_b2/checks/run_rank0.log)
+- **搁置 `th17_s4_b6`**。末符的附加速度与旋转可以同时表达，但 Lunatic 的存活弹占满 2048 个 xform 段，后续分配失败。[作者结论](../work/th17/stage04/th17_s4_b6/report.md) · [Lunatic 诊断](../work/th17/stage04/th17_s4_b6/checks/run_rank3_capacity.log)
 
 ## 五面收录与搁置
 
