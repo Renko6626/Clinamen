@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底第六符 勁疾技「ブラックペガサス流星弾」"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底第六符 BossCard6（spellEx 96）"
+source_ref = "st07bs.ecl.txt:1841-1898 (BossCard6), 1900-1925 (at), 1927-1949 (at2), 1951-1973 (at3)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4920
+original_time_limit = 4800
+tags = ["laser", "aimed", "random", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 4800 帧符卡窗；显示 HP 3000 → 等效 21000。源 t0 在卡帧 ~121（pattern 次帧首跑 + wait119），+90 时间门后首组在源 t90+60。at3 每 2 帧一条 Line：棒长 220、速 5 先长后移，判定段 [0.1L,0.9L]、宽 8，L>16 起判，整棒离屏+16 回收；方向=起手自机角+π±120°，极坐标原点偏移 (RANDRAD,RANDF·16)。at2 为 6 组 30 路随机基角环、速 3、ANIM 反退 12px；at 同步 30 发、自机角+B·0.2rad、B 每次 +3.883222 后规约，VELTIME 60 帧到 6。moveRand(50,4,1) 限位 x±120/y96–160。省略项与源/卡帧关系见 report.md"

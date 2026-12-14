@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 关底 第九符「鬼形のホイポロイ」"
+source = "th17"
+origin = "TH17 v1.00b Extra 关底 Boss9/BossCard9（spellEx 99 耐久符）"
+source_ref = "st07bs.ecl.txt:865-906,2240-2340,2355-2371,2465-2575"
+ranks = [4, 4]
+marks = [0]
+time_limit = 6180
+original_time_limit = 5880
+tags = ["ring", "random", "dense", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 练习缓冲 + 源前奏 180 + 符卡 5880；圆形收缩子敌的连续弹、自然到达反击与击破反击；源/卡帧关系与差异见 report.md"

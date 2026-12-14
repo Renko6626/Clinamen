@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 第 2 波 MainSub01 Cir00/GirlD01"
+source = "th17"
+origin = "TH17 v1.00b Extra 道中，MainSub01（含 MainSub01b/Cir00/Cir00_at/GirlD01/GirlD01_at/GirlD01_at2）；入口见任务单"
+source_ref = "st07.ecl.txt:968-988,990-995,8-24,26-47,625-647,649-673,675-697"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1370
+original_time_limit = 1250
+tags = ["random", "ring", "stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲后按源排程创建 51 只 320HP Cir00（右界外 224、y=32+%RANDF2*64∈[-32,96)，航向 157.5°+%RANDF2*10°∈[147.5°,167.5°) 速 1；t0-406 每 14 帧 30 只，t420 特殊只并与第二批首只同帧，t420-686 再 20 只至 t700），每只 20 帧后每 12 帧以 RANDRAD 随机角发单弹、速 2，共 60 发，ANIM a=1 按 4×初速反退；MainSub01b 异步 t300 中线创建 1600HP GirlD01，自机狙 5 路扇速 0.6（30 帧×10，逐弹 WAIT120 后 60 帧加速到 4）与 48 路固定环速 2.4（40 帧×10），ANIM 反退与 etDist 合成进 sh_dist。方形受击/体碰取半边 14/8 与 16/12；掉落/动物灵/ANM/音效按批准省略。TIME_LIMIT 为练习段预算（120 缓冲+1250，含 700 排程+550 尾）。"

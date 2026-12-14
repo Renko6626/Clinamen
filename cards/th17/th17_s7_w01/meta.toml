@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 MainSub00 蓝妖精两翼编队"
+source = "th17"
+origin = "TH17 v1.00b Extra，道中 MainSub00 / GirlBlueA01 / GirlA01 / GirlA01_at"
+source_ref = "st07.ecl.txt:949-966, 474-480, 131-146, 148-179"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1520
+original_time_limit = 1400
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧开场缓冲计入 1520；25 只 HP200 蓝妖精，t0..540 每 60 帧一对、t600 补 5 只；每敌 10 轮三次自机狙后接 20 路固定环，镜像只翻自身运动角；出生 ANIM 反退按 4*初速保留。"

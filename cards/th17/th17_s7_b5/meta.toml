@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 第3非符"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底 Boss3；入口 st07bs.ecl.txt:316-378"
+source_ref = "st07bs.ecl.txt:316-378 (Boss3), 380-404 (Boss3_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3720
+original_time_limit = 3600
+tags = ["ring", "spiral", "aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "TIME_LIMIT=3720 = 120练习缓冲 + 3600源中断窗口；源 lifeSet(18500)到阈值3500，等效HP 15000到零；源 setInvuln(120)在缓冲后起算；每组锁一次玩家角、5路固定环、60轮×wait(3)、角步±0.13962634rad，组间隔160帧可重叠；ANIM出生反退4×初速并入 sh_dist(32-2=30)；掉落/anm/动物灵省略。源/卡帧关系与差异见 report.md"

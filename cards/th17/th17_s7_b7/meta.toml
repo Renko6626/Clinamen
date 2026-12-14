@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 Boss4 非符"
+source = "th17"
+origin = "TH17 v1.00b Extra 关底（第 4 非符）；入口与攻击见 st07bs.ecl"
+source_ref = "st07bs.ecl.txt:406-469 (Boss4), 471-496 (Boss4_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3720
+original_time_limit = 3600
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 练习缓冲计入 3720 时限；源可削 18000−3000 = 15000。每组锁一次玩家角、7 路环 60 轮、基角每轮 ±8°；VELTIME 60→4.5→30→1.0 与 ANIM 反退 4x初速保留。源/卡帧关系与已接受差异见 report.md"

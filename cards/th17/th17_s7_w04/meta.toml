@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 MainSub03 Phantom01 五轮编队"
+source = "th17"
+origin = "TH17 v1.00b Extra 道中 MainSub03（含 Phantom01 / Phantom01_at）；入口见任务单"
+source_ref = "st07.ecl.txt:1029-1055,1296-1319,1321-1350"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1315
+original_time_limit = 1195
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源排程帧+120（练习缓冲只加一次）。5 轮×6 对=60 只 340HP Phantom01，每轮 5×wait(35)，轮末末对与下轮首对同帧；5×175+320=1195 至 MainFront 原生清场，TIME_LIMIT=1315。真实敌 28/16 方形框取半边 14/8，出生 60 帧后启动发射；Phantom01_at 为 90°+%RANDF2·4° 的 2 路固定环，每波 wait(20)，初速 1.2，ANIM a=1 反退 4×1.2，弹 EX 为 VELTIME 80 帧到 0、WAIT 60、VELTIME 80 帧到 2.2。移动为 240 帧后朝 (0,200) 方向 120 帧线性加速到 2.0。动物灵/掉落/ANM/音效按批准省略。"

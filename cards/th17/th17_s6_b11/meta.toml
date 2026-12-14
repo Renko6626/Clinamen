@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底末符 「イドラディアボルス」"
+source = "th17"
+origin = "TH17 v1.00b Stage 6，关底末符 BossCard7（源 st06bs.ecl.txt:697-737 Boss7 入口, 2174-2273 BossCard7, 2275-2332 BossCard7_at）"
+source_ref = "st06bs.ecl.txt:697-737 (Boss7), 2174-2273 (BossCard7), 2275-2332 (BossCard7_at); 2334-2360 (BossCard7_beast, 省略), 2362-2385 (BossDead, 边界); default.ecl.txt:2-14 (BossItem, 省略)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 7500
+original_time_limit = 7200
+tags = ["stream", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 180 帧过场 + 源 7200 帧符卡窗；显示 10000 → 等效 HP 70000。四槽 A=1..4 相位 F0=60°A、G0=90°A，F+3.883222弧度/发、G−1°/发、半径 128·sin(1°·n)；切阶段清弹、旧槽继续读共享 GF0，第三阶段无条件 1.6。动物灵/掉落/演出省略；源/卡帧关系与已接受差异见 report.md"

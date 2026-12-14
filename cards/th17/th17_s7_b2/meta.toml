@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底第一符 「勁疾技「スリリングショット」」"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底第一符 BossCard1（源 st07bs.ecl.txt:962-1025 BossCard1, 1316-1339 BossCard1_at, 1341-1369 BossCard1_at2）"
+source_ref = "st07bs.ecl.txt:962-1025 (BossCard1), 1316-1339 (BossCard1_at), 1341-1369 (BossCard1_at2); 入口状态 st07bs.ecl.txt:6-166"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4324
+original_time_limit = 4200
+tags = ["ring", "aimed", "random", "fast", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 4 帧前奏 + 源 4200 帧符卡窗；显示 3000 → 等效 HP 21000。逐帧 4 路随机环（WAIT$C 后 2.0→0.1，再 80 帧后 0.1→3.0）与三槽 22 路 9° 扇（偏移 0,0 / ±32,−32）；动物灵、掉落与演出省略。源/卡帧关系与已接受差异见 report.md"

@@ -180,7 +180,7 @@ def test_ordinary_synthetic_still_requires_base_card(tmp_path):
         discover(tmp_path)
 
 
-@pytest.mark.parametrize("original_source", ["th14", "th15", "th16", "th18"])
+@pytest.mark.parametrize("original_source", ["th07", "th14", "th15", "th16", "th18"])
 def test_source_tree_filters_metadata_and_skips_disabled(tmp_path, original_source):
     from stgtrain.cards import configured_cards
 
@@ -263,12 +263,14 @@ def test_repository_pools_have_expected_membership_and_extra_ranks():
     verified = configured_cards(dict(env, card_pool='verified'))
     assert configured_cards(env).keys() == full.keys()
     assert Counter(c.meta['source'] for c in full.values()) == {
-        'th06': 166, 'th14': 124, 'th15': 128, 'th16': 110, 'th17': 79, 'th18': 110, 'synthetic': 47}
+        'th06': 166, 'th07': 2, 'th14': 124, 'th15': 128, 'th16': 110, 'th17': 122, 'th18': 110, 'synthetic': 47}
     assert Counter(c.meta['source'] for c in verified.values()) == {
-        'th06': 166, 'th17': 79, 'th18': 6, 'synthetic': 47}
+        'th06': 166, 'th07': 2, 'th17': 122, 'th18': 6, 'synthetic': 47}
     assert {c.id for c in verified.values() if c.meta['source'] == 'th18'} == {
         'th18_s1_b2', 'th18_s1_b4', 'th18_s2_b2', 'th18_s2_b4', 'th18_s3_b2', 'th18_s5_b2'}
     assert set(verified) < set(full)
+    for uid in ('th07_s1_w01', 'th07_s6_b6'):
+        assert verified[uid].meta['ranks'] == [0, 3]
     th17_ids = {f'th17_s1_w{i:02}' for i in range(1, 11)}
     th17_ids.update(f'th17_s1_{suffix}' for suffix in ('mb1', 'b1', 'b2', 'b3'))
     th17_ids.update(f'th17_s2_w{i:02}' for i in range(1, 11))
@@ -281,8 +283,16 @@ def test_repository_pools_have_expected_membership_and_extra_ranks():
     th17_ids.update(f'th17_s5_w{i:02}' for i in (1, 2, 3, 5, 6))
     th17_ids.add('th17_s5_mb1')
     th17_ids.update(f'th17_s5_b{i}' for i in range(1, 8))
+    th17_ids.update(f'th17_s6_w{i:02}' for i in range(1, 5))
+    th17_ids.add('th17_s6_mb1')
+    th17_ids.update(f'th17_s6_b{i}' for i in (1, 2, 3, 5, 7, 8, 9, 10, 11))
+    extra_ids = {f'th17_s7_w{i:02}' for i in range(1, 9)}
+    extra_ids.update(f'th17_s7_mb{i}' for i in range(1, 4))
+    extra_ids.update(f'th17_s7_b{i}' for i in range(1, 19))
+    th17_ids.update(extra_ids)
+    assert all(verified[uid].meta['ranks'] == [4, 4] for uid in extra_ids)
     assert {c.id for c in verified.values() if c.meta['source'] == 'th17'} == th17_ids
-    assert len(discover(env['cards_dir'], include_disabled=True)) == 767
+    assert len(discover(env['cards_dir'], include_disabled=True)) == 812
     assert all(c.meta.get('force_enemy_invulnerable_by_default', False) is False
                for c in full.values() if c.data_kind == 'original')
     for suffix in ('b4', 'b15', 'b18', 'mb3'):

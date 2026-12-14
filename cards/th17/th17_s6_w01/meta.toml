@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 六面 道中 MainSub00 ECir00 三组"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 道中，MainSub00（含 ECir00/ECir00_at）；入口见任务单"
+source_ref = "st06.ecl.txt:715-751,6-40,95-135"
+ranks = [0, 3]
+marks = [0]
+time_limit = 960
+original_time_limit = 840
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲后按源 t0/t200 创建 8+(8+8) 只 600HP ECir00：t0 在 (0,192)、t200 同帧在 (+90,128)/(-90,128)，每只按继承的 %F2 以 45° 递减八方向散开；保留 24/16 原生框→受击/体碰半径 12/8 与 60 帧 flag15 保护，无额外无敌。移动 0→1.0（60 帧二次入）、降到 0.4→1.0（200 帧）、1.0→4.0（60 帧）。ECir00_at 为 1 路固定向单发，自机角+抖动（Easy ±1°，其余 ±30°），速度 1/1.6/2.6/3，开火 2/20/50/80 次、间隔 180/60/40/20 帧，ANIM a=1 四帧反退并入 sh_dist。源无原生血线或超时，840 为练习段预算（至下一波/清场），总时限 960。动物灵/掉落/anm/音效按批准省略。"

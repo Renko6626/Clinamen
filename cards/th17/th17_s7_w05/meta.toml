@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 MainSub04 左右双线 Cir01"
+source = "th17"
+origin = "TH17 v1.00b Extra 道中，MainSub04/MainSub04b（含 Cir01/Cir01_at）；入口见任务单"
+source_ref = "st07.ecl.txt:1057-1077,1079-1098,49-65,67-88"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1380
+original_time_limit = 1260
+tags = ["random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲后左右异步各 30+1+20 只 320HP Cir01（左线 enmCreateM 镜像），每只 15 帧一发自机整圆随机角固定向弹；700 帧排程 + 560 帧尾为练习预算。" 

@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 1 道中 开场编队"
+source = "th07"
+origin = "TH07 v1.00b Stage 1，Timeline0 600–1208"
+source_ref = "ecldata1.ecl.txt:89-104,1933-2030"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1088
+original_time_limit = 968
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "原段预算为 608 帧编队加 360 帧尾部，另加 120 帧练习缓冲。"

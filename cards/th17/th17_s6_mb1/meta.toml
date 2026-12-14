@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 中Boss 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 普通流程，中Boss 独立非符 MBoss（不经 debug22／符卡练习，不携前段残弹，不接后段）"
+source_ref = "st06mbs.ecl.txt:8-42,44-61,63-117"
+ranks = [0, 3]
+marks = [0]
+time_limit = 1620
+original_time_limit = 1500
+tags = ["spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "练习缓冲120并入段计时；源 t0 在缓冲后。四档参数：N/delta/speed = E7/16/1.2, N10/14/1.2, H12/12/1.6, L14/12/1.8；角度每轮±9°。差异见 report.md"

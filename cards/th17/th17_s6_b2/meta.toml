@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底第一符 方形「方形造形術」"
+source = "th17"
+origin = "TH17 v1.00b Stage 6，关底第一符 BossCard1（练习直达，源 st06bs.ecl.txt:775-1071）"
+source_ref = "st06bs.ecl.txt:775-1071"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3420
+original_time_limit = 3300
+tags = ["aimed", "ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入3420；源3300帧从缓冲后起算。可削等效HP 18200（显示2600×7）。Boss1Card_at 每次调用正反两遍各 A 次四路环发共 8A 弹；getAngle 取 (1,F)->(0,0) 方向使 cos 为负、弹速为负（倒飞），保留。ANIM 四帧反退保留，出生减速等按已批口径省略。源/卡帧关系与差异见 report.md。"

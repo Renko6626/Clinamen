@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 7 Extra 关底第三符 「勁疾技「デンスクラウド」」"
+source = "th17"
+origin = "TH17 v1.00b Extra 关底第三符 BossCard3（源 st07bs.ecl.txt:1453-1501, 1503-1532）"
+source_ref = "st07bs.ecl.txt:1453-1501 (BossCard3), 1503-1532 (BossCard3_at); 入口 st07bs.ecl.txt:6-121 (Boss), 316-378 (Boss3 边界)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4320
+original_time_limit = 4200
+tags = ["stream", "dense", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源前奏 0 + 源 4200 帧符卡窗；显示 3500 → 等效 HP 24500。t90 起每 2 帧一发，基角每发 +3.883222 rad；出生距离 etDist -280 加 ANIM 反退 2px；两段 ±1° 随机角加速度（10/100 帧）与 弹龄 330 帧换型 12/13 保留。源/卡帧关系与已接受差异见 report.md"

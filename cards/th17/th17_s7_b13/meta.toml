@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 第7非符 (Boss7)"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程，关底 Boss7 非符（st07bs:Boss7 / Boss7_at）"
+source_ref = "st07bs.ecl.txt:682-745"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4320
+original_time_limit = 4200
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲后开段；源 HP 18000 与 3000 血线之差按等效 15000；段计时 4200；源/卡帧偏移见 report.md"

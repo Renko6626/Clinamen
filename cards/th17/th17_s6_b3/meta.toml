@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 Boss 二非"
+source = "th17"
+origin = "TH17 v1.00b Stage 6，关底 Boss2（二非）；入口见任务单 source.txt"
+source_ref = "st06bs.ecl.txt:217-270"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3120
+original_time_limit = 3000
+tags = ["aimed", "spiral", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "可削 HP 19800-3800=16000；练习缓冲120帧含在3120内。帧换算、省略与近似见 report.md"

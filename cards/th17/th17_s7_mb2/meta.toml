@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 中 Boss 第二符 血戦「獄界視線」"
+source = "th17"
+origin = "TH17 v1.00b Extra，中 Boss MBoss2 符卡（spellEx 89）"
+source_ref = "st07mbs.ecl.txt:79-121 (MBoss2), 256-311 (MBossCard2), 348-397 (MBossCard2_at2b)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2700
+original_time_limit = 2400
+tags = ["laser", "ring", "random", "wall"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 180 帧过场（setInvuln 180 + wait 180）+ 源 2400 帧符卡窗；显示 2400 → 等效 HP 16800。宣言 t90 起每 120 帧一组：40 路箭弹环 + 四角 Line（mask31 不反射，越墙同帧从棒首发 50/80 路子环），母棒 L→256、宽 8、[0.1L,0.9L] 判定。源参数 A 未被读取。动物灵/掉落/演出省略；源/卡帧关系见 report.md"

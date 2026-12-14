@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 Boss1 非符"
+source = "th17"
+origin = "TH17 v1.00b Extra 关底（Boss1 非符）；入口与攻击见 st07bs.ecl，入口状态见 st07.ecl"
+source_ref = "st07bs.ecl.txt:122-149 (Boss1), 201-226 (Boss1_at)；入口状态 st07.ecl.txt:842-856"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3720
+original_time_limit = 3600
+tags = ["ring", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入3720时限；源可削15000（18000−3000），独立起点(0,128)，半径20/24。每组锁一次玩家角、3路固定环、100轮×wait3，基角每轮±8°（源0.13962634 rad）；两组+8/−8交替异步，组间隔160，重叠任务独立；每轮基点为当时本体+(0,−24)。VELTIME 60帧至4再30帧至1；ANIM反退4×0.5并入出生距离。源/卡帧关系与差异见 report.md"

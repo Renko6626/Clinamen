@@ -1,0 +1,13 @@
+verified = true
+title = "Extra Stage 关底 第6非符 (Boss6)"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程，关底 Boss6；入口 st07bs.ecl.txt:588-653"
+source_ref = "st07bs.ecl.txt:588-653"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4320
+original_time_limit = 4200
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 练习缓冲 + 源 Boss6 4200 帧；等效 HP 15000 (=18000-3000)。差异见 report.md"

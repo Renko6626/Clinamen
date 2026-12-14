@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 第8波（MainSub07）"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程 MainLatter→MainSub07；Cir02 左右随机角单发编队"
+source_ref = "st07.ecl.txt:1132-1176 (MainSub07), 1178-1221 (MainSub07b), 90-106 (Cir02), 108-129 (Cir02_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2020
+original_time_limit = 1900
+tags = ["random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧关系与已接受差异见 report.md；左右各 5×20+4 额外共 208 只真实 Cir02，HP320，无源无敌；队列道具仅为掉落编号，随动物灵/道具省略；TIME_LIMIT=120 缓冲+1900 原生（1400 编队+500 尾）"

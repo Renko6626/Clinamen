@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底五符「鬼形造形術」"
+source = "th17"
+origin = "TH17 v1.00b Stage 6，Boss5 过场与 BossCard5"
+source_ref = "st06bs.ecl.txt:606-648,1744-1924"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3880
+original_time_limit = 3600
+tags = ["ring", "spiral", "aimed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧缓冲 + 160 帧过场 + 3600 帧符卡窗。显示 HP 3500，等效可削 24500；四路独立发射与八向环。"

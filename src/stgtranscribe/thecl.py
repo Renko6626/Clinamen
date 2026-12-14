@@ -1,9 +1,9 @@
-"""thecl（`thecl -g 6`）解码文本的解析器。
+"""thecl 解码文本的解析器（TH06NC / TH07 zero318）。
 
-只认本仓实际出现的写法（2026-09-16 对 th06nc 7 个文件实测）：
+支持本仓实际出现的写法：
 
 - 块：`sub SubN()` / `timeline TimelineN()`，下一行 `{`，块尾 `}`。
-- 时间标签：`+N: //绝对帧`——取 `//` 后的绝对帧（块内时间，从 0 起）。
+- 时间标签：`+N: //绝对帧` 取 `//` 后的绝对帧；`-1:` 保留负时间（TH07 时间轴结尾）。
 - 难度前缀：行首 `!E` / `!NHL` / `!*` …，**粘滞**到下一个前缀；可叠写（`!L!*`，取最后一个）；
   每个块开头重置为全难度。
 - 跳转标签：独占一行的 `名字:`，记录所在位置的块内时间。
@@ -21,7 +21,7 @@ from pathlib import Path
 RANK_ALL = "ENHL"
 
 _BLOCK_RE = re.compile(r"^(sub|timeline)\s+([A-Za-z_][A-Za-z0-9_]*)\(\)\s*$")
-_TIME_RE = re.compile(r"^\+(\d+):\s*//\s*(\d+)\s*$")
+_TIME_RE = re.compile(r"^(?:\+\d+:\s*//\s*(\d+)|(-\d+):)\s*$")
 _LABEL_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):\s*$")
 _RANK_RE = re.compile(r"^!([A-Z*]+)")
 _INSTR_RE = re.compile(r"^([a-z_][a-z_0-9]*)\((.*)\);\s*$")
@@ -29,6 +29,7 @@ _INSTR_RE = re.compile(r"^([a-z_][a-z_0-9]*)\((.*)\);\s*$")
 # 引用别的 sub 的指令 → 引用种类（refs / closure 用）。参数下标 = 目标 sub 名所在位。
 SUB_REFS: dict[str, tuple[str, int]] = {
     "call": ("call", 0),
+    "call_repeat": ("call", 1),
     "call_lss": ("call", 0),
     "call_leq": ("call", 0),
     "call_equ": ("call", 0),
@@ -37,9 +38,12 @@ SUB_REFS: dict[str, tuple[str, int]] = {
     "call_neq": ("call", 0),
     "death_callback_sub": ("death_callback", 0),
     "life_callback_sub": ("life_callback", 0),
+    "life_callback_ex": ("life_callback_ex", 2),
     "timer_callback_sub": ("timer_callback", 0),
     "enemy_interrupt_set": ("interrupt", 0),
     "enemy_create": ("spawn", 0),
+    "enemy_create_abs": ("spawn", 0),
+    "enemy_create_rel": ("spawn", 0),
     "enemy_create_mirror": ("spawn", 0),
     "enemy_create_random": ("spawn", 0),
     "enemy_create_mirror_random": ("spawn", 0),
@@ -145,7 +149,7 @@ def parse(text: str, path: str = "") -> EclFile:
             continue
         m = _TIME_RE.match(s)
         if m:
-            time = int(m.group(2))
+            time = int(m.group(1) or m.group(2))
             continue
         m = _LABEL_RE.match(s)
         if m:
@@ -178,8 +182,9 @@ def unquote(tok: str) -> str | None:
     return tok[1:-1] if len(tok) >= 2 and tok[0] == tok[-1] == '"' else None
 
 
-def refs(block: Block) -> list[tuple[str, str, Instr]]:
-    """块内引用别的 sub 的指令：(种类, 目标 sub 名, 指令)。"""
+def refs(block: Block, *, game: int | None = None) -> list[tuple[str, str, Instr]]:
+    """块内引用别的 sub 的指令：(种类, 目标 sub 名, 指令)。game=7 启用 TH07 隐式引用。"""
+    sub_number = re.fullmatch(r"Sub([0-9]+)", block.name) if game == 7 and block.kind == "sub" else None
     out = []
     for i in block.instrs:
         spec = SUB_REFS.get(i.name)
@@ -187,10 +192,15 @@ def refs(block: Block) -> list[tuple[str, str, Instr]]:
             target = unquote(i.args[spec[1]])
             if target:
                 out.append((spec[0], target, i))
+        elif sub_number and i.name == "ex_ins_call" and i.args[:1] == ("17",):
+            # TH07 v1.00b 0x419963：在蝶弹的位置生成敌人，入口编号为当前 sub + 1。
+            out.append(("spawn", f"Sub{int(sub_number[1]) + 1}", i))
     return out
 
 
-def closure(ecl: EclFile, roots: list[str], kinds: set[str] | None = None) -> list[str]:
+def closure(
+    ecl: EclFile, roots: list[str], kinds: set[str] | None = None, *, game: int | None = None
+) -> list[str]:
     """从 roots 出发沿引用可达的 sub（含 roots），按首次到达顺序。kinds=None 时跟全部引用种类。"""
     seen: list[str] = []
     stack = list(reversed(roots))
@@ -199,7 +209,7 @@ def closure(ecl: EclFile, roots: list[str], kinds: set[str] | None = None) -> li
         if name in seen or name not in ecl.subs:
             continue
         seen.append(name)
-        for kind, target, _ in reversed(refs(ecl.subs[name])):
+        for kind, target, _ in reversed(refs(ecl.subs[name], game=game)):
             if kinds is None or kind in kinds:
                 stack.append(target)
     return seen

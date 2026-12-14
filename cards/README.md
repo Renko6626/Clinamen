@@ -5,6 +5,7 @@
 ```text
 cards/
   th06/<卡ID>/       东方红魔乡转写卡
+  th07/<卡ID>/       东方妖妖梦转写卡
   th14/<卡ID>/       东方辉针城训练卡
   th15/<卡ID>/       东方绀珠传训练卡
   th16/<卡ID>/       东方天空璋训练卡
@@ -34,14 +35,15 @@ card_filter = { sources = ["th06", "synthetic"] }
 | 来源 | 卡数（含暂停） | verified |
 |---|---:|---:|
 | TH06 | 166 | 166 |
+| TH07 | 2 | 2 |
 | TH14 | 124 | 0 |
 | TH15 | 128 | 0 |
 | TH16 | 110 | 0 |
-| TH17 | 79 | 79 |
+| TH17 | 122 | 122 |
 | TH18 | 110 | 6 |
 | synthetic | 50 | 50 |
 
-全库 767 张，其中 verified 301 张。扣除 3 张暂停合成卡，verified 启用 298 张，full 启用 764 张。TH17 的收录与搁置边界见[本作指南](../transcribe/th17/README.md)。
+全库 812 张，其中 verified 346 张。扣除 3 张暂停合成卡，verified 启用 343 张，full 启用 809 张。[TH07](../transcribe/th07/README.md) 已收录一面开场编队和六面华灵。TH17 的收录与搁置边界见[本作指南](../transcribe/th17/README.md)。
 
 `card_filter` 可用 `sources`、`tags`、`ids`、`exclude_synthetic_kinds` 四个字符串列表；空列表不限制，tags为全部匹配。只选TH18可写 `sources=["th18"]`；指定tags/ids时须同步选择该卡集合适用的评测清单。旧T2–T4配置用 `exclude_synthetic_kinds=["laser_specialist"]` 保持只加30张变体的范围；T5及后续混合配置包括17张启用的专项卡。默认配置加载整个 verified 池。
 

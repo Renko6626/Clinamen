@@ -1,6 +1,6 @@
 # 证据位置
 
-最后核对：2026-11-24（实验记录入口）。进度、实验数值和具体调查放在原报告，记忆只保留入口。
+最后核对：2026-12-14（TH07、TH17 原生工程入口）。进度、实验数值和具体调查放在原报告，记忆只保留入口。
 
 ## 原作行为与 Ghidra
 
@@ -8,10 +8,12 @@ renkolab 根目录为 `/data/sunyunbo/www/renkolab`。处理原生行为前读�
 
 | 资料 | 相对 renkolab 的路径 |
 | --- | --- |
+| TH07 持久工程 | `local/th07.v1.00b/ghidra_projects/th07.exe.gpr`，版本索引在相邻的 `renkolab-nipporita/games/th07.v1.00b/INDEX.md`。见[本作源与工具](../../transcribe/th07/README.md#源与工具) |
 | TH08 样本与持久工程 | `games/th08.v1.00d/INDEX.md`；`local/th08.v1.00d/ghidra_projects/th08.exe.gpr`（2026-11-08 建库并导入 th-re-data）；训练侧准备见 `transcribe/th08/README.md` |
 | TH14 样本与持久工程 | `games/th14.v1.00b/INDEX.md`；`local/th14.v1.00b/ghidra_projects/th14.exe.gpr`（2026-11-09 建库并导入 th-re-data）；工具用完整版本键 `th14.v1.00b`，训练侧入口见 `transcribe/th14/README.md` |
 | TH15 样本、版本与研究入口 | `games/th15.v1.00b/INDEX.md` |
 | TH16 样本、版本与研究入口 | `games/th16.v1.00a/INDEX.md` |
+| TH17 样本与持久工程 | `games/th17.v1.00b/INDEX.md`、`local/th17.v1.00b/ghidra_projects/th17.exe.gpr`。见[本作指南](../../transcribe/th17/README.md) |
 | TH18 样本、版本与研究入口 | `games/th18.v1.00a/INDEX.md` |
 | 已有 TH16 Ghidra 工程 | `local/th16.v1.00a/ghidra_projects/th16.exe.gpr`（同目录 `.rep`） |
 | TH15 Ghidra 工程与 funcSet 专项 | `local/th15.v1.00b/ghidra_projects/th15.exe.gpr`；`engine/ecl/th15/01-funcset-callbacks.md`（2026-11-08 按用户授权建库并导入 th-re-data） |

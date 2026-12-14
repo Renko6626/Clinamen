@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底 Boss1 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 关底（Boss1 非符）；入口与攻击见 st06bs.ecl"
+source_ref = "st06bs.ecl.txt:89-118 (Boss1), 156-215 (Boss1_at)；入口状态 st06bs.ecl.txt:8-87"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3120
+original_time_limit = 3000
+tags = ["aimed", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入3120时限；源可削16000（18600−2600）。每轮锁一次玩家角，30轮×wait5；路间步进从400°每轮减31°（Lunatic 27°），Easy仅偶数轮。三发射器2路扇+10个圆周偏移点+中心/尾部，ANIM反退4帧并入出生距离。源/卡帧关系与已接受差异见 report.md"

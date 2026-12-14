@@ -1,4 +1,4 @@
-"""TH06 / TH14 / TH15 / TH16 / TH18 转写卡自动验收四层（TH06 spec §8；现代作沿用 TH18 附录）。
+"""原作转写卡自动验收四层（TH06 spec §8；现代作沿用 TH18 附录）。
 
     python -m stgtranscribe.validate <卡目录> [--json 输出文件] [--skip-rl]
 
@@ -86,6 +86,12 @@ def lint(card: Path) -> tuple[list[str], dict]:
     r = meta.get("ranks")
     if isinstance(r, list) and not (len(r) == 2 and all(isinstance(x, int) for x in r) and 0 <= r[0] <= r[1] <= 4):
         errs.append("meta.toml ranks 应为 [lo, hi] 且 0 ≤ lo ≤ hi ≤ 4")
+    elif source == "th07" and isinstance(r, list):
+        if card.name.startswith(("th07_s7_", "th07_s8_")):
+            if r != [4, 4]:
+                errs.append("TH07 Extra / Phantasm 的 ranks 应为 [4, 4]")
+        elif r[1] > 3:
+            errs.append("TH07 正篇 ranks 仅限 0–3")
     if meta.get("marks") not in ([0], None):
         errs.append("meta.toml marks 应为 [0]")
     tl = meta.get("time_limit")
@@ -181,6 +187,13 @@ def check_runs(report: Report, card: Path, meta: dict) -> None:
 def opening_death_rate(card: Path, rank: int, episodes: int = OPENING_EPISODES, seed: int = 1, *,
                        force_enemy_invulnerable: bool = False) -> float:
     """env 自带预热关掉，照卡池规则自己闭眼游走 120 帧（9 方向，每段 8–32 帧），统计死亡比例。"""
+    rate, _ = _opening_trials(card, rank, episodes, seed, force_enemy_invulnerable, check_up=False)
+    return rate
+
+
+def _opening_trials(card: Path, rank: int, episodes: int, seed: int, force_enemy_invulnerable: bool,
+                    *, check_up: bool) -> tuple[float, int | None]:
+    """保留随机样本的种子和分母。额外的直上轨单独记录首次死亡帧。"""
     import numpy as np
     import stg_rl
     from stgagent import consts as C
@@ -189,39 +202,49 @@ def opening_death_rate(card: Path, rank: int, episodes: int = OPENING_EPISODES, 
             C.BTN_DOWN | C.BTN_LEFT, C.BTN_LEFT, C.BTN_UP | C.BTN_LEFT]
     img = stg_rl.compile_dir(card)
     options = {"force_enemy_invulnerable": True} if force_enemy_invulnerable else {}
-    env = stg_rl.VecEnv(episodes, max(1, min(4, os.cpu_count() or 1)), {"card": img},
+    env = stg_rl.VecEnv(episodes + int(check_up), max(1, min(4, os.cpu_count() or 1)), {"card": img},
                         [stg_rl.Start(image="card", mark=0, rank=rank, weight=1.0)],
                         max_frames=OPENING_FRAMES + 60, warmup_max=0, seed=seed + rank, **options)
     buf = env.reset()
     rng = random.Random(seed * 7919 + rank)
     cur = [rng.choice(dirs) for _ in range(episodes)]
     left = [rng.randint(8, 32) for _ in range(episodes)]
+    if check_up:
+        cur.append(C.BTN_UP)
+    up_death = None
     ended = [False] * episodes
     died = 0
-    for _ in range(OPENING_FRAMES):
+    for frame in range(1, OPENING_FRAMES + 1):
         for i in range(episodes):
             if left[i] == 0:
                 cur[i], left[i] = rng.choice(dirs), rng.randint(8, 32)
             left[i] -= 1
         env.step(np.array(cur, dtype=np.uint32))
         done = buf["done"]
+        if check_up and up_death is None and int(done[episodes]) == 1:
+            up_death = frame
         for i in range(episodes):
             if not ended[i] and int(done[i]) != 0:
                 ended[i] = True
                 died += int(done[i]) == 1
-    return died / episodes
+    return died / episodes, up_death
 
 
 def check_opening(report: Report, card: Path, meta: dict) -> None:
     lo, hi = meta["ranks"]
+    strict = meta.get("source") == "th07"
+    limit = 0.0 if strict else OPENING_MAX_DEATH_RATE
     for rank in range(lo, hi + 1):
-        rate = opening_death_rate(
-            card, rank, force_enemy_invulnerable=meta.get("force_enemy_invulnerable_by_default", False),
+        rate, up_death = _opening_trials(
+            card, rank, OPENING_EPISODES, 1, meta.get("force_enemy_invulnerable_by_default", False),
+            check_up=strict,
         )
         report.opening_death_rate[rank] = rate
-        if rate > OPENING_MAX_DEATH_RATE:
+        if up_death is not None:
+            report.errors.append(f"rank {rank}: 练习缓冲期持续向上，第 {up_death} 帧死亡")
+        if rate > limit:
             report.errors.append(f"rank {rank}: 开场 {OPENING_FRAMES} 帧闭眼游走死亡率 {rate:.0%} > "
-                                 f"{OPENING_MAX_DEATH_RATE:.0%}（开场缓冲不够）")
+                                 f"{limit:.0%}（开场缓冲不够）")
 
 
 def validate(card: Path, skip_rl: bool = False, *, shot_probe: dict | None = None) -> Report:

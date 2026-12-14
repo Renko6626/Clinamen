@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 六面 道中 MainSub03 幻影三段编队"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 MainSub03 / Phantom01 / Phantom01_at / Phantom02 / Phantom02_at"
+source_ref = "st06.ecl.txt:861-943,965-986,988-1028,1030-1049,1051-1073"
+ranks = [0, 3]
+marks = [0]
+time_limit = 2480
+original_time_limit = 2360
+tags = ["aimed", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧=源帧+120（开场缓冲只加一次）。源段 20×30 + 3 固定 + 20×24 + 30×15 + 30×10 = 1830 帧，随后 wait(130)，MainLatter 的 wait(400) 计入 2360 帧窗口；TIME_LIMIT=2480。Phantom HP100，前 20 轮与 t600 三只、后两组均为 Phantom01（仅 H/L 发弹）；末 30 轮 Easy 仍 Phantom01，N/H/L 用 Phantom02。动物灵、掉落、ANM 与音效按批准口径省略；随机角/位置按 %RANDF2∈[-1,1)、%RANDF∈[0,1) 还原。"

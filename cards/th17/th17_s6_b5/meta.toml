@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底 非符 3"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 关底第三非符 Boss3；入口 st06bs.ecl.txt:354-408，攻击子程序 st06bs.ecl.txt:410-486"
+source_ref = "st06bs.ecl.txt:354-486"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3120
+original_time_limit = 3000
+tags = ["random", "wall"]
+laser_approx = false
+lower_half_blocked = false
+notes = "练习缓冲120并入段时限；可削血量 19000-3000=16000；出生 ANIM 仅保留 4×速度反退；动物灵、纯表现与掉落按批准范围省略。源/卡帧关系与差异见 report.md"

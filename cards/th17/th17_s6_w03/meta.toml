@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 道中 第 3 波（MainSub02）"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 普通流程 MainLatter→MainSub02；ECir02 旋转编队"
+source_ref = "st06.ecl.txt:810-859"
+ranks = [0, 3]
+marks = [0]
+time_limit = 710
+original_time_limit = 590
+tags = ["aimed", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源/卡帧换算与已接受差异见 report.md；120 帧练习缓冲只加一次，590 原生含末组后 200 帧至下一波"

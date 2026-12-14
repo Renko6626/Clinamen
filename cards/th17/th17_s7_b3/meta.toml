@@ -1,0 +1,13 @@
+verified = true
+title = "Extra Boss 二非"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底 Boss2（第二非符）；入口见任务单 source.txt"
+source_ref = "st07bs.ecl.txt:228-287,289-314"
+ranks = [4, 4]
+marks = [0]
+time_limit = 3720
+original_time_limit = 3600
+tags = ["ring", "spiral", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "可削 HP 18000-3000=15000；练习缓冲120帧含在3720内；源 setInvuln(120) 在缓冲后。固定环 4 路×100 轮、每轮 wait(3)，基角每组锁一次、角步 ±8° 交替；VELTIME 60帧至5再30帧至1；ANIM 反退 4×0.5 已并入 sh_dist(30)。moveLimit 沿用 (0,128,240,224)。"

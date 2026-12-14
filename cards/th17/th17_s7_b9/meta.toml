@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 第 5 非符"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底 Boss5（第 5 非符）；入口与攻击见 st07bs.ecl Boss5/Boss5_at"
+source_ref = "st07bs.ecl.txt:498-560 (Boss5); 562-586 (Boss5_at)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4320
+original_time_limit = 4200
+tags = ["ring", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 4200 帧源时限；源可削 17200-2200=15000，按普通伤害到零或超时结束。固定 7 路环、40 轮 wait(3)、基角每轮 ±3.883222 rad，etDist 32 叠加 ANIM 反退 4×0.5、出弹点 (0,-24)，VELTIME 60 帧到 6，moveRand(60,4,1.0)。源/卡帧关系与省略项见 report.md"

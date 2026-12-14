@@ -55,7 +55,14 @@ STEP 入段目标速 s≤−999990 保存进入时逻辑速；其 r 预解析按
 - SIZE 的原生逐帧判定消费者已核，详见下面独立小节。
 - HOMING 出现在 st04bs:BossCard1_at2/BossCard2_at2 与 st07bs:BossCard4_at；与长 OFFSCREEN、SIZE、WAIT、VELTIME 共存。向量更新与逻辑速需分别保存，按实际进入时点和同 tick 完成后的重跑顺序推进；不能在发射时取一次玩家位置。
 - INVULN 的 12 处集中 st06bs:BossCard2_at/BossCard3_at 与 Extra 多段。作为长保护计数时和清弹／反应编号有关，必须保留到卡片机制判定；无通用目标保护 API。st06bs:BossCard2_at 的 REACT 与长 OFFSCREEN/INVULN 同时出现；[特殊回调](special-functions.md) 已核 funcCall(1) 遍历活动弹并修改运动。0x428fe0–0x428ffa 按编号区间筛选（读取 +0x658），0x429003 重设 EX index，0x42907e 写入 type 0x20000。不是纯视觉。
+- Extra 第五符、第七符在禁炸弹、无中途清弹的单段内，触碰自机后仍须保留保护中的弹。ENGINE_VER40 的普通敌弹命中只触发自机决死窗口，不会仅因接触置清除位；独立 WAIT 仍按原值执行。第五符按固定方向前 975 帧禁射、此后空输入，帧 1060 触弹，1061 同弹仍按速度积分。[第五符接触实测](../work/th17/stage07/th17_s7_b10/checks/ex128_rank4.log)
 - DELETE/SETSPRITE 需分别保留源取消时点及新型几何。逐弹任务和 xform 的物理槽、任务池限制见 [目标 EX](../th18/ex-effects.md)；若无法表达，不通过减少弹数、缩短时间或池扩大来掩盖。
+
+### 普通弹出生与屏外回收
+
+TH17 v1.00b 的 `shoot_one` 在 0x4163f7 将 +0x664 置为 5。每拍位移后，0x415319–0x4153db 先检查显式 OFFSCREEN 和该计数，再减计数。没有显式保护时，前 5 次更新免于屏外回收，第 6 次起检查当前位置，不要求弹已进入过场内。设当前精灵矩形宽、高分别为 W、H，倍率为 S，弹心须满足 `−192−SW/2 < x < 192+SW/2` 和 `−64−SH/2 < y < 448+SH/2`。这里用精灵矩形，不用碰撞半径。
+
+Extra 第九符的 type 5 / color 13 连续弹沿用省略出生动画、保留反退的口径。飞行精灵 16×16，倍率 1；弹心边界为 x∈(−200,200)、y∈(−72,456)。`SLOW_XFORM` 屏蔽目标固定回收边距，从第 6 拍起用当拍位移后的坐标判界。第一批在卡帧 456 和 460 各有 10 颗，461 剩 4 颗。[第九符机验](../work/th17/stage07/th17_s7_b17/validate.json)
 
 ### SIZE：碰撞尺寸随插值实际生效
 
@@ -81,6 +88,8 @@ ENGINE_VER 40／stg_rl 0.4.18 可在敌弹 xform 中使用 `size_over(from_scale
 
 实际 4 处 laserNew、8 处 laserOn、62 处 laserCancel，无 703/711/713 直接创建。Line 配置出现在 st03bs:BossCard2_at2b、st07mbs:MBossCard2_at2b、st07bs:BossCard2_at/BossCard6_at3。700 的 4 个浮点写入 0x424d84–0x424db6；702 在 0x4252cf–0x42547b 复制 18 条 EX、发射位置/角/速及四项尺寸，向 LaserManager::allocate_new_laser(0, …) 创建 LaserLine。实际参数首项及第三项均为零，第二项为棒长量级，末项为宽度。不能把 702 当作普通弹扇面发射，原生只创建一条 Line。
 Line 的 EX 消费者不同于普通弹（0x435f90），tick 在 0x437060。三面和 Extra 中 Boss 的 Line 使用 mask=31 的 BOUNCE、SHOOT/SHOOT_DATA 等配对；Extra 关底 Line 还使用 OFFSCREEN、WAIT 与 ACCEL 改速等。须确认端点、发弹基点、与生效期的关系才能写目标；单靠 lz_speed 不具备 EX 复制、反弹、逐条子发射的同形通路。
+
+Extra 关底 BossCard2_at 的 Line 在创建帧就处理首个 ACCEL。速度从 6 开始，前 30 拍每拍减 0.2，第 31–70 拍停留，第 71–110 拍每拍加 0.19。ACCEL、WAIT 先检查旧计数，到期后同拍重入 EX，分别见 0x4370b2、0x437425、0x4374d2。Line 的 OFFSCREEN(120) 在 0x4363e7–0x436429 写入 +0x5b8，0x4375ab 和 0x437698 在计数仍为正时跳过屏外回收并递减。此后 0x4375b9–0x437677 分别检查未裁剪的尾、首端点，按源宽 16 扩界；两个端点均在外才回收。这里用源宽，不用命中判定宽 8。目标每拍先更新尾部原点、再以 `lz_start(lz, L * 0.1fx)` 和 `lz_speed(lz, L * 0.8fx, L * 0.8fx)` 重建当帧判定区间，避免随加减速反复从零增长。
 
 另有 st06bs:BossCard3_at 通过普通弹 EX LASER(a=1) 创建 Infinite。0x417b25–0x417d70 将 d 的低字节 flags 清 bit1 再置 bit1，bits8..15 作为起始 EX index，bit16 作为删父；实际 d=67584（0x10800），复制从 index 8 开始，删父。后记录的 type 虽是 16384，其 4 个整数在此处实际是 startup/expand/hold/shrink，r/s 为宽度/距离，不能按 SHOOT_DATA 解。双方原生创建数据表同类，但目标三态 laser 没有动态宽度写口，原生 Infinite 的 expansion 是碰撞期；恒宽直接替代不能宣称精确（消费者 0x439b20 / 0x43a0e0）。Line 碰撞函数 0x437830 要求 L>16 且 w>3。flag bit1 为 0 时沿角前移 L/10，判定长 4L/5，否则使用整段。Infinite 碰撞函数 0x43a0e0 只允许状态 2/4 且 L>16，长度取 0.9L，不做近端缩短。两者 w<32 时判定完整宽为 w/2；w≥32 时 Line 为 (w−16)/2，Infinite 为 2(w−8)/3。证据常量：0x4a3cc8=16、0x4a3c58=3、0x4a3cb4=10、0x4a3c84=4、0x4a3c98=5、0x4a3ce8=32、0x4a3b48=0.5、0x4a3b88≈0.9。与 [TH18 激光表](../th18/lasers.md) 对应子集一致；实际 w=16 的目标判定宽为8，但仍需逐帧核对增长和缩短。可用目标 `laser/lz_speed/lz_start/lz_rotate/lz_origin/lz_anchor/lz_cancel` 表达静态/直线棒子子集；现有 API 的 `lz_speed` 会重设 end，且无 width setter，见 [引擎激光 API](../../../stg-engine/docs/ecl-lang/9-lasers.md)。
 

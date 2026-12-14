@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 MainSub06 GirlC01 两批"
+source = "th17"
+origin = "TH17 v1.00b Extra 道中，MainSub06（含 GirlC01/GirlC01_at）；入口见任务单"
+source_ref = "st07.ecl.txt:1115-1130,534-556,558-583"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1360
+original_time_limit = 1240
+tags = ["random", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲后按源 t0/t240 各创建两只 2000HP GirlC01（-64/64,-48），相对创建按父 FINAL 处理；源无原生血线，1240 为单波练习预算。保留 setHurtbox(32,32)/setHitbox(24,24) 的半边长 16/12，无额外无敌。移动 2.0→0.2（80 帧二次入）、wait300、再 0.2（80 帧）、wait300、1.4（80 帧），随后源无限 wait(1000) 循环。GirlC01_at 在子任务龄 60 起每 8 帧发一波、共 80 波：etAim(0,3) 固定向环在 N=M=1 退化为单发，type33 色1、首速 1.0（1.5 只作末速端点不用），每波同角两颗，分别带 ANGLE_ACCEL 240 帧 ±0.3°/帧（目标 55BAM/帧）后置零；etEx ANIM a=1 的四帧反退以 sh_dist(-4) 保留。基角 %RANDRAD 取 [-π,π)，每波累加 3.883222 rad（40503 BAM）。源 %F0 的 ±1 在本闭包内无消费者；动物灵、掉落、ANM/音效按批准省略。"

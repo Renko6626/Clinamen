@@ -1,0 +1,13 @@
+verified = true
+title = "Stage Extra 关底第二符 勁疾技「ライトニングネイ」"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底第二符 BossCard2（spellEx 92）"
+source_ref = "st07bs.ecl.txt:1371-1423 (BossCard2), 1425-1451 (BossCard2_at); Boss 6-121（入口受击框与本体 HP 依据）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4320
+original_time_limit = 4200
+tags = ["laser", "random", "fast", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 4200 帧符卡窗；显示 3000×7 → 本体等效 HP 21000。每次 BossCard2_at 逐 2 帧生成 40 条 Line（速 6、长 320、源宽 16→目标判定宽 8，判定段 [0.1L,0.9L]，L>16 起判）；每条 Line 按源 EX ACCEL -0.2×30、WAIT 40、ACCEL +0.19×40 逐帧改速，先长到 320 再平移，保留 OFFSCREEN 120，后续未裁剪两端均出界时回收。两次同步组后 moveRand(60,4,1.0)，再异步+同步并行各 40 条。源/卡帧关系与已接受差异见 report.md"

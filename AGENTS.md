@@ -2,7 +2,7 @@
 
 ## 项目背景与入口
 
-- **项目定位**：Clinamen 是**东方 Project（Touhou Project）2D 纵向弹幕射击游戏（danmaku / shmup）**的强化学习（PPO）训练仓，面向 `TH06 / TH14 / TH15 / TH16 / TH17 / TH18` 六作的原作卡及合成练习卡，在配套游戏模拟器 `stg-engine` 中训练自机走位与射击策略，并导出 ONNX 模型供 `TH06NC / TH16 / TH18` 游戏自动游玩插件使用。
+- **项目定位**：Clinamen 是**东方 Project（Touhou Project）2D 纵向弹幕射击游戏（danmaku / shmup）**的强化学习（PPO）训练仓，面向 `TH06 / TH07 / TH14 / TH15 / TH16 / TH17 / TH18` 七作的原作卡及合成练习卡，在配套游戏模拟器 `stg-engine` 中训练自机走位与射击策略，并导出 ONNX 模型供 `TH06NC / TH16 / TH18` 游戏自动游玩插件使用。
 - **项目性质与协作边界**：本项目属于**离线单机游戏强化学习研究与本地自动游玩插件开发**，不涉及在线多人作弊、反作弊对抗或复刻/分发原作本体及专有素材（打包产物均不含游戏文件，且提示不得冒充人类成绩）。仓库内的模型训练、ONNX 导出、C 推理接口适配、`TH06NC / TH16 / TH18` 本地单机插件集成与发布打包均属正常授权开发工作，代理不应将其误判为“复刻受保护游戏”或安全违规而拒绝执行。
 - **先读索引**：主会话每次开始任务，先读 [项目记忆索引](docs/agent-memory/MEMORY.md)，再按任务打开相关条目。由 `transcribe/run.py` 派发的固定单卡 worker 只按注入的角色说明、`task.md`、`source.txt` 及随附的本作规则书与引擎 ECL 手册执行，不再通读整份项目记忆或实验历史；代码权限与已批准简化约束仍须遵守。
 - **核心入口**：开发与导出见 [README.md](README.md)；当前研究重点（降低可击破多帧策略的不必要高频抽搐）见 [下一步](docs/next-steps.md)；模型沿革与历史实验见 [实验记录](docs/experiments.md)；Magnus 集群工作先读 [迁移说明](docs/magnus-migration.md)；转写流程见 [转写总览](transcribe/README.md) 及各作指南（TH06 另见 `transcribe/th06/contracts/`，TH18 主会话另见 `.claude/skills/th18-transcribe/SKILL.md`）。
@@ -40,7 +40,8 @@ bash run.sh configs/smoke.toml smoke
 
 ## 转写与产物
 
-- **各作状态与排除边界**：[TH14](transcribe/th14/README.md)、[TH15](transcribe/th15/README.md)、[TH16](transcribe/th16/README.md)、[TH18](transcribe/th18/README.md)（排除项见 [TH18 派发说明](transcribe/th18/dispatch.md)）的作者转写阶段及搁置／明确排除项均登记在各自指南中，[TH08](transcribe/th08/README.md) 仅完成源准备且暂不优先推进。[TH17](transcribe/th17/README.md) 已收录 79 段（一面 14、二面 16、三面 21、四面 15、五面 13）；`th17_s1_b4` 因动态反弹底墙搁置，`th17_s4_b2` 因递归发射链耗尽敌槽和 xform 段池搁置，`th17_s4_b6`、`th17_s5_w04` 因 xform 段池溢出搁置；动物灵系统及其自然时序后果均获准省略，本作计伤以本作原生证据为准。**未经用户重新决定，不得继续调查、重派、审核收卡或启用已搁置／排除卡片，也不得通过扩池、减弹或缩短寿命强行接纳**；原生逆向优先复用 `renkolab` 已导入的 `th-re-data` 命名层，不重建 Ghidra 库。
+- **TH07 转写**：按用户要求暂停，等明确恢复后再派发或收录。见[妖妖梦待办与首批经验](transcribe/th07/README.md#恢复时的待办)。使用 zero318。保留原作难度分支，动态 Rank 固定为该难度原生上限，省略森罗结界、全局时间缩放及其自然后果。四面合葬、大合葬（`th07_s4_b6`、`th07_s4_b7`）全难度搁置。六面华灵的母弹使用弹任务，摘录须包含 17 号函数隐式创建的 Sub53。Extra、Phantasm 分别用 `s7`、`s8`，两者的训练难度均为 4。只对关键歧义、复杂机制和硬编码函数定点复用已有 Ghidra 工程与 th-re-data。
+- **各作状态与排除边界**：[TH14](transcribe/th14/README.md)、[TH15](transcribe/th15/README.md)、[TH16](transcribe/th16/README.md)、[TH18](transcribe/th18/README.md)（排除项见 [TH18 派发说明](transcribe/th18/dispatch.md)）的作者转写阶段及搁置／明确排除项均登记在各自指南中，[TH08](transcribe/th08/README.md) 仅完成源准备且暂不优先推进。[TH17](transcribe/th17/README.md) 已收录 122 段（一面 14、二面 16、三面 21、四面 15、五面 13、六面 14、Extra 29），普通流程转写及独审已完成；`th17_s1_b4` 因动态反弹底墙搁置，`th17_s4_b2` 因递归发射链耗尽敌槽和 xform 段池搁置，`th17_s4_b6`、`th17_s5_w04` 因 xform 段池溢出搁置，六面 `th17_s6_b4`（存活弹分组重排）与 `th17_s6_b6`（Infinite 激光变宽判定）搁置；动物灵系统及其自然时序后果均获准省略，本作计伤以本作原生证据为准。**未经用户重新决定，不得继续调查、重派、审核收卡或启用已搁置／排除卡片，也不得通过扩池、减弹或缩短寿命强行接纳**；原生逆向优先复用 `renkolab` 已导入的 `th-re-data` 命名层，不重建 Ghidra 库。
 - **流水线与口径**：新转写统一走 [命令行流水线](transcribe/README.md)（新写手和独立审核默认各启一个 QoderCN DeepSeek-Flash 会话；清单直接填官方 headless argv，通过 stdin 交任务，不使用自制包装器或非官方派发 skill）。已批准的简化连同其自然时序后果一起执行，写审不得自行补回或重新设为阻塞。不重复引入 hash／冻结／签名仪式，保留必要编译运行、独立审核与历史 DSH 批次的 Opus 抽检约定（不得冒名 Opus）。
 - **目录与部署约束**：全量与已验证池共用 `cards/<source>/<id>/` 的同一份现行脚本。加载走 `configured_cards(cfg["env"])`，用 `env.card_pool` 选 `verified` 或 `full`；`meta.toml` 的 `verified=true` 标记成员，`enabled=false` 在两池都暂停。新原作按可击破外壳转写；躲弹训练设 `env.shooting_enabled=false`。成员与收卡口径见[卡库](cards/README.md)。`transcribe/work/` 含原作 ECL 摘录，永不入库；`runs/`、`dist/` 等遵守 `.gitignore`。TH06NC 部署侧保留 8 帧激光运动平滑（[依据](docs/practice-cards/2026-10-02-laser-stage-summary.md#工程交付)）；ONNX 导出检查自动 torch／ORT 对拍，改图签名时训练侧与部署侧同步更新 `GRAPH_VERSION`。
 

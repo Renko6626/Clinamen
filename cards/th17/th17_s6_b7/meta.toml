@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底 Boss4 非符"
+source = "th17"
+origin = "TH17 v1.00b Stage 6，关底 Boss4（第四非符）；入口与调用闭包见任务单 source.txt"
+source_ref = "st06bs.ecl.txt:488-604（Boss4/Boss4_at）；前驱 st06.ecl.txt:607-615"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3120
+original_time_limit = 3000
+tags = ["ring", "random", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 3000 帧段内；可削 HP 16000 = 源 18700−2700。B 截断等待、moveRand、ANIM 反退与已接受差异见 report.md"

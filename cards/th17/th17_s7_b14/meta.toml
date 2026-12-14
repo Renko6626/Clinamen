@@ -1,0 +1,13 @@
+verified = true
+title = "Stage Extra 关底第七符 勁疾技「マッスルエクスプロージョン」"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底第七符 BossCard7（spellEx 97）；源 st07bs.ecl.txt:1975-2033 BossCard7、2035-2130 BossCard7_at"
+source_ref = "st07bs.ecl.txt:1975-2033 (BossCard7), 2035-2130 (BossCard7_at); 682-745 (Boss7 前驱，仅定位)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4920
+original_time_limit = 4800
+tags = ["ring", "random", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 4800 帧符卡窗，显示 3000→等效 HP 21000。源 t150 起每 350 帧一轮，连续 30 帧各发 4F 弹。逐发抽 WAIT，前两组分别抽 C 后逐弹递推，第二组保留反向变速和 type20/color1 换型。出生 ANIM 反退 4×初速，动物灵与演出省略。"

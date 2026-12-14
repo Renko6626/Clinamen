@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 关底符卡 4 埴輪「アイドルクリーチャー」"
+source = "th17"
+origin = "TH17 v1.00b Stage 6，关底第四符 BossCard4（源 st06bs.ecl.txt:1500-1591，子敌 1593-1618/1620-1660/1662-1702，本体异步 1704-1742）"
+source_ref = "st06bs.ecl.txt:488-493 (Boss4 血线), 527-528 (setInterrupt/lifeMarker), 1500-1591 (BossCard4), 1593-1618 (BossCard4_AtEt), 1620-1660 (BossCard4_at), 1662-1702 (BossCard4_at2), 1704-1742 (BossCard4_at3)"
+ranks = [0, 3]
+marks = [0]
+time_limit = 3720
+original_time_limit = 3600
+tags = ["aimed", "ring", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "卡帧 0 出生于 (0,128)，120 帧练习缓冲，源 t0 = 卡帧 120；源 +60/+60 入场保留为等待，首队子敌在源 t120；TIME_LIMIT 3720 = 120 + 3600。显示 2700 x7 = 可削 HP 18900，超时失败/击破收符。子敌 HP1000、受击 30->15、体碰 48->24，向下 0->4 二次入 200 帧，80 帧后异步上射扇形并按源保留 4 轮同步 at；本体 at3 仅 NHL。源/卡帧关系与已接受差异见 report.md"

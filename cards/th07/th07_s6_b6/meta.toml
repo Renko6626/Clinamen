@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 华灵「亡灵蝶 / 燕尾蝶 / 执念蝶 / 蝶妄想」"
+source = "th07"
+origin = "TH07 v1.00b Stage 6 关底第三符，Sub52–Sub54"
+source_ref = "ecldata6.ecl.txt:690-709,1011-1033,1717-1890"
+ranks = [0, 3]
+marks = [0]
+time_limit = 4020
+original_time_limit = 3900
+tags = ["aimed", "ring", "spiral", "curve", "split"]
+laser_approx = false
+lower_half_blocked = false
+notes = "Boss 22500 HP，练习缓冲 120 帧；宣言后 120 帧禁伤，随后 240 帧保护。每次锁定自机后追击 120 帧，再释放六颗蝶弹，只有色 4 续接。"

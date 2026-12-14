@@ -1,0 +1,13 @@
+verified = true
+title = "Stage Extra 道中 第 6 波（MainSub05）"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程 MainLatter→MainSub05；GirlD01 三只编队"
+source_ref = "st07.ecl.txt:1100-1108,625-697"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1080
+original_time_limit = 960
+tags = ["aimed", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "1080=120 帧练习缓冲+960 源段（末只 t=200 后留 760 帧）；120 缓冲只加一次，真实敌不加练习无敌。三只 GirlD01 保留源 HP 1700/1700/2000 与方形受击/体碰半边 16/12；击破只停本敌及其两条异步发射任务，已出弹照常。自机狙扇的 WAIT120+VELTIME60 与独立 48 路环分开转写；出生 ANIM 只保留沿弹角反退 4×初速（扇 16−2.4=13.6、环 48−9.6=38.4）。ANM、dropExtra、动物灵按批准省略。源/卡帧启动偏移见 report.md。"

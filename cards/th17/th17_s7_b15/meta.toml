@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 Boss8 非符"
+source = "th17"
+origin = "TH17 v1.00b Extra，Boss8 非符；入口 Boss() 公共段与 Boss8/Boss8_at 见 st07bs.ecl.txt"
+source_ref = "st07bs.ecl.txt:774-837,839-863"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4320
+original_time_limit = 4200
+tags = ["aimed", "ring", "spiral", "fast"]
+laser_approx = false
+lower_half_blocked = false
+notes = "源 20000->5000 的可削量 15000；120 练习缓冲后源 setInvuln(120)；两组异步固定环每 100 帧交替，37 轮 wait(3)；moveRand 复用 TH18 已核配方改限位参数。"

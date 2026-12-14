@@ -117,6 +117,24 @@ def test_timeline(ecl):
     ]
 
 
+def test_th07_timeline_keeps_negative_time():
+    ecl = parse("""
+timeline Timeline0()
+{
++80: //80
+    enemy_create("Main", 68.0f, 42.0f, 0.0f, 25, -1, 100);
+-1:
+    enemy_create_mirror("Tail", 96.0f, 42.0f, 0.0f, 25, -1, 100);
+}
+timeline Timeline1()
+{
+    msg_wait();
+}
+""")
+    assert [i.time for i in ecl.timelines["Timeline0"].instrs] == [80, -1]
+    assert ecl.timelines["Timeline1"].instrs[0].time == 0
+
+
 def test_refs_and_closure(ecl):
     assert [(k, t) for k, t, _ in refs(ecl.subs["Sub0"])] == [("call", "Sub1")]
     assert sorted((k, t) for k, t, _ in refs(ecl.subs["Sub1"])) == [
@@ -125,6 +143,75 @@ def test_refs_and_closure(ecl):
     ]
     assert closure(ecl, ["Sub0"]) == ["Sub0", "Sub1", "Sub2"]
     assert closure(ecl, ["Sub3"]) == ["Sub3"]
+
+
+def test_th07_sub_refs_keep_life_callback_out_of_direct_content():
+    ecl = parse("""
+sub Main()
+{
+    call_repeat(2, "Repeated");
+    call_repeat(0, -1);
+    enemy_create_abs("Absolute", 68.0f, 42.0f, 0.0f, 25, -1, 100);
+    enemy_create_rel("Relative", 24.0f, 0.0f, 0.0f, 25, -1, 100);
+    life_callback_ex(0, 36, "OnLife");
+}
+sub Repeated()
+{
+    ret();
+}
+sub Absolute()
+{
+    ret();
+}
+sub Relative()
+{
+    ret();
+}
+sub OnLife()
+{
+    ret();
+}
+""")
+    assert [(kind, target) for kind, target, _ in refs(ecl.subs["Main"])] == [
+        ("call", "Repeated"),
+        ("spawn", "Absolute"),
+        ("spawn", "Relative"),
+        ("life_callback_ex", "OnLife"),
+    ]
+    direct = ["Main", "Repeated", "Absolute", "Relative"]
+    assert closure(ecl, ["Main"], kinds={"call", "spawn"}) == direct
+    assert closure(ecl, ["Main"]) == [*direct, "OnLife"]
+
+
+def test_th07_ex_ins_call_17_spawns_next_numbered_sub():
+    ecl = parse("""
+sub Sub4()
+{
+    ex_ins_call(17, 1);
+    ex_ins_repeat(17, 0);
+    ex_ins_call(17, 0);
+    call_repeat(2, "Sub6");
+    ex_ins_call(17, 0);
+}
+sub Sub6()
+{
+    ret();
+}
+sub Sub5()
+{
+    ret();
+}
+""")
+    block = ecl.subs["Sub4"]
+    assert refs(block, game=7) == [
+        ("spawn", "Sub5", block.instrs[0]),
+        ("spawn", "Sub5", block.instrs[2]),
+        ("call", "Sub6", block.instrs[3]),
+        ("spawn", "Sub5", block.instrs[4]),
+    ]
+    assert closure(ecl, ["Sub4"], kinds={"call", "spawn"}, game=7) == ["Sub4", "Sub5", "Sub6"]
+    assert closure(ecl, ["Sub4"], kinds={"call"}, game=7) == ["Sub4", "Sub6"]
+    assert closure(ecl, ["Sub4"], kinds={"call", "spawn"}) == ["Sub4", "Sub6"]
 
 
 def test_unknown_line_is_an_error():

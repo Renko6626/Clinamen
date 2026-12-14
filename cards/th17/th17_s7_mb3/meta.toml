@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 中Boss 第三符 全霊鬼渡り"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程，中Boss MBoss3 → MBossCard3（spellEx 90）"
+source_ref = "st07mbs.ecl.txt:123-166,399-448,489-500,599-626,666-692"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2700
+original_time_limit = 2400
+tags = ["aimed", "curve", "mixed", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源前奏 180 + 段内 2400；Phantom 的 REL 椭圆层与 ABS 追踪在脚本内叠加；Phantom 保留源永久免伤与体碰；省略项与源/卡帧关系见 report.md"

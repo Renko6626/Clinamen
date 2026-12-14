@@ -6,7 +6,7 @@
 
 ## 作品参考与后续分面
 
-新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。已收录 79 段（一面 14、二面 16、三面 21、四面 15、五面 13），搁置 4 段。
+新批次给写手和审核者附同一套[弹型与常量](bullet-types.md)、[效果、激光与移动](effects.md)、[特殊回调](special-functions.md)、[杂项指令差异](runtime-differences.md)及[计伤与退出](damage.md)。普通发射、圆运动和可击破规则沿用上层契约。以下按 22 份原版 ECL 中实际配置的机制安排探路。已收录 122 段（一面 14、二面 16、三面 21、四面 15、五面 13、六面 14、Extra 29），正篇另有 6 段搁置。
 
 | 面 | 写审时优先检查 |
 |---|---|
@@ -14,8 +14,8 @@
 | 3 | BossCard2 的 Line 在棒首越墙时发射子弹，原线继续前进。两处 SIZE 都在未调用的 BossCard3_at2b 中。 |
 | 4 | BossCard1/2 有逐帧向量追踪，部分弹同时缩放；BossCard3 的 VELADD 是额外向量。 |
 | 5 | 本次差集未见新增专属回调或动态弹径；普通加速、等待、道中子发射及击破分支仍须实射核对。 |
-| 6 | BossCard2 按组重排既有弹，BossCard3 由弹生成变宽 Infinite 激光；两段分别探路。后两符仅省略已批准的动物灵部分。 |
-| Extra | 中 Boss 的 Line 与 SIZE、关底的运行中换型、带符号 STEP、HOMING、激光和 SIZE 分别核对。炸弹盾不改变常规开射口径。 |
+| 6 | BossCard2 和 BossCard3 已搁置，见[六面收录与搁置](#六面收录与搁置)。后两符仅省略已批准的动物灵部分。 |
+| Extra | 普通流程用 rank 4，按[实际调用](#extra-收录)核对 Line、换型、追踪和 SIZE。炸弹盾不改变常规开射口径。 |
 
 ## 一面共用口径
 
@@ -59,3 +59,27 @@
 五面 14 段中已收录 13 段：道中 `w01–w03`、`w05–w06`，中 Boss `mb1`，关底 `b1–b7`。均已通过实射和独立审核并升为 verified。[五面任务包](../work/th17/stage05/tasks.json)
 
 **搁置 `th17_s5_w04`**。原生编队的逐弹变速超过 2048 个 xform 段的容量，Normal 和 Lunatic 分别出现 7 次和 26 次分配失败。派发和收卡入口均拦截该段。[作者结论](../work/th17/stage05/th17_s5_w04/report.md) · [Lunatic 诊断](../work/th17/stage05/th17_s5_w04/checks/run_rank3.log)
+
+## 六面收录与搁置
+
+普通流程 16 段中已收录 14 段，均通过四档运行、禁射／实射对照和独立审核，已升为 verified。道中 `w01–w04` 对应 MainSub00–03，中 Boss 非符 `mb1` 在 w02 之后。关底前四组非符与符卡交替，`b9–b11` 分别包含 Boss5–7 的过场和对应符卡，不把无攻击的过场另切为非符。[六面任务清单](../work/th17/stage06/tasks.json)
+
+- 前三波 ECir 在场外提前一帧创建，主任务开启保护后才进入场内。首组第 124–183 帧不受伤，第 184 帧恢复受击。[第一波实射](../work/th17/stage06/th17_s6_w01/validate.json)
+- 首非的两路扇弹按未折叠的路间角取半角。二非从第二轮起先按本作 `validRad` 规约，再取半角。[首非独审](../work/th17/stage06/th17_s6_b1/review/verdict.json) · [二非独审](../work/th17/stage06/th17_s6_b3/review/verdict.json)
+- 末符按显示 HP 10000 的七倍计伤，保留三条血线和宣言后严格超过 30、60、90 秒的时间分支，先达到的条件触发换段。[末符实射](../work/th17/stage06/th17_s6_b11/validate.json)
+
+以下两段保留原编号，派发、收卡与升格入口均拦截。
+
+- **搁置 `th17_s6_b4`**（BossCard2）。需要按调用当帧的活动弹链顺序重排存活组，出生序号不能替代当帧次序，移动中也不能漏接新命令。见[分组回调](special-functions.md)。
+- **搁置 `th17_s6_b6`**（BossCard3）。母弹转换出的 Infinite 激光在扩张期已参与判定，恒宽激光不能还原逐帧变化的判定宽度。见[激光语义](effects.md)。
+
+## Extra 收录
+
+[Extra 任务清单](../work/th17/stage07/tasks.json)按普通流程切出 29 段，均为 `ranks = [4, 4]`。道中 `w01–w08`、中 Boss `mb1–mb3` 和关底 `b1–b18` 均已通过机器验收与独立审核，升为 verified。
+
+- 道中实际调用 MainSub00–07。MainSub08–10 未被普通流程调用，不另收卡。中 Boss 直接进入首符，普通流程显示 HP 为 2000，按七倍计为 14000。二符保留四条 Line 越墙后的子发射，上方两组各 80 发且共享基角。[二符独审](../work/th17/stage07/th17_s7_mb2/review/verdict.json)
+- 关底前八组按非符、符卡交替编号。Boss9、Boss10 的过场分别并入 `b17`、`b18`。末符保留并行发射和 HP／时间换段，显示 HP 阈值 7000、4500、2000 对应等效 HP 49000、31500、14000。[末符独审](../work/th17/stage07/th17_s7_b18/review/verdict.json)
+- 仅按实际调用链转写。MBossCard3_at2b、BossCard3_at2、BossCard9_at2b 没有进入对应攻击。第八符实际使用的 type 33 常量 SIZE 在启动帧保留半径 12，下一帧变为 48。[第八符独审](../work/th17/stage07/th17_s7_b16/review/verdict.json) · [SIZE 时序](effects.md#size碰撞尺寸随插值实际生效)
+- 第五符的 `killAsync(1)` 会取消等待中的角度与计时写入。前一波末弹和下一波首弹应同角，不能在停火后多转 8°。[第五符独审](../work/th17/stage07/th17_s7_b10/review/verdict.json)
+- 第七符第三组用原生随机等待值 N 设置出生寿命，保留恰好 N 次积分与判定，弹龄 N 起取消。等到弹龄 N 才写 `set_life(1)` 会多判一帧。[第七符独审](../work/th17/stage07/th17_s7_b14/review/verdict.json)
+- 第九符为耐久符。首批 10 只 Phantom 的连续弹保留[普通弹出生宽限](effects.md#普通弹出生与屏外回收)。自然到达和实射击破分别走单弹、环弹回调，禁射与实射均在第 6183 帧收符。[第九符独审](../work/th17/stage07/th17_s7_b17/review/verdict.json) · [实射与禁射](../work/th17/stage07/th17_s7_b17/validate.json)

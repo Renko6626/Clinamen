@@ -35,7 +35,7 @@ def test_lint_example_clean(tmp_path):
 
 
 @pytest.mark.parametrize("over, needle", [
-    ({"source": '"th07"'}, "source"),
+    ({"source": '"th19"'}, "source"),
     ({"ranks": "[0, 5]"}, "ranks"),
     ({"time_limit": "3500"}, "time_limit 3500"),
     ({"time_limit": "1300"}, "不一致"),
@@ -68,6 +68,19 @@ def test_lint_modern_ids(tmp_path, source, suffix):
     assert lint_errs(make_card(tmp_path, name=f"{source}_{suffix}", source=f'"{source}"')) == []
 
 
+@pytest.mark.parametrize("stage, ranks, valid", [
+    (1, "[0, 3]", True), (1, "[2, 3]", True), (6, "[0, 4]", False),
+    (7, "[4, 4]", True), (8, "[4, 4]", True), (8, "[0, 3]", False),
+])
+def test_th07_story_and_bonus_ranks(tmp_path, stage, ranks, valid):
+    card = make_card(tmp_path, name=f"th07_s{stage}_b1", source='"th07"', ranks=ranks)
+    errors = lint_errs(card)
+    if valid:
+        assert not errors
+    else:
+        assert any("ranks" in e for e in errors)
+
+
 @pytest.mark.parametrize("name, source", [
     ("th18_s1_w01", '"th06"'),
     ("th14_s1_w01", '"th15"'),
@@ -86,7 +99,7 @@ def test_lint_invalid_modern_id(tmp_path, name):
 
 
 @pytest.mark.parametrize("source, limit, valid", [
-    ("th06", 3500, False), ("th18", 3500, True),
+    ("th06", 3500, False), ("th07", 3500, True), ("th18", 3500, True),
     ("th14", 3500, True), ("th14", 65535, True), ("th14", 65536, False),
     ("th15", 3500, True), ("th15", 65535, True), ("th15", 65536, False),
     ("th16", 3500, True), ("th16", 65535, True), ("th16", 65536, False),
@@ -190,6 +203,30 @@ def test_opening_safety_catches_instant_death(tmp_path):
     assert validate.opening_death_rate(d, 0, episodes=8) > 0.5
 
 
+@pytest.mark.parametrize("no_body", [False, True])
+def test_th07_opening_checks_contact_on_straight_up_path(tmp_path, no_body):
+    d = make_card(tmp_path, name="th07_s1_b1", source='"th07"')
+    (d / "main.ecl").write_text(f"""
+async sub target() {{
+    set_hitbox(16fx);
+    set_invuln(180);
+    set_enemy_flag(ENEMY_NO_BODY, {int(no_body)});
+    wait(180);
+}}
+sub main() {{
+    _ = spawn_enemy(0fx, 64fx, 1000, 0, 0, 0, target);
+    wait(180);
+}}
+""", encoding="utf-8")
+    report = validate.Report(str(d))
+    validate.check_opening(report, d, {"source": "th07", "ranks": [0, 0]})
+    assert report.opening_death_rate[0] <= validate.OPENING_MAX_DEATH_RATE
+    if no_body:
+        assert report.ok
+    else:
+        assert any("持续向上" in error for error in report.errors)
+
+
 # ── 流水线状态机（假 worker / 假 validator，不跑 dsh）───────────────────────────
 
 @pytest.fixture
@@ -253,7 +290,12 @@ def test_registry_and_dispatch_boundaries(tmp_path):
         assert Card(uid, tmp_path, {"source": source}).data_kind == "original"
     assert "th17" in ORIGINAL_SOURCES
     check_task("th17_s1_b1", tmp_path)
-    for uid in ("th19_s1_b1", "th15_s7_w4", "th17_s1_b04", "th18_s7_mb2"):
+    check_task("th07_s8_b1", tmp_path)
+    check_task("th07_s6_b6", tmp_path)
+    check_task("th07_s4_b5", tmp_path)
+    for uid in ("th19_s1_b1", "th07_s9_b1", "th17_s8_b1", "th15_s7_w4", "th17_s1_b04",
+                "th07_s4_b6", "th07_s4_b06", "th07_s4_b7", "th07_s4_b07",
+                "th17_s6_b4", "th17_s6_b06", "th18_s7_mb2"):
         with pytest.raises(ValueError):
             check_task(uid, tmp_path)
     card = tmp_path / "th14/th14_s1_w01"

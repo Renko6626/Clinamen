@@ -1,0 +1,13 @@
+verified = true
+title = "Stage 6 六符 ジオメトリッククリーチャー"
+source = "th17"
+origin = "TH17 v1.00b Stage 6 关底第六符；Boss6 过场 + BossCard6，独立单段"
+source_ref = "st06bs.ecl.txt:650-695, 1926-2085, 2087-2134"
+ranks = [0, 3]
+marks = [0]
+time_limit = 5080
+original_time_limit = 4800
+tags = ["ring", "spiral"]
+laser_approx = false
+lower_half_blocked = false
+notes = "练习缓冲120 + 源过场160 + 段内4800；ANIM 反退以出生偏移表达，动物灵/表现/掉落省略，差异见 report.md"

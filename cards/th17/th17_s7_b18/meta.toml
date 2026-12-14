@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底第十符 「鬼畜生の所業」"
+source = "th17"
+origin = "TH17 v1.00b Extra，关底第十符 BossCard10（源 st07bs.ecl.txt:151-199 Boss10 入口, 1027-1092 BossCard10, 1094-1314 各 at/move/wait）"
+source_ref = "st07bs.ecl.txt:151-199 (Boss10); 1027-1092 (BossCard10); 1094-1314 (BossCard10_at/at2/at2b/at3/at4/at4b/at5/move/wait); 2268-2276 (Boss9 tail, 边界); default.ecl.txt:2-14 (BossItem, 省略)"
+ranks = [4, 4]
+marks = [0]
+time_limit = 7500
+original_time_limit = 7200
+tags = ["spiral", "stream", "random"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 180 帧过场 + 源 7200 帧符卡窗；显示 10000 → 等效 HP 70000。从 (0,224) 二次减速到 (0,128)，每 240 帧一次 moveRand(120,0,0.4)，限位 x±96/y104..152；t90 起七路金角步进单发流，血线 49000/31500/14000/0 或源时间 1800/3600/5400/6000 依次追加，旧流并行保留。掉落/演出/动物灵省略，弹 EX INVULN(600) 因无目标 API 且练习无炸弹略去；源/卡帧关系与已接受差异见 report.md"

@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 BossCard4 符卡"
+source = "th17"
+origin = "TH17 v1.00b Extra 关底（BossCard4 符卡，spellEx 94）；入口与攻击见 st07bs.ecl BossCard4/BossCard4_at"
+source_ref = "st07bs.ecl.txt:6-121,1562-1613,1615-1641"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4920
+original_time_limit = 4800
+tags = ["ring", "aimed", "curve"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120帧练习缓冲计入4920（120+4800）；源 lifeSet(3000)×7=21000 等效HP，本体真实击破收符；t90 起始的16路固定环每150帧一轮、基角每轮+10°，HOMING 目标速在配置处锁定并全卡共享；运动/弹道/省略项见 report.md"

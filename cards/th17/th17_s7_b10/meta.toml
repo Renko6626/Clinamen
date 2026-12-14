@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 第5符 勁疾技「トライアングルチェイス」"
+source = "th17"
+origin = "TH17 v1.00b Extra BossCard5（st07bs.ecl）"
+source_ref = "st07bs.ecl.txt:1643-1711（闭包 BossCard5_at/at2/at3 1713-1839）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 4920
+original_time_limit = 4800
+tags = ["spiral", "random", "stream"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源符卡 4800；本体等效 HP 15400=源显示 2200×7；源/卡差异见 report.md"

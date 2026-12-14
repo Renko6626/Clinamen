@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 关底 第八符 「フォロミーアンアフライド」"
+source = "th17"
+origin = "TH17 v1.00b Extra 关底 BossCard8（spellEx 98）；独立单段，无前段残弹"
+source_ref = "st07bs.ecl.txt:2132-2185（调用闭包 2187-2238）"
+ranks = [4, 4]
+marks = [0]
+time_limit = 6060
+original_time_limit = 5940
+tags = ["random", "aimed", "dense"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源 BossCard8 5940；等效 HP 35000，受击 30／体碰 24；SIZE 4x 与出生反退见 report.md"

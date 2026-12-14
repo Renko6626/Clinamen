@@ -27,7 +27,7 @@
 
 ## 每卡材料
 
-- 准备者提供 [task.md 模板](templates/task.md)、`source.txt`（原文件、行号、入口与依赖闭包）及实射所需的源依据。作品入口见 [TH06](th06/README.md)、[TH08](th08/README.md)、[TH14](th14/README.md)、[TH15](th15/README.md)、[TH16](th16/README.md)、[TH17](th17/README.md)、[TH18](th18/README.md)。排除、暂缓和停用边界以各作指南为准。
+- 准备者提供 [task.md 模板](templates/task.md)、`source.txt`（原文件、行号、入口与依赖闭包）及实射所需的源依据。作品入口见 [TH06](th06/README.md)、[TH07](th07/README.md)、[TH08](th08/README.md)、[TH14](th14/README.md)、[TH15](th15/README.md)、[TH16](th16/README.md)、[TH17](th17/README.md)、[TH18](th18/README.md)。排除、暂缓和停用边界以各作指南为准。
 - 作者只写 `card/<id>/{main.ecl,辅助.ecl,meta.toml}`、`report.md` 和必要自检；报告首行必须为 `status: done` 或 `status: blocked`。审核者只写 `review/verdict.json` 和必要数值锚点。两种角色的具体要求见[作者契约](contracts/transcribe.md)和[审核契约](contracts/review.md)。
 - 准备者在任务根的 `shot_probe.json` 写下代表难度、种子、走位和源预期。禁射与开射使用同一份已编译 ECL 和相同走位，只切换射击键。按[可击破契约](contracts/killable.md)核实际命中、血量、退场／反击或耐久结束。原文、探针和报告都留在工作区。
 

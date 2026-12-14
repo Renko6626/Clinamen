@@ -1,0 +1,13 @@
+verified = true
+title = "TH17 Extra 道中 MainSub02 左侧镜像 Cir00 编队与中线 GirlD01"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程，道中 MainSub02；源 st07.ecl.txt:997-1020，异步 MainSub02b 1022-1027，敌 Cir00/GirlD01 及其发射子程序"
+source_ref = "st07.ecl.txt:8-24, 26-47, 625-697, 997-1027"
+ranks = [4, 4]
+marks = [0]
+time_limit = 1370
+original_time_limit = 1250
+tags = ["aimed", "random", "ring"]
+laser_approx = false
+lower_half_blocked = false
+notes = "120 帧练习缓冲 + 源段 1250（编队 700 + 尾部 550）；镜像按横速度取反还原；动物灵、掉落与纯表现省略；差异见 report.md"

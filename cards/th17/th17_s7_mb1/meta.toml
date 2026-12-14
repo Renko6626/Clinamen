@@ -1,0 +1,13 @@
+verified = true
+title = "Extra 中Boss 首符 血戦「血の分水嶺」"
+source = "th17"
+origin = "TH17 v1.00b Extra 普通流程，中Boss MBoss1/MBossCard1（spellEx 88，正常 main 入口，不经 debug22／符卡练习，不携前段残弹，不接后段）"
+source_ref = "st07mbs.ecl.txt:72-77,168-212,214-254"
+ranks = [4, 4]
+marks = [0]
+time_limit = 2560
+original_time_limit = 2400
+tags = ["aimed", "random", "spiral", "mixed"]
+laser_approx = false
+lower_half_blocked = false
+notes = "TIME_LIMIT=2560（120 练习缓冲 + 40 源前奏 + 2400 源 slot 时钟）；本体等效 HP 14000 = 源 lifeSet(2000)×7，血线 0，超时失败。入场 100 帧模式4 与 40 帧等待保留；t90 起两次同步 at2b（先 +18° 再 -18°），各 15 对×2 次 10 路瞄准扇（色2/色1），ACCEL 0.02 沿 %C（π/2+RANDF2×10°，每发 +1.941611 rad）。源 goto @90 只设脚本时间，不等 90 帧。差异见 report.md"
